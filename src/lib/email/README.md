@@ -21,8 +21,9 @@ interruptor**.
 | `EMAIL_REMETENTE` | opcional; o padrão é `Real Olímpico <nao-responda@realolimpico.com.br>` |
 
 Sem `RESEND_API_KEY`, atende o **registro local**: escreve a mensagem no log do
-servidor e devolve `simulado: true`. É o estado de hoje — nenhuma das duas
-variáveis está cadastrada na Vercel.
+servidor e devolve `simulado: true`. Em produção, desde 01/12/2026, a `RESEND_API_KEY`
+está na Vercel e o domínio `avisos.realolimpico.com.br` está verificado no Resend: o envio é real.
+O Supabase Auth usa o mesmo Resend por SMTP (ver `docs/manutencao-2026-11/registro/DNS_RESEND_avisos.md`).
 
 **Nada para de funcionar por falta de credencial.** O pós-pago continua valendo
 e o prazo continua correndo; quem chamou sabe que o aviso não saiu porque o

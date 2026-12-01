@@ -16,3 +16,12 @@ Só os 3 primeiros registros entram, todos NOVOS e sob `avisos.`; nenhum registr
 O Resend também lista `avisos` → MX `inbound-smtp.sa-east-1.amazonaws.com`, que é só para RECEBER e-mail: NÃO adicionar (o `avisos` não recebe nada; adicionar poderia atrapalhar).
 
 Depois de cadastrar: no Resend, "Verify DNS records"; a propagação costuma levar de minutos a algumas horas.
+
+## Resultado (01/12/2026)
+- Os 3 registros foram cadastrados no editor da zona do HostGator (portal do cliente > Domínios > Configurar domínio > Editar Zona Avançada de DNS). Nome digitado sem o domínio (`resend._domainkey.avisos`); o portal completa para `resend._domainkey.avisos.realolimpico.com.br.`. TTL 14400. Nenhum registro existente foi alterado.
+- Atenção no portal: o botão "Configurar domínio" abre um assistente que pode trocar servidores DNS. O caminho seguro é só "Editar Zona Avançada de DNS".
+- O DNS autoritativo demorou cerca de 30 minutos para publicar. Resend: DNS verificado 20:39, domínio verificado 20:40.
+- A chave de API do Resend tem permissão só de envio e vale para todos os domínios da conta (a opção de restringir ao domínio só aparece depois de verificado; dá para trocar depois). A mesma chave é a senha SMTP do Supabase Auth.
+
+## Observações
+- O painel do Supabase mostrou: "Organization exceeded its quota... Projects will be restricted from 23 Dec, 2026 if your organization remains over quota" (plano Free, projeto marcado "Exceeding usage limits"). Não foi investigado; decisão de plano é do Gabriel.

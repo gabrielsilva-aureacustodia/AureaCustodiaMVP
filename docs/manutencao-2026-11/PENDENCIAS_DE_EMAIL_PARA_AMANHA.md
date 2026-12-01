@@ -1,4 +1,20 @@
-# TAREFA GRANDE PENDENTE — tudo de e-mail (Gabriel resolve em 23/11/2026, por qualquer conta)
+# TAREFA GRANDE PENDENTE — tudo de e-mail
+
+> ## ESTADO EM 01/12/2026 — ENVIO LIGADO
+> **Feito hoje (Gabriel pediu; HostGator e Resend abertos no navegador interno):**
+> 1. Os 3 registros DNS do Resend foram criados no HostGator sob `avisos.realolimpico.com.br` (DKIM, `rsend`, `send`). Sem DMARC e sem MX, como decidido em 18/11. Domínio **verificado** no Resend em 01/12 às 20:40.
+> 2. Chave `real-olimpico-producao` (só envio) criada no Resend. Está na Vercel (`RESEND_API_KEY`, produção, segredo) e no `.env.local`. `EMAIL_REMETENTE` já existia.
+> 3. Teste real pelo Resend entregue na caixa do Gabriel (status Delivered).
+> 4. **Supabase Auth em SMTP próprio** (Authentication > Emails > SMTP Settings): `smtp.resend.com:465`, usuário `resend`, senha = a mesma chave, remetente `Real Olímpico <nao-responda@avisos.realolimpico.com.br>`. O limite de envio do Supabase sobe para 30 por hora.
+> 5. Modelos do Supabase em português com a marca: **Reset password** ("Crie uma nova senha no Real Olímpico") e **Magic link or OTP** ("Seu link de acesso ao Real Olímpico"). O restante (Confirm sign up, Invite, Change email, Reauthentication e os de segurança) segue no padrão em inglês porque o produto não os usa: a conta nasce confirmada.
+> 6. "Esqueci minha senha" já existia na tela de entrar (`LoginForm`) e usa `solicitarRedefinicaoDeSenha`; só faltava o remetente, agora ligado.
+>
+> **Fila `aurea.emails_pendentes`:** 24 linhas, todas `simulado` (19/11 a 30/11), 0 pendentes. Por desenho (migration 053) o simulado **não** se reenvia: avisos velhos de compra confundem o cliente. Os e-mails passam a sair para os eventos novos, depois do deploy que carrega a chave.
+>
+> **Ainda falta:** conferir no ar o primeiro e-mail de evento real (compra ou fatura paga) e o "Esqueci minha senha" ponta a ponta com uma caixa de teste; modelos visuais em HTML para os avisos de movimentação (hoje saem em texto puro); decidir qual dos dois contatos vale (A14); voltar o texto do saque para "você recebe um e-mail" (A06) depois do primeiro aviso de saque real; custo do plano do Resend (Free = 3.000 e-mails por mês).
+> **Atenção fora do e-mail:** o painel do Supabase mostra aviso de cota excedida da organização (plano Free): "Projects will be restricted from 23 Dec, 2026" se continuar acima. Ver `docs/manutencao-2026-11/registro/DNS_RESEND_avisos.md`, seção Observações.
+
+(Abaixo, o texto original de 22/11/2026, mantido como histórico.)
 
 Documento ÚNICO de e-mail. Quem abrir isto em qualquer conta/chat sabe o que falta, em ordem. Todo item novo de e-mail entra aqui na hora.
 
