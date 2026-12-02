@@ -1,0 +1,26 @@
+{
+  "nome": "jornada-cena-04-recibo",
+  "grupo": "cenarios",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "uso": "Frente 3 — componente movimento/JornadaPresa.tsx (passo 4: emissão do recibo oficial digital)",
+  "prompt": "Fotografia de produto e tecnologia em ambiente nobre e escuro (proporção 4:3, ângulo de 3/4): uma mão elegante vista de perfil segura um smartphone moderno sem marcas de fabricantes. A tela iluminada do smartphone exibe um certificado pericial em papel algodão tom creme #f5f0e4 com moldura clássica de segurança guilloché em linhas douradas geométricas finas e um selo circular dourado, sem texto legível ou números. O fundo é suavemente desfocado com a penumbra do cofre-forte e iluminação azul-noite #081226. Sem anel chamativo na mão, sem rosto na imagem, sem marcas de terceiros.",
+  "referencias": [
+    "public/visuais/fundos/fundos-textura-escura-guilloche.svg",
+    "public/visuais/cenarios/cenarios-cofre-custodia-hero.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "face",
+    "readable text on phone",
+    "apple logo",
+    "samsung logo",
+    "phone brand logos",
+    "rings on fingers",
+    "logos",
+    "watermarks"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "nome": "animacoes-brilho-relevo",
+  "grupo": "animacoes",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "1:1",
+  "tamanho": "4K",
+  "aspect_ratio": "1:1",
+  "image_size": "4K",
+  "prompt": "Sequência seriada de frames para animação de varredura de luz e brilho numismático: moeda comemorativa de 1 Real estática em ângulo ortogonal a 90 graus, enquanto uma fonte pontual cilíndrica de luz branca suave se desloca linearmente da esquerda para a direita em 16 quadros progressivos. Conforme a luz passa pela moeda, as arestas esculpidas do relevo da bandeira, as letras cunhadas e o bordo serrilhado capturam sucessivamente um reflexo metálico nobre e cintilante, revelando o micro-relevo de forma viva e sofisticada. Câmera milimetricamente fixa, proporção 1:1, enquadramento idêntico em todos os quadros. Fundo neutro limpo #0A0D14 para canal alfa. Metais: cuproníquel #D1D5DB e alpaca #C5A059 / [PALETA]. Cadência suave para loop interativo em hover.",
+  "referencias": [
+    "public/moedas/moeda-entrega-da-bandeira-2012.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "camera movement",
+    "coin movement",
+    "overblown lens flare",
+    "rainbow artifacts",
+    "text overlay",
+    "watermark"
+  ]
+}

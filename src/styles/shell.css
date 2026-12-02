@@ -346,3 +346,28 @@ span.switch{display:inline-block;flex-shrink:0}
    cálculo da tela (CPF inválido no cadastro). O servidor continua sendo quem valida. */
 .app-cliente .tinput:user-invalid,.modal .tinput:user-invalid,
 .app-cliente .tinput[aria-invalid="true"],.modal .tinput[aria-invalid="true"]{border-color:var(--ro-perigo-texto);background:var(--ro-perigo-fundo)}
+
+/* ---------- Sino de notificações (02/12/2026) ---------- */
+.sino{position:relative}
+.sino-btn{position:relative;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ro-borda-suave);border-radius:50%;background:transparent;color:var(--ro-texto-forte);cursor:pointer}
+.sino-btn:hover{background:var(--ro-cartao-hover)}
+.sino-btn svg{width:22px;height:22px}
+.sino-n{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--ro-perigo);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.sino-caixa{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(380px,calc(100vw - 32px));max-height:min(70vh,520px);overflow:auto;background:var(--ro-cartao,#fff);border:1px solid var(--ro-borda);border-radius:var(--ro-raio-md);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.sino-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--ro-borda-suave)}
+.sino-todas{min-height:44px;padding:0 6px;background:none;border:0;color:var(--ro-primaria-texto);font:inherit;font-size:.8125rem;cursor:pointer;text-decoration:underline}
+.sino-todas:disabled{opacity:.45;cursor:default;text-decoration:none}
+.sino-vazio{margin:0;padding:18px 16px;color:var(--ro-texto-suave);font-size:.875rem}
+.sino-lista{list-style:none;margin:0;padding:0}
+.sino-item{display:flex;gap:10px;align-items:flex-start;width:100%;min-height:44px;padding:12px 14px;border:0;border-bottom:1px solid var(--ro-borda-suave);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sino-item:hover{background:var(--ro-cartao-hover)}
+.sino-item.nova{background:var(--ro-primaria-veu)}
+.sino-ponto{flex-shrink:0;width:10px;height:10px;margin-top:6px;border-radius:50%;background:var(--ro-primaria)}
+.sino-ponto.tom-sucesso{background:var(--ro-sucesso)}
+.sino-ponto.tom-atencao{background:var(--ro-aviso)}
+.sino-ponto.tom-alerta{background:var(--ro-perigo)}
+.sino-texto{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sino-texto b{color:var(--ro-texto-forte);font-size:.875rem}
+.sino-texto span{color:var(--ro-texto-suave);font-size:.8125rem;overflow-wrap:anywhere}
+.sino-texto small{color:var(--ro-texto-suave);font-size:.75rem}
+@media (max-width:640px){.sino-caixa{position:fixed;left:16px;right:16px;top:64px;width:auto}}

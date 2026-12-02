@@ -23,6 +23,7 @@
  * A preferência do cliente é decidida AQUI (`deveEnviar`): evento que o cliente desligou nem entra na fila.
  */
 
+import { primeiroNomeDe } from '@/domain/notificacoes/campanha'
 import type { AppState, Envio, FaturaCustodia, Trade } from '@/domain/types'
 import { ETAPAS_ENVIO } from '@/domain/types'
 import { normalizarTrade } from '@/server/db/diff'
@@ -32,8 +33,8 @@ import { mascararChavePix } from './mascara'
 import type { DadosPorTipo, EventoDeEmail, TipoDeEmail } from './tipos'
 
 function primeiroNome(estado: AppState, email: string): string | null {
-  const nome = estado.users[email]?.name?.trim().split(/\s+/)[0]
-  return nome || null
+  // Conta aberta só com e-mail grava "joao123" como nome: isso não é um nome para saudar.
+  return primeiroNomeDe(estado.users[email]?.name) || null
 }
 
 /** Tipos diferentes numa mesma compra são raros, mas possíveis: juntamos sem repetir. */
@@ -47,8 +48,24 @@ function emFatura(f: FaturaCustodia, antes: Map<string, FaturaCustodia>): 'nova'
   return a.status !== 'paga' && f.status === 'paga' ? 'passou_a_paga' : 'sem_mudanca'
 }
 
+/**
+ * O fechamento foi "no automático" para esta parte? É quando a parte NÃO foi quem agiu: o vendedor que aceita um
+ * lance fecha a compra automática de quem deixou o lance armado; o comprador que publica um lance já atendido fecha a
+ * venda automática de quem deixou a oferta no mercado.
+ *
+ * `ator` é quem a mutação diz que agiu (`ContextoMutacao.ator`): o e-mail da sessão, ou 'sistema'/'webhook:…'. Quando é
+ * um e-mail, vale a comparação direta. Quando não é (o gateway confirmou um pagamento), quem pagou foi o COMPRADOR —
+ * a compra dele é sua, não automática — e o vendedor não estava agindo. `ator` vazio (quem chama não sabe) nunca
+ * marca nada: na dúvida, o aviso é o de compra ou venda comum.
+ */
+function foiNoAutomatico(ator: string, email: string, papel: 'comprador' | 'vendedor'): boolean {
+  if (!ator) return false
+  if (ator.includes('@')) return ator.trim().toLowerCase() !== email
+  return papel === 'vendedor'
+}
+
 /** Compra e venda: um aviso por comprador e um por vendedor, por mutação. */
-function eventosDeNegociacao(antes: AppState, depois: AppState, quando: number): EventoDeEmail[] {
+function eventosDeNegociacao(antes: AppState, depois: AppState, quando: number, ator: string): EventoDeEmail[] {
   const base = antes.trades.length
   const novos = depois.trades.slice(base)
   if (novos.length === 0) return []
@@ -89,7 +106,7 @@ function eventosDeNegociacao(antes: AppState, depois: AppState, quando: number):
     const custodia = custodiaDaCompra.get(email) ?? 0
     eventos.push({
       chave: `compra:${email}:${g.indice}`,
-      tipo: 'compra',
+      tipo: foiNoAutomatico(ator, email, 'comprador') ? 'compra_automatica' : 'compra',
       para: email,
       dados: {
         nome: primeiroNome(depois, email),
@@ -108,7 +125,7 @@ function eventosDeNegociacao(antes: AppState, depois: AppState, quando: number):
     const comissao = soma(g, (t) => t.feeVendedor)
     eventos.push({
       chave: `venda:${email}:${g.indice}`,
-      tipo: 'venda',
+      tipo: foiNoAutomatico(ator, email, 'vendedor') ? 'venda_automatica' : 'venda',
       para: email,
       dados: {
         nome: primeiroNome(depois, email),
@@ -295,12 +312,32 @@ function eventosDeSegurancaPix(antes: AppState, depois: AppState, quando: number
 }
 
 /**
+ * Boas-vindas: uma conta nova apareceu no estado. A TROCA DE E-MAIL também "cria" uma chave nova em `users` (move a
+ * conta de um endereço para outro, `trocarEmailNoEstado`), e esse caso some da lista porque uma chave sai na mesma
+ * mutação: cadastro de verdade só acrescenta, nunca tira.
+ */
+function eventosDeBoasVindas(antes: AppState, depois: AppState): EventoDeEmail[] {
+  const novos = Object.keys(depois.users).filter((e) => !(e in antes.users))
+  const saiu = Object.keys(antes.users).some((e) => !(e in depois.users))
+  if (novos.length === 0 || saiu) return []
+  return novos.map((email) => ({
+    chave: `boas-vindas:${email}`,
+    tipo: 'boas_vindas' as const,
+    para: email,
+    dados: { nome: primeiroNome(depois, email) },
+  }))
+}
+
+/**
  * Os e-mails que esta mutação pede, já filtrados pela preferência de cada cliente.
  * Pura: mesma entrada, mesmo resultado — é o que a suíte confere com fixtures.
+ *
+ * `ator` (opcional) é quem agiu na mutação: é o que separa a compra e a venda "no automático" das comuns.
  */
-export function eventosDeEmail(antes: AppState, depois: AppState, quando: number): EventoDeEmail[] {
+export function eventosDeEmail(antes: AppState, depois: AppState, quando: number, ator = ''): EventoDeEmail[] {
   const todos = [
-    ...eventosDeNegociacao(antes, depois, quando),
+    ...eventosDeNegociacao(antes, depois, quando, ator),
+    ...eventosDeBoasVindas(antes, depois),
     ...eventosDeDeposito(antes, depois, quando),
     ...eventosDeEnvio(antes, depois),
     ...eventosDeAnalise(antes, depois),

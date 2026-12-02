@@ -1,0 +1,17 @@
+src/components/admin/bancada/BancadaWeb.tsx                            prim=1 sec=1 perigo=0 confirm()=0 button_sem_type=0 style_inline=5 sem_autocomplete=[]
+src/components/admin/cs/Conversa.tsx                                   prim=2 sec=2 perigo=0 confirm()=0 button_sem_type=0 style_inline=4 sem_autocomplete=[]
+src/components/admin/cs/ListaDeConversas.tsx                           prim=2 sec=2 perigo=0 confirm()=0 button_sem_type=0 style_inline=1 sem_autocomplete=['cs-novo-nome']
+src/components/admin/entrada/EntradaDoPainel.tsx                       prim=2 sec=1 perigo=0 confirm()=0 button_sem_type=0 style_inline=0 sem_autocomplete=[]
+src/components/admin/equipe/PainelEquipe.tsx                           prim=4 sec=4 perigo=0 confirm()=0 button_sem_type=0 style_inline=4 sem_autocomplete=['membro-email', 'membro-nome', 'papel-nome', '`nome-${papel.slug']
+src/components/admin/logistica/ExpedicaoDaRetirada.tsx                 prim=3 sec=4 perigo=0 confirm()=1 button_sem_type=0 style_inline=5 sem_autocomplete=[]
+src/components/admin/registros/index.tsx                               prim=1 sec=2 perigo=0 confirm()=0 button_sem_type=0 style_inline=4 sem_autocomplete=['\n        className="tinput"\n  ']
+src/components/admin/resultados/Contabil.tsx                           prim=3 sec=4 perigo=0 confirm()=0 button_sem_type=0 style_inline=5 sem_autocomplete=[]
+src/components/admin/resultados/Indicadores.tsx                        prim=0 sec=0 perigo=0 confirm()=0 button_sem_type=0 style_inline=7 sem_autocomplete=[]
+src/components/admin/resultados/NotasFiscais.tsx                       prim=2 sec=0 perigo=0 confirm()=0 button_sem_type=0 style_inline=4 sem_autocomplete=[]
+src/components/admin/resultados/Uso.tsx                                prim=0 sec=0 perigo=0 confirm()=0 button_sem_type=0 style_inline=6 sem_autocomplete=[]
+src/components/admin/saques/FilaDeSaques.tsx                           prim=3 sec=4 perigo=0 confirm()=1 button_sem_type=0 style_inline=4 sem_autocomplete=[]
+src/components/admin/usuarios/AbaCadastro.tsx                          prim=2 sec=3 perigo=0 confirm()=0 button_sem_type=0 style_inline=3 sem_autocomplete=['banco-pix', 'banco-banco', 'banco-agencia', 'banco-conta']
+src/components/admin/usuarios/AcoesDaConta.tsx                         prim=1 sec=5 perigo=0 confirm()=0 button_sem_type=0 style_inline=0 sem_autocomplete=['senha-provisoria']
+src/components/admin/usuarios/CriarUsuario.tsx                         prim=1 sec=0 perigo=0 confirm()=0 button_sem_type=0 style_inline=1 sem_autocomplete=['novo-email', 'novo-nome', 'novo-senha']
+
+TOTAL 70 arquivos: {'prim': 44, 'sec': 57, 'perigo': 0, 'mais1prim': 9, 'sem_auto': 14, 'confirm': 2, 'sem_type': 0, 'inputs': 80, 'use_client': 32, 'estilo_inline': 72, 'aria_label': 22}

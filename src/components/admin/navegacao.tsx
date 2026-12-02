@@ -210,6 +210,14 @@ export const GRUPOS_NAV: readonly GrupoNav[] = [
         icone: <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4" />,
       },
       {
+        href: '/admin/notificacoes',
+        rotulo: 'Notificações',
+        titulo: 'Notificações',
+        subtitulo: 'As mensagens que o cliente recebe por e-mail e no sino do app: texto, gatilho, interruptores e campanhas.',
+        permissoes: ['notificacoes.ver'],
+        icone: <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0" />,
+      },
+      {
         href: '/admin/features',
         rotulo: 'Features',
         titulo: 'Features',

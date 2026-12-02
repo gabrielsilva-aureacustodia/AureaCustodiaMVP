@@ -1,0 +1,25 @@
+{
+  "nome": "jornada-cena-02-pericia",
+  "grupo": "cenarios",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "uso": "Frente 3 — componente movimento/JornadaPresa.tsx (passo 2: perícia numismática e autenticação)",
+  "prompt": "Fotografia documental pericial de bancada de avaliação (proporção 4:3, ângulo de 3/4): instrumentos de alta precisão organizados sobre feltro aveludado azul-marinho nobre #0d1b35. Uma balança analítica de joalheiro com visor em vidro temperado, um paquímetro de aço escovado e uma lupa pericial com aro em latão dourado e cabo fosco. Ao fundo, fora de foco, repousa uma moeda comemorativa metálica circular genérica (sem desenho de anéis olímpicos, sem detalhes legíveis). Luz de laboratório de museu, fria e analítica, com reflexos quentes discretos no latão dourado e no aço. Foco cirúrgico na lupa e na ponta do paquímetro. Sem rostos, sem mãos.",
+  "referencias": [
+    "public/visuais/cenarios/cenarios-cofre-custodia-hero.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "five rings",
+    "readable numbers on scale",
+    "digital screens with text",
+    "persons",
+    "faces",
+    "hands",
+    "logos",
+    "watermarks"
+  ]
+}

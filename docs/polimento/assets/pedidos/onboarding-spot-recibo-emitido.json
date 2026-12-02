@@ -1,0 +1,8 @@
+{
+  "nome": "onboarding-spot-recibo-emitido",
+  "grupo": "onboarding",
+  "tipo": "svg-vetorial",
+  "proporcao": "4:3",
+  "uso": "Frente 4 — aviso de recibo emitido com sucesso na custódia (<EstadoVazio arte>)",
+  "descricao": "Recibo de custódia com selo de lacre circular e ícone de verificação (check mark). Traço 2.5px #c9a24b, acentos #0d1b35 e #8fa0bd, fundo transparente."
+}

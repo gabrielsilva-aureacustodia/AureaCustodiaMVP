@@ -1,0 +1,23 @@
+{
+  "nome": "og-marketplace-custodia",
+  "grupo": "og",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "16:9",
+  "tamanho": "4K",
+  "aspect_ratio": "16:9",
+  "image_size": "4K",
+  "prompt": "Imagem de compartilhamento Open Graph (1200x630) focada no marketplace e custódia: composição horizontal elegante com as duas moedas comemorativas raras ('Bandeira 2012' e 'Direitos Humanos 1998') dispostas no terço direito do enquadramento, ligeiramente sobrepostas em ângulo de 20 graus sobre uma base metálica fosca de cofre de custódia. Os dois terços esquerdos (60% do quadro) formam um campo plano e homogêneo em tom escuro #081226 com gradiente para #0D1B35, perfeitamente calibrado para receber título e metadados via código front-end com contraste WCAG AAA. Sem texto na imagem, sem logotipos, sem anéis olímpicos. Iluminação suave de estúdio a 45 graus valorizando o acabamento bimetálico autêntico das moedas.",
+  "referencias": [
+    "public/moedas/moeda-entrega-da-bandeira-2012.png",
+    "public/moedas/moeda-direitos-humanos-1998.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "text",
+    "typography",
+    "logos",
+    "bitcoin or token symbols",
+    "watermark",
+    "clutter on left side"
+  ]
+}

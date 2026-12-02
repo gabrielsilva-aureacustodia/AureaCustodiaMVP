@@ -69,7 +69,8 @@ describe('o estado completo nunca vai ao navegador (B01)', () => {
    *  - cadastrar, entrar, page (raiz): só conferem se a sessão existe no estado, para redirecionar;
    *  - recibos/[coinId]: passa só o coinId, 404 para moeda alheia;
    *  - api/envios/etiqueta e api/rastreios: filtram pelo dono (ou permissão do painel) antes de responder;
-   *  - admin/bancada e admin/configuracao: páginas do painel, com permissão própria conferida na página.
+   *  - admin/bancada, admin/configuracao e admin/notificacoes: páginas do painel, com permissão própria conferida na página
+   *    (a de notificações só tira do estado a contagem de contas sem cadastro; o estado em si não vai ao navegador).
    */
   it('lista fechada de rotas e páginas que leem o estado completo no servidor', () => {
     const leem = todos
@@ -81,6 +82,7 @@ describe('o estado completo nunca vai ao navegador (B01)', () => {
       [
         'src/app/(admin)/admin/bancada/page.tsx',
         'src/app/(admin)/admin/configuracao/page.tsx',
+        'src/app/(admin)/admin/notificacoes/page.tsx',
         'src/app/(app)/layout.tsx',
         'src/app/(app)/recibos/[coinId]/page.tsx',
         'src/app/api/envios/etiqueta/[protocolo]/route.ts',

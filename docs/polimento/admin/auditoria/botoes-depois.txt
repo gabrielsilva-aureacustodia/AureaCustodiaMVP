@@ -1,0 +1,17 @@
+src/components/admin/AdminSidebar.tsx                                  prim=0 sec=0 perigo=0 confirm()=0 button_sem_type=1 style_inline=0 sem_autocomplete=[]
+src/components/admin/bancada/BancadaWeb.tsx                            prim=1 sec=1 perigo=0 confirm()=0 button_sem_type=0 style_inline=5 sem_autocomplete=[]
+src/components/admin/ConfirmarAcao.tsx                                 prim=2 sec=2 perigo=1 confirm()=0 button_sem_type=0 style_inline=0 sem_autocomplete=[]
+src/components/admin/cs/Conversa.tsx                                   prim=2 sec=2 perigo=0 confirm()=0 button_sem_type=0 style_inline=4 sem_autocomplete=[]
+src/components/admin/cs/ListaDeConversas.tsx                           prim=2 sec=2 perigo=0 confirm()=0 button_sem_type=0 style_inline=1 sem_autocomplete=[]
+src/components/admin/entrada/EntradaDoPainel.tsx                       prim=2 sec=1 perigo=0 confirm()=0 button_sem_type=0 style_inline=0 sem_autocomplete=[]
+src/components/admin/equipe/PainelEquipe.tsx                           prim=4 sec=3 perigo=0 confirm()=0 button_sem_type=0 style_inline=3 sem_autocomplete=[]
+src/components/admin/logistica/ExpedicaoDaRetirada.tsx                 prim=3 sec=3 perigo=0 confirm()=0 button_sem_type=0 style_inline=0 sem_autocomplete=[]
+src/components/admin/resultados/Contabil.tsx                           prim=4 sec=3 perigo=1 confirm()=0 button_sem_type=0 style_inline=4 sem_autocomplete=[]
+src/components/admin/resultados/Indicadores.tsx                        prim=0 sec=0 perigo=0 confirm()=0 button_sem_type=0 style_inline=7 sem_autocomplete=[]
+src/components/admin/resultados/Uso.tsx                                prim=0 sec=0 perigo=0 confirm()=0 button_sem_type=0 style_inline=6 sem_autocomplete=[]
+src/components/admin/saques/FilaDeSaques.tsx                           prim=2 sec=4 perigo=1 confirm()=0 button_sem_type=0 style_inline=0 sem_autocomplete=[]
+src/components/admin/usuarios/AbaCadastro.tsx                          prim=2 sec=3 perigo=0 confirm()=0 button_sem_type=0 style_inline=3 sem_autocomplete=[]
+src/components/admin/usuarios/AcoesDaConta.tsx                         prim=1 sec=4 perigo=0 confirm()=0 button_sem_type=0 style_inline=0 sem_autocomplete=['senha-provisoria']
+src/components/admin/usuarios/CriarUsuario.tsx                         prim=1 sec=0 perigo=0 confirm()=0 button_sem_type=0 style_inline=1 sem_autocomplete=['novo-email', 'novo-nome', 'novo-senha']
+
+TOTAL 75 arquivos: {'prim': 42, 'sec': 63, 'perigo': 4, 'mais1prim': 9, 'sem_auto': 4, 'confirm': 0, 'sem_type': 1, 'inputs': 81, 'use_client': 35, 'estilo_inline': 52, 'aria_label': 32}

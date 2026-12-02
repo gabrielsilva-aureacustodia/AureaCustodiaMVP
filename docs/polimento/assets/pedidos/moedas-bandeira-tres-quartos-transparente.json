@@ -1,0 +1,29 @@
+{
+  "nome": "moedas-bandeira-tres-quartos-transparente",
+  "grupo": "moedas",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "1:1",
+  "tamanho": "4K",
+  "aspect_ratio": "1:1",
+  "image_size": "4K",
+  "uso": "Frente 3 e 4 — .ro-cartao-moeda (vitrine e galeria de recibos); fundo transparente para a luz de .ro-vitrine-luz",
+  "prompt": "Fotografia de produto numismático de uma única moeda comemorativa brasileira de 1 Real 'Entrega da Bandeira Olímpica 2012', reverso voltado para a câmera, inclinada em três quartos (35 graus de rotação no eixo vertical, 10 graus no horizontal), ocupando 78% da largura do quadro e centralizada. Bimetálica real: anel externo de bronze-alumínio dourado #c9a24b com legenda 'ENTREGA DA BANDEIRA OLÍMPICA' e 'LONDRES 2012 - RIO 2016' em relevo fiel à referência; núcleo de cuproníquel prateado #cfd4dc com a bandeira tremulando e os anéis cunhados exatamente como na moeda real. Bordo serrilhado visível na lateral com micro brilho. Luz-chave quente rasante a 40 graus vinda de cima à esquerda revelando o relevo; contraluz fria fraca contornando o bordo à direita; sem reflexo estourado no núcleo. Fundo totalmente transparente (canal alfa), sem sombra projetada. Acabamento de circulação com micro riscos naturais.",
+  "referencias": [
+    "public/moedas/moeda-entrega-da-bandeira-2012.png"
+  ],
+  "evitar": [
+    "olympic rings outside the coin",
+    "background",
+    "drop shadow",
+    "logos",
+    "watermarks",
+    "text outside the coin",
+    "numbers, prices",
+    "hands",
+    "persons",
+    "plastic shiny look",
+    "CGI flare",
+    "bokeh in saturated colors",
+    "invented coin design"
+  ]
+}

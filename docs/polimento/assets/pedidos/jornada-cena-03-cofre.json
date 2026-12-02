@@ -1,0 +1,25 @@
+{
+  "nome": "jornada-cena-03-cofre",
+  "grupo": "cenarios",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "uso": "Frente 3 — componente movimento/JornadaPresa.tsx (passo 3: guarda física no cofre-forte)",
+  "prompt": "Fotografia documental de alta segurança numismática (proporção 4:3, ângulo de 3/4): detalhe em primeiro plano de uma gaveta modular de segurança em aço escovado maciço deslizando para fechar no interior de um cofre-forte blindado. O interior da gaveta revela forro aveludado azul-marinho profundo #0d1b35 com divisórias sob medida. Luz técnica direcional de cofre, fria e precisa, capturando o grânulo do aço escovado e sutis reflexos dourados #c9a24b nos trincos metálicos laterais. Foco nítido na gaveta e no trilho de precisão. Sem pessoas, sem mãos, sem textos.",
+  "referencias": [
+    "public/visuais/cenarios/cenarios-cofre-custodia-hero.png",
+    "public/visuais/cenarios/cenarios-gavetas-seguranca-card.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "persons",
+    "faces",
+    "hands",
+    "numbers on drawer",
+    "logos",
+    "watermarks",
+    "plastic look"
+  ]
+}

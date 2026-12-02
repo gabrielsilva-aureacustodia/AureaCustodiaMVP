@@ -1,0 +1,21 @@
+{
+  "nome": "fundos-textura-escura-guilloche",
+  "grupo": "fundos",
+  "modelo": "gemini-nano-banana-2.1",
+  "proporcao": "1:1",
+  "tamanho": "4K",
+  "aspect_ratio": "1:1",
+  "image_size": "4K",
+  "prompt": "Textura de fundo contínua e repetível (seamless tileable background texture) para aplicação em interface escura: padrão numismático geométrico de segurança monetária com micro-linhas em ondas matemáticas suaves tipo guilloché (inspiração nos grafismos de segurança de cédulas e títulos soberanos). Densidade visual muito baixa e contraste ultra-sutil para garantir conformidade estrita com acessibilidade WCAG AA de textos sobrepostos. Sem ponto focal, sem vinheta, sem texto, sem logos. Tom predominante de base: azul-marinho profundo e denso #081226 e #0D1B35, com linhas finíssimas gravadas em ouro desaturado translúcido #C9A24B com 8% de opacidade e grafite neutro. Superfície tátil mineral mate sem reflexos especulares.",
+  "referencias": [],
+  "evitar": [
+    "focal point",
+    "vignette",
+    "text",
+    "logos",
+    "high contrast spots",
+    "visible seams",
+    "white spots",
+    "geometric clutter"
+  ]
+}

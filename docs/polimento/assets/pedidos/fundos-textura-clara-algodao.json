@@ -1,0 +1,22 @@
+{
+  "nome": "fundos-textura-clara-algodao",
+  "grupo": "fundos",
+  "modelo": "gemini-nano-banana-2.1",
+  "proporcao": "1:1",
+  "tamanho": "4K",
+  "aspect_ratio": "1:1",
+  "image_size": "4K",
+  "prompt": "Textura de fundo contínua e repetível (seamless tileable background texture) para aplicação em interface clara: superfície suave e nobre de papel-moeda 100% fibra de algodão pericial com microporosidade tátil homogênea e fibras imperceptíveis de segurança. Iluminação completamente plana e sem sombras, sem vinheta, sem pontos de contraste elevado, mantendo contraste acessível WCAG AAA para texto preto ou grafite escuro #1A1608 sobreposto. Tom dominante quente e acolhedor: creme nobre #F5F0E4 e marfim perolado #FBF9F5, com grão mineral microscópico. Sensação de papel oficial de emissão de certificado e recibo de custódia.",
+  "referencias": [],
+  "evitar": [
+    "focal point",
+    "vignette",
+    "high contrast spots",
+    "text",
+    "stains",
+    "wrinkles",
+    "dirt",
+    "watermark",
+    "visible seams"
+  ]
+}

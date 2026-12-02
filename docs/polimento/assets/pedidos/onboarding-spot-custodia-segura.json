@@ -1,0 +1,23 @@
+{
+  "nome": "onboarding-spot-custodia-segura",
+  "grupo": "onboarding",
+  "modelo": "gemini-nano-banana-2.1",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "prompt": "Ilustração vetorial em spot minimalista para onboarding institucional (Passo 1: Custódia Física em Cofre): porta geométrica maciça de cofre bancário circular com volante mecânico central e fechadura de precisão, com uma moeda comemorativa estilizada segura no seu interior. Estilo de desenho técnico vetorial plano (flat vector spot), traço uniforme arredondado de 2.5px com preenchimento sólido sem degradê. Paleta rigorosa de 4 cores da marca: azul-marinho profundo #081226, dourado fosco nobre #C9A24B, azul acinzentado neutro #8FA0BD e fundo branco puro #FFFFFF. Composição centralizada com margem vazia generosa de pelo menos 25% em todos os lados. Legível e nítido a 160px de largura. Sem texto, sem letras, sem números, sem elementos de interface ou botões.",
+  "referencias": [],
+  "evitar": [
+    "text",
+    "letters",
+    "numbers",
+    "UI buttons",
+    "gradients",
+    "photorealism",
+    "3D render",
+    "drop shadows",
+    "busy scene",
+    "watermark"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "nome": "cenarios-faixa-abertura-painel",
+  "grupo": "cenarios",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "21:9",
+  "tamanho": "4K",
+  "aspect_ratio": "21:9",
+  "image_size": "4K",
+  "uso": "Frente 4 — .ro-faixa do /inicio (saudação e saldo à esquerda em HTML)",
+  "prompt": "Fundo panorâmico escuro para faixa de abertura: à direita, a moeda 'Entrega da Bandeira Olímpica' em três quartos, grande e fora de foco (desfoque óptico de lente 85 mm f/1.4), com o anel dourado #c9a24b capturando um brilho quente; o restante do quadro é veludo azul-noite #0d1b35 em gradiente até #081226 à esquerda, com finíssimas linhas concêntricas de guilhoché em ouro a 6% de opacidade. Os 60% da esquerda totalmente limpos para texto em HTML.",
+  "referencias": [
+    "public/moedas/moeda-entrega-da-bandeira-2012.png",
+    "public/visuais/fundos/fundos-textura-escura-guilloche.svg"
+  ],
+  "evitar": [
+    "olympic rings outside the coin",
+    "sharp coin",
+    "logos",
+    "watermarks",
+    "text outside the coin",
+    "numbers, prices",
+    "hands",
+    "persons",
+    "plastic shiny look",
+    "CGI flare",
+    "bokeh in saturated colors",
+    "invented coin design"
+  ]
+}

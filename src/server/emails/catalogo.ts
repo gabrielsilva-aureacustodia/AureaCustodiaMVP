@@ -40,6 +40,12 @@ export const CATALOGO: Readonly<Record<TipoDeEmail, RegraDoEmail>> = {
   seguranca_senha: { sempre: true, preferencia: null, descricao: 'Senha alterada' },
   seguranca_email: { sempre: true, preferencia: null, descricao: 'E-mail da conta alterado' },
   seguranca_pix: { sempre: true, preferencia: null, descricao: 'Chave Pix alterada' },
+  // O fechamento automático é dinheiro entrando ou saindo da conta: sai sempre, como a compra e a venda de hoje.
+  compra_automatica: { sempre: true, preferencia: null, descricao: 'Compra concluída no automático (oferta de compra atendida)' },
+  venda_automatica: { sempre: true, preferencia: null, descricao: 'Venda concluída no automático (oferta de venda atendida)' },
+  // Boas-vindas e campanha: a equipe liga e desliga em /admin/notificacoes; não há preferência do cliente a consultar.
+  boas_vindas: { sempre: true, preferencia: null, descricao: 'Boas-vindas à conta nova' },
+  cadastro_incompleto: { sempre: true, preferencia: null, descricao: 'Lembrete de cadastro incompleto (campanha)' },
 }
 
 /**

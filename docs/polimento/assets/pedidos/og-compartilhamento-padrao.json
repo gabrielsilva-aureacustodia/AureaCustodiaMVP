@@ -1,0 +1,25 @@
+{
+  "nome": "og-compartilhamento-padrao",
+  "grupo": "og",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "16:9",
+  "tamanho": "4K",
+  "aspect_ratio": "16:9",
+  "image_size": "4K",
+  "prompt": "Imagem de compartilhamento em redes sociais (Social Share Card / Open Graph 1200x630 seguro para corte): composição editorial horizontal com proporção 16:9. A metade direita do quadro (50% direito) exibe em perspectiva imersiva e sutil a moeda de 1 Real 'Entrega da Bandeira 2012' iluminada com luz rasante pericial, apoiada sobre uma superfície de ardósia mineral escura com sombra de contato ultra-sutil. A metade esquerda do quadro (50% esquerdo) é uma área ampla, contínua, limpa e desobstruída em azul-marinho profundo #081226 com micropadrão guilloché quase imperceptível de segurança monetária, reservando espaço negativo total para que o título da página e a descrição sejam gerados dinamicamente em HTML / SVG pela aplicação. Sem texto raster dentro da imagem, sem logotipos, sem marcas d'água. Paleta refinada: azul-marinho #081226, alpaca dourada nobre #C5A059 e cuproníquel #D1D5DB.",
+  "referencias": [
+    "public/moedas/moeda-entrega-da-bandeira-2012.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "any raster text",
+    "letters",
+    "logos",
+    "watermark",
+    "busy patterns on left half",
+    "people",
+    "faces",
+    "crypto symbols",
+    "neon colors"
+  ]
+}

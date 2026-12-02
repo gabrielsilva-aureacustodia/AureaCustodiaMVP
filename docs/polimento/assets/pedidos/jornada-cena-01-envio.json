@@ -1,0 +1,29 @@
+{
+  "nome": "jornada-cena-01-envio",
+  "grupo": "cenarios",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "uso": "Frente 3 — componente movimento/JornadaPresa.tsx (passo 1: envio do item de coleção)",
+  "prompt": "Fotografia documental de natureza-morta em estúdio pericial (proporção 4:3, ângulo de 3/4): uma pequena caixa de envio rígida e nobre de papelão cinza-chumbo, lacrada com fita de segurança dourada metálica #c9a24b sem nenhum texto legível. A caixa repousa sobre um balcão de madeira escura maciça polida. Ao lado da caixa, uma etiqueta de remessa de papel de algodão creme #f5f0e4 totalmente em branco, sem marcas de terceiros, sem logos de transportadora, sem código de barras. Luz-chave fria direcional de cofre vinda do canto superior direito com contraluz suave destacando a fita dourada. Paleta dominante azul-noite, madeira escura e acentos dourados. Foco nítido na caixa, sem pessoas, sem mãos.",
+  "referencias": [
+    "public/visuais/cenarios/cenarios-cofre-custodia-hero.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "third party brands",
+    "correios logo",
+    "fedex",
+    "dhl",
+    "barcodes",
+    "readable text",
+    "numbers",
+    "persons",
+    "hands",
+    "logos",
+    "watermarks",
+    "plastic look"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "nome": "onboarding-spot-saque-solicitado",
+  "grupo": "onboarding",
+  "tipo": "svg-vetorial",
+  "proporcao": "4:3",
+  "uso": "Frente 4 — aviso de saque ou resgate físico solicitado (<EstadoVazio arte>)",
+  "descricao": "Envelope de custódia lacrado acompanhado de ampulheta de contagem de tempo. Traço 2.5px #c9a24b, acentos #0d1b35 e #8fa0bd, fundo transparente."
+}

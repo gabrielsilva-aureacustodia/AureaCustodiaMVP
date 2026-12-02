@@ -14,9 +14,11 @@
 
 import { brl } from '@/domain/money'
 import { fdate as dataBR } from '@/domain/dates'
+import { primeiroNomeDe } from '@/domain/notificacoes/campanha'
 import type { Saque } from '@/domain/types'
 import { enviarEmail } from '@/lib/email'
 import { emailsDaEquipeCom } from '@/server/admin/destinatarios'
+import { enviarNotificacaoDireta } from '@/server/emails/direto'
 import { getState } from '@/server/state'
 
 function base(): string {
@@ -56,41 +58,38 @@ export async function avisarEquipeDoNovoSaque(saque: Saque, nomeDoCliente: strin
 
 type Momento = 'solicitado' | 'pago' | 'recusado'
 
-/** Ao cliente: o pedido foi recebido (com o prazo), pago ou recusado (com o motivo). */
+const MODELO_DO_MOMENTO: Record<Momento, 'saque_pedido' | 'saque_pago' | 'saque_recusado'> = {
+  solicitado: 'saque_pedido',
+  pago: 'saque_pago',
+  recusado: 'saque_recusado',
+}
+
+/**
+ * Ao cliente: o pedido foi recebido (com o prazo), pago ou recusado (com o motivo).
+ *
+ * Desde 02/12/2026 o texto vem do catálogo de notificações (`saque_pedido`, `saque_pago`, `saque_recusado`), editável
+ * em /admin/notificacoes, e o aviso aparece também no sino do app. O caminho continua direto, sem fila.
+ */
 export async function avisarClienteDoSaque(saqueId: string, momento: Momento): Promise<void> {
   try {
     const state = await getState()
     const saque = (state.saques ?? []).find((s) => s.id === saqueId)
     if (!saque) return
-    const nome = state.users[saque.userEmail]?.name?.split(' ')[0] ?? 'Olá'
+    const nome = primeiroNomeDe(state.users[saque.userEmail]?.name)
 
-    let assunto: string
-    let corpo: string
-    if (momento === 'solicitado') {
-      assunto = 'Recebemos o seu pedido de saque'
-      corpo = [
-        `Recebemos o seu pedido de saque de ${brl(saque.valorTotal)}.`,
-        '',
-        `Você vai receber ${brl(saque.valorLiquido)} (já descontada a tarifa de ${brl(saque.taxa)}) na chave Pix cadastrada.`,
-        `Prazo: até ${dataBR(saque.previsaoPagamentoEm)} (3 dias úteis). Cada pedido é conferido pela nossa equipe antes do envio.`,
-        '',
-        'O valor já saiu do seu saldo e fica reservado para este saque. Se o pedido for recusado, ele volta integralmente para o seu saldo.',
-      ].join('\n')
-    } else if (momento === 'pago') {
-      assunto = 'Seu saque foi pago'
-      corpo = `O Pix de ${brl(saque.valorLiquido)} foi enviado para a sua chave cadastrada. Se não encontrar o valor, fale com o nosso atendimento.`
-    } else {
-      assunto = 'Seu saque foi recusado'
-      corpo = [
-        `Não foi possível concluir o seu saque de ${brl(saque.valorTotal)}.`,
-        saque.motivoFalha ? `Motivo: ${saque.motivoFalha}` : '',
-        '',
-        `O valor foi devolvido ao seu saldo. Confira os dados de recebimento em ${base()}/conta e solicite de novo.`,
-      ]
-        .filter((l, i) => l !== '' || i > 0)
-        .join('\n')
-    }
-    await enviarEmail({ para: saque.userEmail, assunto, texto: `${nome},\n\n${corpo}\n\nReal Olímpico` })
+    await enviarNotificacaoDireta({
+      chave: MODELO_DO_MOMENTO[momento],
+      eventoId: `saque-${momento}:${saque.id}`,
+      para: saque.userEmail,
+      campos: {
+        nome,
+        valor_total: brl(saque.valorTotal),
+        valor_liquido: brl(saque.valorLiquido),
+        tarifa: brl(saque.taxa),
+        prazo: dataBR(saque.previsaoPagamentoEm),
+        motivo: saque.motivoFalha ?? '',
+      },
+    })
   } catch (err) {
     console.error('[saques] falha ao avisar o cliente do saque:', err)
   }

@@ -1,0 +1,22 @@
+{
+  "nome": "onboarding-spot-negociacao-marketplace",
+  "grupo": "onboarding",
+  "modelo": "gemini-nano-banana-2.1",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "prompt": "Ilustração vetorial em spot minimalista para onboarding institucional (Passo 3: Negociação Instantânea de Custódia): duas setas curvas circulares contínuas em loop harmonioso conectando um recibo de custódia e uma moeda comemorativa estilizada, simbolizando a liquidez e troca instantânea de titularidade no marketplace sem necessidade de transporte físico. Estilo rigoroso da série de spots: traço vetorial de 2.5px, preenchimentos sólidos planos, paleta com azul-marinho #081226, dourado #C9A24B, azul acinzentado #8FA0BD e fundo branco puro #FFFFFF. Margem de respiro generosa de 25%. Legível a 160px. Sem textos, sem moedas inventadas com cifrões ou símbolos de cripto.",
+  "referencias": [],
+  "evitar": [
+    "crypto symbols",
+    "bitcoin",
+    "dollar signs",
+    "letters",
+    "numbers",
+    "gradients",
+    "photorealism",
+    "3D",
+    "watermark"
+  ]
+}

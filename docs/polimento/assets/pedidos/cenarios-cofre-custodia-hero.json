@@ -1,0 +1,27 @@
+{
+  "nome": "cenarios-cofre-custodia-hero",
+  "grupo": "cenarios",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "16:9",
+  "tamanho": "4K",
+  "aspect_ratio": "16:9",
+  "image_size": "4K",
+  "prompt": "Composição cinematográfica de alta segurança e custódia física institucional: interior solene de um cofre-forte blindado de instituição financeira de alta salvaguarda. Ao fundo e à direita, paredes espessas de aço inoxidável escovado com colunas de gaveteiros de segurança individuais (safety deposit boxes) com fechaduras duplas em latão fosco e aço e dobradiças maciças de engenharia pesada. O lado esquerdo da cena (50% do enquadramento horizontal) é dominado por penumbra límpida e espaçosa em tons de azul-marinho profundo #081226 e ardósia escura #0D1B35, deixando a área totalmente livre e desobstruída para sobreposição de texto em HTML. Sem pessoas, sem rostos, sem textos, sem números, sem logotipos inventados e sem símbolos de terceiros. Iluminação arquitetônica de precisão: foco pontual embutido no teto projetando feixes cônicos de luz suave a 4000K sobre o metal escovado, gerando reflexos discretos e sombras arquitetônicas ricas. Atmosfera de segurança inexpugnável, discrição, estabilidade patrimonial e silêncio institucional.",
+  "referencias": [],
+  "evitar": [
+    "people",
+    "guards",
+    "faces",
+    "hands",
+    "text",
+    "logos",
+    "numbers on boxes",
+    "lasers",
+    "neon lights",
+    "cyberpunk aesthetics",
+    "open door with gold bars",
+    "bank robbery tropes",
+    "watermark",
+    "busy clutter on left half"
+  ]
+}

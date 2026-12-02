@@ -1,0 +1,25 @@
+{
+  "nome": "animacoes-giro-bandeira-360",
+  "grupo": "animacoes",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "1:1",
+  "tamanho": "4K",
+  "aspect_ratio": "1:1",
+  "image_size": "4K",
+  "prompt": "Sequência seriada de frames para animação de giro numismático 360 graus: moeda comemorativa oficial brasileira de 1 Real 'Entrega da Bandeira 2012' girando em torno de seu eixo vertical Y em 24 quadros angulares equidistantes (passo angular rigoroso de 15 graus por quadro: 0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300, 315, 330, 345 graus). Câmera ortogonal e enquadramento rigorosamente travados na mesma distância focal de estúdio pericial. Fonte de iluminação fixa no espaço global a 45 graus superior direita, fazendo com que o reflexo especular natural do metal (efeito cartwheel numismático) se desloque organicamente conforme a moeda gira. Anel em alpaca dourada acetinada #C5A059 e núcleo em cuproníquel prateado #D1D5DB. Fundo sólido transparente ou neutro homogêneo #0A0D14 para recorte de canal alfa. Renderização limpa, sem aberrações e sem borrões de movimento (motion blur) excessivos para permitir interpolação nítida a 24 fps.",
+  "referencias": [
+    "public/moedas/moeda-entrega-da-bandeira-2012.png",
+    "public/moedas/moeda-real-anverso.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "wobble",
+    "focal shift",
+    "light moving with object",
+    "scale change between frames",
+    "morphing coins",
+    "distorted edges",
+    "text overlay",
+    "watermark"
+  ]
+}

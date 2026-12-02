@@ -248,6 +248,9 @@ function suite(alvo: Alvo): void {
         // Migration 044 — a fila das NFS-e e a numeração das DPS (23/10/2026).
         'nfse_emissoes',
         'nfse_numeracao',
+        // Migration 060 — o catálogo de notificações editável e a caixa de entrada (sino) do cliente (02/12/2026).
+        'notificacoes',
+        'notificacoes_modelos',
         // Migration 015 — histórico append-only da fila de ofertas (A2).
         'ofertas_historico',
         'parametros_contabeis',

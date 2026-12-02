@@ -1,0 +1,29 @@
+{
+  "nome": "og-moeda-direitos-humanos",
+  "grupo": "og",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "16:9",
+  "tamanho": "4K",
+  "aspect_ratio": "16:9",
+  "image_size": "4K",
+  "uso": "Frente 3 e 4 — Open Graph dinâmico para páginas da Moeda Direitos Humanos",
+  "prompt": "Imagem de compartilhamento Open Graph (16:9 horizontal, seguro para corte 1200x630): composição editorial de prestígio sobre ardósia azul-noite #0d1b35 com textura geométrica sutil de guilhoché de segurança ao fundo em ouro #c9a24b com opacidade de 6%. No lado direito (ocupando 45% do enquadramento), a moeda comemorativa brasileira de 1 Real 'Declaração Universal dos Direitos Humanos 1998' repousa em três quartos inclinada, com reflexos quentes rasantes revelando o relevo do globo e da figura humana cunhados na peça física. Toda a metade esquerda (55% do quadro) é um espaço escuro, contínuo e limpo em azul-noite profundo #081226, perfeitamente desobstruído para renderização de título e tipografia em HTML via next/og.",
+  "referencias": [
+    "public/moedas/moeda-direitos-humanos-1998.png",
+    "public/visuais/fundos/fundos-textura-escura-guilloche.svg"
+  ],
+  "evitar": [
+    "olympic rings outside the coin",
+    "text in the left half",
+    "logos",
+    "watermarks",
+    "text outside the coin",
+    "numbers, prices",
+    "hands",
+    "persons",
+    "plastic shiny look",
+    "CGI flare",
+    "bokeh in saturated colors",
+    "invented coin design"
+  ]
+}

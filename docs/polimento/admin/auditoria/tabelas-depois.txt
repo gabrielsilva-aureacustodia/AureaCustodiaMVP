@@ -1,0 +1,15 @@
+src/components/admin/configuracao/CatalogoDeMoedas.tsx         colunas= 7 ações_máx=1 fixa=s legenda=s scope=s
+src/components/admin/logistica/PainelLogistica.tsx             colunas= 7 ações_máx=1 fixa=s legenda=s scope=s
+src/components/admin/logistica/PainelLogistica.tsx             colunas= 8 ações_máx=1 fixa=s legenda=s scope=s
+src/components/admin/moedas/TabelaDeMoedas.tsx                 colunas= 7 ações_máx=1 fixa=s legenda=s scope=s
+src/components/admin/resultados/Contabil.tsx                   colunas= 8 ações_máx=3 fixa=s legenda=s scope=s
+src/components/admin/resultados/Contabil.tsx                   colunas= 7 ações_máx=0 fixa=s legenda=s scope=s
+src/components/admin/resultados/NotasFiscais.tsx               colunas= 7 ações_máx=2 fixa=s legenda=s scope=s
+src/components/admin/saques/FilaDeSaques.tsx                   colunas= 7 ações_máx=5 fixa=s legenda=s scope=s
+src/components/admin/usuarios/AbaFinanceiro.tsx                colunas= 7 ações_máx=0 fixa=s legenda=s scope=s
+src/components/admin/usuarios/AbaFinanceiro.tsx                colunas= 7 ações_máx=1 fixa=s legenda=s scope=s
+src/components/admin/usuarios/AbaMercado.tsx                   colunas= 7 ações_máx=0 fixa=s legenda=s scope=s
+src/components/admin/usuarios/AbaMercado.tsx                   colunas= 7 ações_máx=0 fixa=s legenda=s scope=s
+src/components/admin/usuarios/TabelaDeUsuarios.tsx             colunas= 7 ações_máx=1 fixa=s legenda=s scope=s
+
+TOTAL: {'tabelas': 44, 'largas7': 13, 'com_fixa': 44, 'com_legenda': 44, 'celulas_3acoes': 2, 'sem_scope': 2}

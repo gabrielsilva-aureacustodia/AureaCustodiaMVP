@@ -1,0 +1,31 @@
+{
+  "nome": "og-recibo-de-custodia",
+  "grupo": "og",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "16:9",
+  "tamanho": "4K",
+  "aspect_ratio": "16:9",
+  "image_size": "4K",
+  "uso": "Frente 4 — Open Graph para compartilhamento de recibo oficial de custódia",
+  "prompt": "Imagem de compartilhamento Open Graph (16:9 horizontal, seguro para corte 1200x630): composição editorial de alta numismática sobre tampo de ardósia nobre #0d1b35. À direita, ocupando 45% do espaço, repousa um recibo pericial em papel de algodão encorpado tom creme pergaminho #f5f0e4 em branco (sem textos impressos legíveis), levemente inclinado em perspectiva. Pousada sobre a extremidade inferior do recibo, uma moeda bimetálica comemorativa de 1 Real em ângulo elegante com brilho dourado e prateado. A metade esquerda (55% do quadro) escurece em suave gradiente contínuo para azul-noite #081226, totalmente livre de elementos para sobreposição tipográfica e dados do recibo em HTML.",
+  "referencias": [
+    "public/moedas/moeda-entrega-da-bandeira-2012.png",
+    "public/visuais/cenarios/cenarios-cofre-custodia-hero.png"
+  ],
+  "evitar": [
+    "olympic rings outside the coin",
+    "readable text on the paper",
+    "barcodes",
+    "text in the left half",
+    "logos",
+    "watermarks",
+    "text outside the coin",
+    "numbers, prices",
+    "hands",
+    "persons",
+    "plastic shiny look",
+    "CGI flare",
+    "bokeh in saturated colors",
+    "invented coin design"
+  ]
+}

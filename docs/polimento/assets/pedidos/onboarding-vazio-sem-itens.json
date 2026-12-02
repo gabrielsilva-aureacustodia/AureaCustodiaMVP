@@ -1,0 +1,20 @@
+{
+  "nome": "onboarding-vazio-sem-itens",
+  "grupo": "onboarding",
+  "modelo": "gemini-nano-banana-2.1",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "prompt": "Ilustração vetorial em spot minimalista para estado vazio de aplicativo web (Estado Vazio: Cofre de Custódia Vazio / Sem Itens sob Gestão): gaveta de custódia aberta com uma almofada de veludo geométrica limpa e vazia, pronta para receber um item numismático, com um discreto ícone geométrico de adição suave. Estilo consistente da série de spots da plataforma: linhas limpas uniformes de 2.5px, preenchimentos sólidos planos (#081226 navy, #C9A24B gold, #8FA0BD muted, fundo #FFFFFF). Margens de respiro de 25%. Legível a 160px. Sem letras, sem textos, sem números.",
+  "referencias": [],
+  "evitar": [
+    "text",
+    "letters",
+    "numbers",
+    "gradients",
+    "photorealism",
+    "3D",
+    "watermark"
+  ]
+}

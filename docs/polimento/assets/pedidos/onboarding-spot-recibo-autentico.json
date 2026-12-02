@@ -1,0 +1,22 @@
+{
+  "nome": "onboarding-spot-recibo-autentico",
+  "grupo": "onboarding",
+  "modelo": "gemini-nano-banana-2.1",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "prompt": "Ilustração vetorial em spot minimalista para onboarding institucional (Passo 2: Emissão do Recibo de Custódia): documento solene de certificado com selo de cera ou carimbo pericial de autenticidade no canto inferior direito e linhas de texto abstratas simuladas geométricas. Estilo idêntico à série: traço vetorial uniforme de 2.5px arredondado, preenchimento sólido sem gradiente. Paleta exata: azul-marinho #081226, dourado #C9A24B, azul acinzentado #8FA0BD e fundo branco puro #FFFFFF. Composição centralizada com mais de 25% de margem livre em toda a volta. Legível e nítido a 160px. Sem letras reais legíveis, sem números, sem botões de interface.",
+  "referencias": [],
+  "evitar": [
+    "legible text",
+    "letters",
+    "numbers",
+    "UI buttons",
+    "gradients",
+    "photorealism",
+    "3D render",
+    "shadows",
+    "watermark"
+  ]
+}

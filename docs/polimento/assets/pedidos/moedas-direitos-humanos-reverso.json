@@ -1,0 +1,26 @@
+{
+  "nome": "moedas-direitos-humanos-reverso",
+  "grupo": "moedas",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "1:1",
+  "tamanho": "4K",
+  "aspect_ratio": "1:1",
+  "image_size": "4K",
+  "prompt": "Fidelidade numismática documental em estúdio: fotografia macro pericial isolada do reverso comemorativo da rara moeda brasileira de 1 Real de 1998 'Cinquentenário da Declaração Universal dos Direitos Humanos'. Peça bimetálica com anel externo em alpaca dourada acetinada e núcleo central em cuproníquel prateado fosco. No núcleo central prateado, o emblema oficial comemorativo em relevo: figura humana estilizada com os braços erguidos em movimento ascendente que se transforma no pássaro da paz. No anel dourado circundante, a legenda gravada em relevo nítido e elegante '50º ANIVERSÁRIO DA DECLARAÇÃO UNIVERSAL DOS DIREITOS HUMANOS' e a data '1948 - 1998' acompanhada do dístico 'BRASIL'. Composição ortogonal a 90 graus, centralizada, ocupando 85% do quadro com margem limpa para recorte alfa. Fundo sólido neutro #0A0D14. Luz: iluminação de estúdio pericial com difusores polarizados duplos, gerando relevo nítido e micro-sombras sob as arestas cinzeladas da figura sem estouro de luz. Tratamento: metal nobre com pátina sutil de conservação Flor de Cunho, cuproníquel acetinado #D1D5DB e alpaca clássica #C5A059 / [PALETA]. Registro rigoroso, documental e de alto prestígio numismático.",
+  "referencias": [
+    "public/moedas/moeda-direitos-humanos-1998.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "text overlay",
+    "watermark",
+    "fantasy coin",
+    "distorted emblem",
+    "melted letters",
+    "plastic look",
+    "CGI render",
+    "cartoon",
+    "over-HDR",
+    "glare"
+  ]
+}

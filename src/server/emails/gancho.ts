@@ -21,10 +21,16 @@ import { enfileirarEmails } from './fila'
 import type { EventoDeEmail } from './tipos'
 
 /** Deriva os e-mails da mutação e os grava na fila. Devolve quantos ENTRARAM (evento repetido não conta). */
-export async function pedirEmailsDaMutacao(tx: Consulta, antes: AppState, depois: AppState, agora: number): Promise<number> {
+export async function pedirEmailsDaMutacao(
+  tx: Consulta,
+  antes: AppState,
+  depois: AppState,
+  agora: number,
+  ator = '',
+): Promise<number> {
   let eventos: EventoDeEmail[]
   try {
-    eventos = eventosDeEmail(antes, depois, agora)
+    eventos = eventosDeEmail(antes, depois, agora, ator)
   } catch (err) {
     console.error('[aurea] e-mails: a derivação dos eventos falhou; a operação segue sem aviso:', err)
     return 0

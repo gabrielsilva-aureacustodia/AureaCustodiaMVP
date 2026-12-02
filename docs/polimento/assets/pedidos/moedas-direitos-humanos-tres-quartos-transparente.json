@@ -1,0 +1,29 @@
+{
+  "nome": "moedas-direitos-humanos-tres-quartos-transparente",
+  "grupo": "moedas",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "1:1",
+  "tamanho": "4K",
+  "aspect_ratio": "1:1",
+  "image_size": "4K",
+  "uso": "Frente 3 e 4 — .ro-cartao-moeda (vitrine e galeria de recibos); fundo transparente para a luz de .ro-vitrine-luz",
+  "prompt": "Fotografia de produto numismático de uma única moeda comemorativa brasileira de 1 Real 'Declaração Universal dos Direitos Humanos — Cinquentenário 1998', reverso voltado para a câmera, inclinada em três quartos (35 graus de rotação no eixo vertical, 10 graus no horizontal), ocupando 78% da largura do quadro e centralizada. Bimetálica real: anel externo de bronze-alumínio dourado #c9a24b com legenda 'DECLARAÇÃO UNIVERSAL DOS DIREITOS HUMANOS' e 'CINQÜENTENÁRIO' em relevo fiel à referência; núcleo de cuproníquel prateado #cfd4dc com o globo quadriculado e a figura humana dourada saindo do núcleo em relevo oficial exato. Bordo serrilhado visível na lateral com micro brilho. Luz-chave quente rasante a 40 graus vinda de cima à esquerda revelando o relevo; contraluz fria fraca contornando o bordo à direita; sem reflexo estourado no núcleo. Fundo totalmente transparente (canal alfa), sem sombra projetada. Acabamento de circulação com micro riscos naturais.",
+  "referencias": [
+    "public/moedas/moeda-direitos-humanos-1998.png"
+  ],
+  "evitar": [
+    "olympic rings outside the coin",
+    "background",
+    "drop shadow",
+    "logos",
+    "watermarks",
+    "text outside the coin",
+    "numbers, prices",
+    "hands",
+    "persons",
+    "plastic shiny look",
+    "CGI flare",
+    "bokeh in saturated colors",
+    "invented coin design"
+  ]
+}

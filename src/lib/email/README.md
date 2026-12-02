@@ -60,3 +60,7 @@ dessas coisas.
 
 Enquanto isso não acontece, o registro local cobre o desenvolvimento e o
 comportamento do produto é o mesmo.
+
+## Notificações editáveis (02/12/2026)
+
+Os textos não moram mais em `src/server/emails/modelos.ts`: vêm do catálogo `src/domain/notificacoes/definicoes.ts` e a equipe os edita em `/admin/notificacoes`. Veja `docs/manutencao-2026-11/NOTIFICACOES.md`.

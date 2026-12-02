@@ -37,7 +37,7 @@ export interface EmailNaFila {
   criadoEm: number
 }
 
-export type StatusDoEmail = 'pendente' | 'enviado' | 'simulado' | 'expirado' | 'desistido'
+export type StatusDoEmail = 'pendente' | 'enviado' | 'simulado' | 'expirado' | 'desistido' | 'desligado'
 
 /**
  * Grava os eventos novos. Devolve quantos ENTRARAM — evento repetido (mesma chave) não conta, e é por isso que
@@ -118,6 +118,20 @@ export async function marcarEnviado(
         SET status = $2, enviado_em = $3, id_provedor = $4, reservado_ate = NULL, ultimo_erro = NULL
       WHERE id = $1`,
     [id, dados.simulado ? 'simulado' : 'enviado', dados.agora, dados.idProvedor],
+  )
+}
+
+/**
+ * O modelo foi desligado no painel depois de o evento entrar na fila: o e-mail não sai, e a linha guarda o porquê
+ * (a migration 060 acrescenta 'desligado' ao CHECK de status).
+ */
+export async function marcarDesligado(tx: Consulta, id: number, agora: number): Promise<void> {
+  const S = nomeDoSchema()
+  await tx.query(
+    `UPDATE ${S}.emails_pendentes
+        SET status = 'desligado', enviado_em = $2, reservado_ate = NULL, ultimo_erro = 'e-mail desligado em /admin/notificacoes'
+      WHERE id = $1`,
+    [id, agora],
   )
 }
 

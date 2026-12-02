@@ -1,0 +1,23 @@
+{
+  "nome": "macros-serrilha-bordo",
+  "grupo": "macros",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "prompt": "Macrofotografia técnica de perfil e bordo numismático: close-up extremo da borda usinada de uma moeda oficial de 1 Real, destacando a serrilha intermitente pericial (alternância rítmica milimétrica entre segmentos serrilhados com ranhuras verticais precisas e segmentos lisos polidos). Moeda inclinada em 75 graus, mostrando a espessura do anel de alpaca dourada acetinada #C5A059 / [PALETA] e a transição nítida com o aro protetor. Iluminação de recorte pontual vinda de trás a 45 graus, criando um filete de luz dourada límpida sobre o chanfro superior de cada estria da serrilha. Fundo em penumbra suave grafite-marinho #081226. Perfeição geométrica mecânica de padrão da Casa da Moeda do Brasil.",
+  "referencias": [
+    "public/moedas/moeda-entrega-da-bandeira-2012.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "irregular teeth",
+    "broken edge",
+    "plastic texture",
+    "hands",
+    "coins distorted",
+    "watermark",
+    "text overlay"
+  ]
+}

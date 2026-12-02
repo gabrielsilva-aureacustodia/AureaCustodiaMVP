@@ -106,6 +106,7 @@ export const PAGINAS_ADMIN_COM_TUTORIAL = [
   '/admin/resultados/kpis',
   '/admin/resultados/uso',
   '/admin/configuracao',
+  '/admin/notificacoes',
   '/admin/features',
   '/admin/equipe',
 ] as const
@@ -146,6 +147,7 @@ export const PERMISSOES_DA_PAGINA: Record<PaginaAdmin, Exigencia> = {
   '/admin/resultados/kpis': ['resultados.ver'],
   '/admin/resultados/uso': ['resultados.ver', 'admin.auditoria'],
   '/admin/configuracao': ['config.ver'],
+  '/admin/notificacoes': ['notificacoes.ver'],
   '/admin/features': ['admin.papeis'],
   '/admin/equipe': ['admin.membros', 'admin.papeis'],
 }
@@ -327,6 +329,17 @@ const PASSOS_DO_TOUR: readonly PassoBruto[] = [
     alvo: itemDoMenu('/admin/configuracao'),
     noMenu: true,
     exige: ['config.ver'],
+  },
+  {
+    id: 'notificacoes',
+    grupo: 'config',
+    titulo: 'Notificações',
+    texto:
+      'Todas as mensagens que o Real Olímpico manda ao cliente, por e-mail e no sino do app: o texto, quando cada uma sai e o interruptor de cada canal. ' +
+      'O layout do e-mail é fixo da marca; você edita só o miolo.',
+    alvo: itemDoMenu('/admin/notificacoes'),
+    noMenu: true,
+    exige: ['notificacoes.ver'],
   },
   {
     id: 'features',
@@ -954,6 +967,35 @@ function conteudoDaPagina(pagina: PaginaAdmin): TutorialDePaginaAdmin {
             exige: ['config.taxas'],
           },
           { id: 'config-so-ver', titulo: 'Só consultar', texto: 'Você vê os valores em vigor, mas editar é de quem tem a permissão de configuração.', semAcesso: 'config.taxas' },
+        ],
+      }
+
+    case '/admin/notificacoes':
+      return {
+        titulo: 'Guia das Notificações',
+        dicas: [
+          {
+            id: 'notif-lista',
+            titulo: 'A lista de mensagens',
+            texto: 'Cada item é uma mensagem do sistema, agrupada pelo assunto. Os selos dizem se o e-mail e o sino estão ligados e se o texto foi editado.',
+            alvo: { css: '.adm-main .adm-notif-lista' },
+          },
+          {
+            id: 'notif-editar',
+            titulo: 'Editar o texto',
+            texto:
+              'Escreva em markdown e toque nos campos entre chaves para inserir o dado do cliente (nome, valor, moeda). A pré-visualização ao lado é o e-mail como ele chega, no computador e no celular. ' +
+              '"Restaurar padrão" volta ao texto original.',
+            exige: ['notificacoes.editar'],
+          },
+          {
+            id: 'notif-campanha',
+            titulo: 'Campanha do cadastro incompleto',
+            texto:
+              'Na mensagem "Complete o seu cadastro" a equipe dispara o lembrete para quem ainda não terminou. Quem já foi avisado nos últimos 7 dias fica de fora, e cada disparo tem teto por dia.',
+            exige: ['notificacoes.enviar'],
+          },
+          { id: 'notif-so-ver', titulo: 'Só consultar', texto: 'Você vê os textos e a situação de cada mensagem, mas editar e ligar ou desligar é de quem tem a permissão de edição.', semAcesso: 'notificacoes.editar' },
         ],
       }
 

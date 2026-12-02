@@ -1,0 +1,11 @@
+{
+  "nome": "icone-app-a-partir-do-emblema",
+  "grupo": "marca",
+  "tipo": "redimensionamento-fidelidade",
+  "uso": "Frente 3, 4 e 5 — App icons (PWA, Apple touch, Splash) e favicons",
+  "origem": "public/brand/logo-real-olimpico-emblema.png",
+  "tamanhos": [180, 192, 512, 32, 16],
+  "fundo": "#081226",
+  "margem_seguranca": "12%",
+  "descricao": "Redimensionamento determinístico do emblema oficial sem IA, mantendo vetor/pixel original intacto e centralizado sobre quadrado azul-noite #081226 com padding de 12%."
+}

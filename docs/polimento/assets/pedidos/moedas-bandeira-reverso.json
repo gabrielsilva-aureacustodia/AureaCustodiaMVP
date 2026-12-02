@@ -1,0 +1,35 @@
+{
+  "nome": "moedas-bandeira-reverso",
+  "grupo": "moedas",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "1:1",
+  "tamanho": "4K",
+  "aspect_ratio": "1:1",
+  "image_size": "4K",
+  "prompt": "Fidelidade numismática documental em estúdio: fotografia macro pericial isolada do reverso oficial da moeda comemorativa brasileira de 1 Real de 2012 'Entrega da Bandeira Olímpica' (passagem de Londres 2012 para o Rio de Janeiro). Moeda bimetálica perfeitamente circular, com anel externo em alpaca dourada acetinada e núcleo central em cuproníquel prateado fosco. No centro do núcleo prateado, o grafismo oficial em relevo nítido representando a entrega da bandeira olímpica entre duas mãos estilizadas segurando a haste da bandeira, com o dístico em baixo-relevo 'BRASIL' e as datas 'LONDRES 2012 - RIO 2016' e a logomarca estilizada oficial. Composição centralizada ortogonal precisa a 90 graus, preenchendo 85% do quadro, com margem de segurança limpa em toda a volta para recorte de canal alfa. Sem nenhum cenário, isolada contra fundo neutro plano e homogêneo #0A0D14. Luz: iluminação de laboratório numismático TrueView com dois refletores de corte a 45 graus com difusor polarizado cruzado, projetando sombras curtas de micro-relevo nas ranhuras e inscrições sem criar zonas cegas de especularidade ou reflexos estourados. Tratamento metálico: textura realística de cunhagem de prensa monetária da Casa da Moeda do Brasil, micro-ranhuras concêntricas da batida, metal frio prateado no centro #D1D5DB e dourado metálico nobre e sóbrio no anel #C5A059 / [PALETA], borda serrilhada limpa. Registro pericial sóbrio e solene de peça Flor de Cunho intocada.",
+  "referencias": [
+    "public/moedas/moeda-entrega-da-bandeira-2012.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "five rings",
+    "circulos olimpicos",
+    "aneis olimpicos",
+    "text",
+    "watermark",
+    "fictional coin",
+    "pirate coin",
+    "fantasy coin",
+    "distorted typography",
+    "extra fingers",
+    "human face",
+    "hands holding coin",
+    "plastic texture",
+    "CGI look",
+    "cartoon",
+    "over-HDR",
+    "glare",
+    "specular blowout",
+    "yellow saturation"
+  ]
+}

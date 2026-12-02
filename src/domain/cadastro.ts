@@ -71,6 +71,42 @@ export function temCadastroCompleto(user?: { cadastro?: Cadastro } | null): bool
 }
 
 /**
+ * O que falta, em português, para o cadastro ficar completo — a lista que o e-mail de "cadastro incompleto" mostra
+ * (02/12/2026). Espelha, um a um, os testes de `temCadastroCompleto`: a regra de a lista estar vazia SE E SOMENTE SE o
+ * cadastro estar completo é conferida em cadastro.test.ts, para as duas nunca divergirem (um e-mail que diz "falta o
+ * telefone" para quem já o preencheu faz o cliente desistir).
+ *
+ * Os rótulos falam como a tela da conta fala, não como o banco de dados: "Endereço" e não "logradouro".
+ */
+export function pendenciasDoCadastro(user?: { cadastro?: Cadastro } | null): string[] {
+  const c = user?.cadastro
+  if (!c) {
+    return ['CPF (ou CNPJ)', 'Nome completo', 'Data de nascimento', 'Telefone com DDD', 'Endereço completo', 'Chave Pix para receber saques']
+  }
+  const faltam: string[] = []
+  if (!validarDocumento(c.cpf)) faltam.push('CPF (ou CNPJ)')
+  if (!c.nomeCompleto || c.nomeCompleto.trim().length < 3) faltam.push('Nome completo')
+  if (!c.dataNascimento || !/^\d{4}-\d{2}-\d{2}$/.test(c.dataNascimento.trim())) faltam.push('Data de nascimento')
+  const telDigitos = (c.telefone || '').replace(/\D/g, '')
+  if (telDigitos.length < 10 || telDigitos.length > 11) faltam.push('Telefone com DDD')
+
+  const e = c.endereco
+  const enderecoOk =
+    !!e &&
+    !!e.logradouro?.trim() &&
+    !!e.numero?.trim() &&
+    !!e.bairro?.trim() &&
+    !!e.cidade?.trim() &&
+    !!e.uf?.trim() &&
+    e.uf.trim().length === 2 &&
+    (e.cep || '').replace(/\D/g, '').length === 8
+  if (!enderecoOk) faltam.push('Endereço completo')
+
+  if (!temDadosBancarios(user)) faltam.push('Chave Pix para receber saques')
+  return faltam
+}
+
+/**
  * Verifica se o usuário possui dados bancários ou chave Pix configurados para recebimento de saques.
  *
  * Regra da Trava 1 (Seção 3.3 do Plano Executivo):

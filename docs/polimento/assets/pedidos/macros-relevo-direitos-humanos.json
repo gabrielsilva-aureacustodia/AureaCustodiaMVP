@@ -1,0 +1,22 @@
+{
+  "nome": "macros-relevo-direitos-humanos",
+  "grupo": "macros",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "prompt": "Macrofotografia de alta precisão numismática focada no relevo escultórico da moeda comemorativa de 1 Real 'Direitos Humanos 1998'. Detalhe extremo da figura humana estilizada que se projeta em relevo suave sobre o cuproníquel prateado fosco, revelando a pátina original de conservação e os traços cinzelados da matriz original da Casa da Moeda. Luz rasante e difusa a 30 graus, criando sombreamento suave que confere tridimensionalidade e solenidade ao emblema. Fundo desfocado suavemente com tonalidades escuras minerais #081226. Tratamento: cuproníquel autêntico com brilho acetinado frio #D1D5DB, sem saturação plástica.",
+  "referencias": [
+    "public/moedas/moeda-direitos-humanos-1998.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "fictional coin",
+    "scratches",
+    "deformations",
+    "plastic look",
+    "text overlay",
+    "watermark"
+  ]
+}

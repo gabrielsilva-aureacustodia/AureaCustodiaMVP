@@ -205,7 +205,7 @@ export async function mutateState<T>(
       const antes = structuredClone(state)
       captured = { value: await fn(state) }
       try {
-        emails = eventosDeEmail(antes, state, Date.now())
+        emails = eventosDeEmail(antes, state, Date.now(), await atorDaRequisicao())
       } catch (err) {
         emails = []
         console.error('[aurea] e-mails: a derivação dos eventos falhou; a operação segue sem aviso:', err)

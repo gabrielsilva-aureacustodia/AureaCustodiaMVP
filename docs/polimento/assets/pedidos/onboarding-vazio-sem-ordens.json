@@ -1,0 +1,21 @@
+{
+  "nome": "onboarding-vazio-sem-ordens",
+  "grupo": "onboarding",
+  "modelo": "gemini-nano-banana-2.1",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "prompt": "Ilustração vetorial em spot minimalista para estado vazio de aplicativo web (Estado Vazio: Livro de Ordens Sem Ofertas Ativas): balança de precisão estilizada em repouso perfeitamente equilibrada e desocupada, com uma prancheta limpa ao fundo. Traço vetorial nítido de 2.5px, preenchimentos sólidos sem sombras nem degradês. Paleta uniforme da marca: azul-marinho #081226, dourado #C9A24B, azul acinzentado #8FA0BD e fundo branco puro #FFFFFF. Centralizado, com margens de 25%. Legível a 160px. Sem texto, sem números na imagem (a mensagem de que não há ofertas ativas será exibida via HTML).",
+  "referencias": [],
+  "evitar": [
+    "text",
+    "numbers",
+    "letters",
+    "gradients",
+    "photorealism",
+    "3D",
+    "busy scene",
+    "watermark"
+  ]
+}

@@ -4,6 +4,7 @@
 
 import 'server-only'
 
+import { primeiroNomeDe } from '@/domain/notificacoes/campanha'
 import type { UserSettings } from '@/domain/types'
 import { bancoConfigurado, executarNoBanco } from '@/server/db/client'
 import { repositorioRetiradas } from '@/server/shipping/retiradas'
@@ -42,8 +43,7 @@ async function registrar(evento: EventoDeEmail): Promise<void> {
 async function quemE(email: string): Promise<{ nome: string | null; settings: UserSettings | undefined }> {
   try {
     const conta = (await getState()).users[email]
-    const nome = conta?.name?.trim().split(/\s+/)[0]
-    return { nome: nome || null, settings: conta?.settings }
+    return { nome: primeiroNomeDe(conta?.name) || null, settings: conta?.settings }
   } catch {
     return { nome: null, settings: undefined }
   }

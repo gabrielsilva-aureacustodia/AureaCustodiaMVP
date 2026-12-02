@@ -13,7 +13,7 @@ import { bancoConfigurado, executarNoBanco } from '@/server/db/client'
 import { despacharAgora, despacharPendentes, type ResumoDoDespacho } from './despachar'
 import type { EventoDeEmail } from './tipos'
 
-const VAZIO: ResumoDoDespacho = { enviados: 0, simulados: 0, falhas: 0, expirados: 0 }
+const VAZIO: ResumoDoDespacho = { enviados: 0, simulados: 0, falhas: 0, expirados: 0, desligados: 0 }
 
 /**
  * Esvazia a fila de e-mails. É o contrato exportado para quem quer reforçar o reenvio (o cron diário, uma linha) —
@@ -21,7 +21,7 @@ const VAZIO: ResumoDoDespacho = { enviados: 0, simulados: 0, falhas: 0, expirado
  */
 export async function despacharEmailsPendentes(): Promise<ResumoDoDespacho> {
   if (!bancoConfigurado()) return VAZIO
-  return despacharPendentes(executarNoBanco, enviarEmail)
+  return despacharPendentes(executarNoBanco, enviarEmail, { pausaEntreEnviosMs: 450 })
 }
 
 /**

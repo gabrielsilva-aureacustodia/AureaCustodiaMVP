@@ -149,7 +149,7 @@ describe('migrations 020 e 021', () => {
 })
 
 describe('catálogo de papéis e permissões', () => {
-  it('semeia as 30 permissões e os três papéis com as concessões iniciais', async () => {
+  it('semeia as 33 permissões e os três papéis com as concessões iniciais', async () => {
     await executar((tx) => garantirCatalogosAdmin(tx))
     const papeis = await executar((tx) => listarPapeis(tx))
     expect(papeis.map((p) => [p.slug, p.permissoes.length, p.sistema])).toEqual([
@@ -157,8 +157,9 @@ describe('catálogo de papéis e permissões', () => {
       // o papel `operacao` não as recebe — só bancada e logística.
       // 29, 27 e 6 desde 14/10/2026: saques.ver, saques.pagar (dev e sócio) e logistica.expedir (os três).
       // 30 e 28 desde 23/10/2026: resultados.nfse (dev e sócio), o reenvio das notas fiscais.
-      ['dev', 30, true],
-      ['socio', 28, true],
+      // 33 e 30 desde 02/12/2026: notificacoes.ver, .editar e .enviar (o sócio não recebe a última).
+      ['dev', 33, true],
+      ['socio', 30, true],
       ['operacao', 6, true],
     ])
   })
@@ -254,7 +255,7 @@ describe('papéis', () => {
     expect(socio.ok).toBe(true)
     const equipe = await carregarEquipe(executar, SEM_LISTA)
     expect(equipe.papeis.find((p) => p.slug === 'socio')?.permissoes).toEqual(['resultados.ver', 'resultados.exportar'])
-    expect(equipe.papeis.find((p) => p.slug === 'dev')?.permissoes).toHaveLength(30)
+    expect(equipe.papeis.find((p) => p.slug === 'dev')?.permissoes).toHaveLength(33)
     expect(await acoesNaTrilha()).toEqual(['admin.papeis.alterar'])
   })
 

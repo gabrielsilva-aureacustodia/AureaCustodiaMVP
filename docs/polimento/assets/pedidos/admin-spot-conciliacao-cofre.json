@@ -1,0 +1,20 @@
+{
+  "nome": "admin-spot-conciliacao-cofre",
+  "grupo": "admin",
+  "modelo": "gemini-nano-banana-2.1",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "prompt": "Ilustração vetorial em spot discreto para painel administrativo interno (Conciliação e Inventário Físico do Cofre): prancheta técnica com diagrama de grade geométrica de nichos de custódia e um ícone de verificação pericial (check) sutil, representando a conformidade diária entre recibos emitidos e moedas fisicamente depositadas no cofre blindado. Traço de 2px uniforme, preenchimento plano minimalista (#081226 navy, #8FA0BD muted e acento dourado discreto #C9A24B, fundo #FFFFFF). Margens de respiro de 25%. Legível e elegante no cabeçalho do painel de controle. Sem texto legível, sem números.",
+  "referencias": [],
+  "evitar": [
+    "text",
+    "numbers",
+    "letters",
+    "gradients",
+    "photorealism",
+    "3D",
+    "watermark"
+  ]
+}

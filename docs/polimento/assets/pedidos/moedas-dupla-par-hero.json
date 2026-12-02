@@ -1,0 +1,26 @@
+{
+  "nome": "moedas-dupla-par-hero",
+  "grupo": "moedas",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "16:9",
+  "tamanho": "4K",
+  "aspect_ratio": "16:9",
+  "image_size": "4K",
+  "prompt": "Composição de estúdio editorial de alto valor: as duas raras moedas brasileiras comemorativas de 1 Real ('Entrega da Bandeira 2012' e 'Direitos Humanos 1998') dispostas lado a lado em perspectiva elegante e dinâmica de 25 graus de inclinação, posicionadas no terço direito do enquadramento (ocupando os 45% direitos da tela). O lado esquerdo (55% do enquadramento) permanece intencionalmente limpo, escuro e em penumbra sóbria com gradiente sutil de ardósia mineral #081226 a #0D1B35, reservando espaço negativo absoluto para a sobreposição de título e botões em HTML. Ambas as moedas são bimetálicas autênticas, com anéis de alpaca dourada acetinada #C5A059 / [PALETA] e núcleos de cuproníquel fosco #D1D5DB, com relevos oficiais esculpidos nítidos. Apoio sobre superfície de pedra ardósia mate escurecida com reflexos de contato ultra-sutis. Luz: luz direcional de estúdio museológico vinda do canto superior direito a 45 graus, criando filetes de luz no bordo serrilhado e sombras suaves e elegantes projetadas para a esquerda. Atmosfera solene de patrimônio físico tangível.",
+  "referencias": [
+    "public/moedas/moeda-entrega-da-bandeira-2012.png",
+    "public/moedas/moeda-direitos-humanos-1998.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "logos",
+    "watermarks",
+    "text on left side",
+    "busy background on left",
+    "hands",
+    "persons",
+    "plastic shiny look",
+    "cartoonish reflections",
+    "CGI flare"
+  ]
+}

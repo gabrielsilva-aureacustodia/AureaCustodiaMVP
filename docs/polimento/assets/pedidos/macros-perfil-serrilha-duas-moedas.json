@@ -1,0 +1,27 @@
+{
+  "nome": "macros-perfil-serrilha-duas-moedas",
+  "grupo": "macros",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "21:9",
+  "tamanho": "4K",
+  "aspect_ratio": "21:9",
+  "image_size": "4K",
+  "uso": "Frente 4 — detalhe do recibo (/recibos/[coinId]), faixa lateral da ficha da moeda",
+  "prompt": "Macro de perfil (câmera a 80 graus, quase rasante) do bordo serrilhado de uma moeda bimetálica brasileira de 1 Real, pousada em ardósia escura #10203f. A serrilha ocupa a faixa central horizontal do quadro; profundidade de campo curta, foco no terço esquerdo, desfoque suave para a direita. Luz quente rasante da esquerda que acende cada dente da serrilha em ouro #e3b95c, sombra entre os dentes #5d4718. Os 40% da direita escurecem em gradiente até #081226 para título em HTML.",
+  "referencias": [
+    "public/moedas/moeda-entrega-da-bandeira-2012.png",
+    "public/visuais/macros/macros-serrilha-bordo.png"
+  ],
+  "evitar": [
+    "logos",
+    "watermarks",
+    "text outside the coin",
+    "numbers, prices",
+    "hands",
+    "persons",
+    "plastic shiny look",
+    "CGI flare",
+    "bokeh in saturated colors",
+    "invented coin design"
+  ]
+}

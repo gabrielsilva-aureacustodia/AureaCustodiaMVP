@@ -1,0 +1,29 @@
+{
+  "nome": "og-landing-real-olimpico",
+  "grupo": "og",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "16:9",
+  "tamanho": "4K",
+  "aspect_ratio": "16:9",
+  "image_size": "4K",
+  "uso": "Frente 3 — metadata da landing page (src/app/page.tsx), prévia oficial do link no WhatsApp e redes",
+  "prompt": "Imagem de compartilhamento Open Graph editorial de alta numismática e guarda de coleções (16:9 horizontal, seguro para corte 1200x630): composição luxuosa e solene. No terço direito da cena, a porta pesada de aço escovado e gavetas de segurança de um cofre-forte institucional aparecem com iluminação de estúdio fria e reflexos dourados discretos, suavemente fora de foco. Ao fundo, veludo azul-noite profundo #081226 e #0d1b35 com textura geométrica sutil de guilhoché de segurança em ouro a 6% de opacidade. Toda a metade esquerda (60% da largura do quadro) é um espaço contínuo, escuro e totalmente desobstruído em azul-noite profundo #081226 para sobreposição de título e tipografia institucional em HTML. Sem texto, sem anéis olímpicos, sem pessoas, sem logos.",
+  "referencias": [
+    "public/visuais/cenarios/cenarios-cofre-custodia-hero.png",
+    "public/visuais/fundos/fundos-textura-escura-guilloche.svg"
+  ],
+  "evitar": [
+    "olympic rings",
+    "five rings",
+    "rio 2016 logo",
+    "logos",
+    "watermarks",
+    "text in the image",
+    "numbers, prices",
+    "hands",
+    "persons",
+    "plastic shiny look",
+    "CGI flare",
+    "bokeh in saturated colors"
+  ]
+}

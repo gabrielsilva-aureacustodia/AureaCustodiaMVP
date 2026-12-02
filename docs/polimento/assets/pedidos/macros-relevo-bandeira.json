@@ -1,0 +1,23 @@
+{
+  "nome": "macros-relevo-bandeira",
+  "grupo": "macros",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "prompt": "Macrofotografia óptica de altíssima definição (estilo lente macro pericial 100mm f/8) com foco extremo no relevo cinzelado da moeda brasileira 'Entrega da Bandeira Olímpica 2012'. Enquadramento fechado na junção entre o núcleo de cuproníquel prateado e o anel de alpaca dourada, evidenciando a linha de junção bimetálica perfeita, as micro-ranhuras concêntricas da prensa de cunhagem oficial e as arestas esculpidas do relevo da bandeira. Luz rasante tangencial em ângulo extremamente baixo (15 graus a partir da esquerda), projetando micro-sombras sob cada letra das inscrições oficiais e no relevo da haste, sem reflexos cegos. Profundidade de campo tátil com nitidez cirúrgica no relevo principal. Paleta metálica sóbria: prata acetinada #D1D5DB, transição mecânica e dourado fosco #C5A059 / [PALETA]. Sensação tátil de metal nobre e autenticidade pericial inquestionável.",
+  "referencias": [
+    "public/moedas/moeda-entrega-da-bandeira-2012.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "text overlay",
+    "watermark",
+    "distorted relief",
+    "plastic texture",
+    "blur on focal point",
+    "chromatic aberration",
+    "CGI look"
+  ]
+}

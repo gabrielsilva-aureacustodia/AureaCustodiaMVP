@@ -26,6 +26,12 @@ export type TipoDeEmail =
   | 'seguranca_senha'
   | 'seguranca_email'
   | 'seguranca_pix'
+  // 02/12/2026 (módulo de notificações): as duas negociações que fecham SEM o cliente estar na tela, o boas-vindas
+  // e a campanha do cadastro incompleto.
+  | 'compra_automatica'
+  | 'venda_automatica'
+  | 'boas_vindas'
+  | 'cadastro_incompleto'
 
 /** Os três e-mails de saque NÃO são da central: seguem em `src/server/saques/avisos.ts` (decisão do Controle, 17/11/2026). */
 export type TipoCobertoPorOutroModulo = 'saque_pedido' | 'saque_pago' | 'saque_recusado'
@@ -130,6 +136,16 @@ export interface DadosSegurancaPix {
   chaveMascarada: string
 }
 
+export interface DadosBoasVindas {
+  nome: Nome
+}
+
+export interface DadosCadastroIncompleto {
+  nome: Nome
+  /** O que falta no cadastro, em português, uma pendência por item (`pendenciasDoCadastro`). */
+  pendencias: string[]
+}
+
 export interface DadosPorTipo {
   compra: DadosCompra
   venda: DadosVenda
@@ -143,6 +159,10 @@ export interface DadosPorTipo {
   seguranca_senha: DadosSegurancaSenha
   seguranca_email: DadosSegurancaEmail
   seguranca_pix: DadosSegurancaPix
+  compra_automatica: DadosCompra
+  venda_automatica: DadosVenda
+  boas_vindas: DadosBoasVindas
+  cadastro_incompleto: DadosCadastroIncompleto
 }
 
 /**
@@ -155,8 +175,16 @@ export type EventoDeEmail = {
   [K in TipoDeEmail]: { chave: string; tipo: K; para: string; dados: DadosPorTipo[K] }
 }[TipoDeEmail]
 
-/** O que `modelos.ts` devolve. Texto puro: vale em qualquer cliente de e-mail. */
+/**
+ * O que `modelos.ts` devolve: o e-mail inteiro (HTML com a moldura da marca) e a versão em texto puro, que vale em
+ * qualquer cliente. `titulo`, `resumo`, `destino` e `tom` alimentam o sino dentro do app a partir do MESMO texto.
+ */
 export interface EmailMontado {
   assunto: string
   texto: string
+  html: string
+  titulo: string
+  resumo: string
+  destino: string
+  tom: 'info' | 'sucesso' | 'atencao' | 'alerta'
 }

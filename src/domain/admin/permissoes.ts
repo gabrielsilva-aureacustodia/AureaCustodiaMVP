@@ -81,6 +81,11 @@ export const PERMISSOES = [
   // ao papel Sócio já criado no banco (as concessões iniciais valem uma vez só).
   { chave: 'config.taxas', modulo: 'config', rotulo: 'Editar taxas e parâmetros', descricao: 'Comissão, custódia, saque, retirada, limite de depósito, prazos dos Termos e canais de atendimento.' },
   { chave: 'config.catalogo', modulo: 'config', rotulo: 'Editar catálogo', descricao: 'Criar e editar tipos de moeda.' },
+  // 02/12/2026: o módulo de notificações. Ver e editar ficam com o Sócio (migration 060); disparar uma campanha
+  // para muitas contas de uma vez fica só com o desenvolvimento até alguém da gestão pedir.
+  { chave: 'notificacoes.ver', modulo: 'notificacoes', rotulo: 'Ver notificações', descricao: 'O catálogo de mensagens, a pré-visualização e o histórico de envios.' },
+  { chave: 'notificacoes.editar', modulo: 'notificacoes', rotulo: 'Editar notificações', descricao: 'Mudar o texto de cada mensagem, ligar e desligar o e-mail e o sino, e mandar um teste para si.' },
+  { chave: 'notificacoes.enviar', modulo: 'notificacoes', rotulo: 'Disparar campanhas', descricao: 'Mandar uma mensagem para várias contas de uma vez (por exemplo, o lembrete do cadastro incompleto).' },
   { chave: 'admin.papeis', modulo: 'admin', rotulo: 'Administrar papéis', descricao: 'Criar papéis e escolher as permissões de cada um.' },
   { chave: 'admin.membros', modulo: 'admin', rotulo: 'Administrar membros', descricao: 'Dar e tirar acesso ao painel, trocar o papel de um membro.' },
   { chave: 'admin.auditoria', modulo: 'admin', rotulo: 'Ver a trilha de auditoria', descricao: 'Quem fez o quê, quando, em toda a plataforma.' },
@@ -103,6 +108,7 @@ export const MODULOS: ReadonlyArray<{ modulo: ModuloPermissao; rotulo: string }>
   { modulo: 'saques', rotulo: 'Saques' },
   { modulo: 'logistica', rotulo: 'Logística' },
   { modulo: 'config', rotulo: 'Configuração do site' },
+  { modulo: 'notificacoes', rotulo: 'Notificações' },
   { modulo: 'admin', rotulo: 'Equipe e auditoria' },
 ]
 
@@ -145,7 +151,8 @@ export const PAPEIS_DE_SISTEMA: readonly PapelDeSistema[] = [
     nome: 'Sócio',
     rank: 50,
     variantePainel: 'gestao',
-    permissoesIniciais: CHAVES_PERMISSAO.filter((c) => c !== 'admin.papeis' && c !== 'admin.membros'),
+    // Disparar campanha em massa (`notificacoes.enviar`) fica com o desenvolvimento até a gestão pedir (migration 060).
+    permissoesIniciais: CHAVES_PERMISSAO.filter((c) => c !== 'admin.papeis' && c !== 'admin.membros' && c !== 'notificacoes.enviar'),
   },
   {
     slug: 'operacao',

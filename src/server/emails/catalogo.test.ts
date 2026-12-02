@@ -8,7 +8,11 @@ import type { TipoDeEmail } from './tipos'
 const TUDO_DESLIGADO: UserSettings = { twoFA: false, notifEnvios: false, notifNegociacoes: false, notifNovidades: false }
 const TUDO_LIGADO: UserSettings = { twoFA: false, notifEnvios: true, notifNegociacoes: true, notifNovidades: true }
 
-const SEMPRE: TipoDeEmail[] = ['compra', 'venda', 'deposito', 'seguranca_senha', 'seguranca_email', 'seguranca_pix']
+const SEMPRE: TipoDeEmail[] = [
+  'compra', 'venda', 'deposito', 'seguranca_senha', 'seguranca_email', 'seguranca_pix',
+  // 02/12/2026: o fechamento no automático é dinheiro entrando ou saindo; boas-vindas e campanha não têm preferência.
+  'compra_automatica', 'venda_automatica', 'boas_vindas', 'cadastro_incompleto',
+]
 const OPCIONAIS: TipoDeEmail[] = ['envio_postado', 'envio_recebido', 'moeda_aceita', 'moeda_recusada', 'fatura_paga', 'retirada_postada']
 
 describe('catálogo da D7', () => {

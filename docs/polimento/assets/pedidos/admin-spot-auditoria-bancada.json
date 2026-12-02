@@ -1,0 +1,20 @@
+{
+  "nome": "admin-spot-auditoria-bancada",
+  "grupo": "admin",
+  "modelo": "gemini-nano-banana-2.1",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "prompt": "Ilustração vetorial em spot discreto para painel administrativo interno (Bancada de Auditoria e Peritagem Numismática): lupa pericial estilizada com retículo de medição sobreposta a um paquímetro e uma cápsula acrílica de proteção de moeda, simbolizando o rigor do processo de inspeção física de entrada. Estilo técnico sóbrio: traço vetorial de 2px uniforme, preenchimento plano com paleta austera (#081226 navy, #8FA0BD muted e acento mínimo #C9A24B, fundo #FFFFFF). Margens limpas de 25%. Legível e funcional em cartões de métricas do admin. Sem textos, sem números, sem marcas.",
+  "referencias": [],
+  "evitar": [
+    "text",
+    "numbers",
+    "letters",
+    "gradients",
+    "photorealism",
+    "3D",
+    "watermark"
+  ]
+}

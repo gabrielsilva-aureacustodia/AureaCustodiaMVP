@@ -1,0 +1,27 @@
+{
+  "nome": "moedas-bandeira-anverso",
+  "grupo": "moedas",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "1:1",
+  "tamanho": "4K",
+  "aspect_ratio": "1:1",
+  "image_size": "4K",
+  "prompt": "Fidelidade numismática documental em estúdio: fotografia pericial isolada do anverso oficial da moeda brasileira bimetálica de 1 Real (padrão de cunhagem oficial do Banco Central do Brasil). Moeda circular perfeita com anel externo em alpaca dourada acetinada e núcleo central em cuproníquel prateado fosco. No anel dourado, grafismos geométricos marajoara em relevo nas laterais, o dístico 'BRASIL' no topo e ramo de louros na base. No núcleo prateado à direita, a efígie da República voltada para a esquerda em relevo escultórico clássico sobre linhas diagonais finas em baixo-relevo. Composição centralizada ortogonal precisa a 90 graus, preenchendo 85% do quadro, com margens limpas para recorte alfa. Fundo neutro homogêneo sólido #0A0D14. Luz: iluminação pericial biaxial rasante a 45 graus, definindo os contornos da efígie e a textura das linhas de fundo com sombras curtas e nítidas. Tratamento metálico: alpaca dourada nobre #C5A059 / [PALETA] e cuproníquel fosco #D1D5DB, estrias mecânicas microscópicas autênticas da Casa da Moeda do Brasil. Registro pericial sóbrio e solene de peça Flor de Cunho.",
+  "referencias": [
+    "public/moedas/moeda-real-anverso.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "text outside coin",
+    "watermark",
+    "fictional coin",
+    "distorted face",
+    "deformed effigy",
+    "plastic look",
+    "CGI render",
+    "cartoon",
+    "over-HDR",
+    "specular blowout",
+    "yellow cartoon gold"
+  ]
+}

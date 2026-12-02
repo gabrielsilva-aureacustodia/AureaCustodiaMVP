@@ -349,3 +349,64 @@ describe('o que a central NÃO dispara', () => {
     expect(eventosDeEmail(antes, depois, AGORA).map((e) => e.para)).toEqual([b])
   })
 })
+
+describe('no automático: quem não agiu recebe o aviso do fechamento sem estar na tela', () => {
+  const negocio = (antes: AppState, depois: AppState, a: string, b: string): void => {
+    depois.trades.push({ price: 20_000, qty: 1, date: AGORA, buyer: a, seller: b, feeComprador: 200, feeVendedor: 200, fee: 400, tipoMoeda: 'Direitos Humanos' })
+    void antes
+  }
+
+  it('o comprador agiu (publicou o lance ou comprou): a venda do outro lado é automática', () => {
+    const { antes, depois, a, b } = cenario()
+    negocio(antes, depois, a, b)
+    const eventos = eventosDeEmail(antes, depois, AGORA, a)
+    expect(tipos(eventos)).toEqual(['compra', 'venda_automatica'])
+    expect(eventos.find((e) => e.tipo === 'venda_automatica')).toMatchObject({ para: b, chave: `venda:${b}:${antes.trades.length}` })
+  })
+
+  it('o vendedor agiu (aceitou um lance): a compra do outro lado é automática', () => {
+    const { antes, depois, a, b } = cenario()
+    negocio(antes, depois, a, b)
+    expect(tipos(eventosDeEmail(antes, depois, AGORA, b))).toEqual(['compra_automatica', 'venda'])
+  })
+
+  it('o gateway confirmou o pagamento: a compra é de quem pagou, e o vendedor não agia', () => {
+    const { antes, depois, a, b } = cenario()
+    negocio(antes, depois, a, b)
+    expect(tipos(eventosDeEmail(antes, depois, AGORA, 'sistema'))).toEqual(['compra', 'venda_automatica'])
+    expect(tipos(eventosDeEmail(antes, depois, AGORA, 'webhook:mercadopago'))).toEqual(['compra', 'venda_automatica'])
+  })
+
+  it('sem saber quem agiu, vale o aviso comum — na dúvida, nunca "automático"', () => {
+    const { antes, depois, a, b } = cenario()
+    negocio(antes, depois, a, b)
+    expect(tipos(eventosDeEmail(antes, depois, AGORA))).toEqual(['compra', 'venda'])
+  })
+
+  it('a comparação do e-mail do ator ignora maiúsculas e espaços', () => {
+    const { antes, depois, a, b } = cenario()
+    negocio(antes, depois, a, b)
+    expect(tipos(eventosDeEmail(antes, depois, AGORA, ` ${a.toUpperCase()} `))).toEqual(['compra', 'venda_automatica'])
+  })
+})
+
+describe('boas-vindas', () => {
+  it('conta nova no estado dispara as boas-vindas, uma vez, com o primeiro nome', () => {
+    const { antes, depois } = cenario()
+    depois.users['nova@x.com'] = { name: 'Ana Souza', balance: 0, coins: [] }
+    const eventos = eventosDeEmail(antes, depois, AGORA, 'sistema')
+    expect(eventos).toEqual([{ chave: 'boas-vindas:nova@x.com', tipo: 'boas_vindas', para: 'nova@x.com', dados: { nome: 'Ana' } }])
+  })
+
+  it('a troca de e-mail (uma chave sai, outra entra) NÃO é cadastro novo', () => {
+    const { antes, depois, a } = cenario()
+    depois.users['trocado@x.com'] = depois.users[a]
+    delete depois.users[a]
+    expect(eventosDeEmail(antes, depois, AGORA, 'admin@x.com')).toEqual([])
+  })
+
+  it('sem conta nova, nada', () => {
+    const { antes, depois } = cenario()
+    expect(eventosDeEmail(antes, depois, AGORA)).toEqual([])
+  })
+})

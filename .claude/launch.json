@@ -4,9 +4,26 @@
     {
       "name": "aurea-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000,
       "autoPort": true
+    },
+    {
+      "name": "landing-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/dev/AureaCustodiaMVP-landing",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3103"
+      ],
+      "port": 3103
     }
   ]
 }

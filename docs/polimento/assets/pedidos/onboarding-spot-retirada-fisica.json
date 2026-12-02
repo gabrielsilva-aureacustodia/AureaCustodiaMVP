@@ -1,0 +1,22 @@
+{
+  "nome": "onboarding-spot-retirada-fisica",
+  "grupo": "onboarding",
+  "modelo": "gemini-nano-banana-2.1",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "prompt": "Ilustração vetorial em spot minimalista para onboarding institucional (Passo 4: Retirada Física e Envio Seguro): caixa de embalagem de segurança blindada com lacre inviolável e símbolo geométrico de escudo de proteção, simbolizando a entrega da moeda física aos cuidados do proprietário com seguro de transporte integral. Estilo idêntico da série de spots: traço vetorial 2.5px com cantos suaves, cores planas sólidas (#081226 navy, #C9A24B gold, #8FA0BD muted, fundo #FFFFFF). Margem livre de 25%. Legível a 160px de largura. Sem logos dos Correios nem marcas de terceiros, sem textos.",
+  "referencias": [],
+  "evitar": [
+    "third party logos",
+    "correios logo",
+    "text",
+    "numbers",
+    "barcodes",
+    "gradients",
+    "photorealism",
+    "3D",
+    "watermark"
+  ]
+}

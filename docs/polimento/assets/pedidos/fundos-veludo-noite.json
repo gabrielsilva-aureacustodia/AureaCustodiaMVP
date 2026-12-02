@@ -1,0 +1,28 @@
+{
+  "nome": "fundos-veludo-noite",
+  "grupo": "fundos",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "1:1",
+  "tamanho": "4K",
+  "aspect_ratio": "1:1",
+  "image_size": "4K",
+  "uso": "Frente 4 — fundo do cartão de moeda e da faixa de abertura no tema escuro (sob .ro-vitrine-luz)",
+  "prompt": "Textura plana, vista de cima, de veludo de algodão azul-noite #0d1b35 com variação mínima de pelo e luz difusa uniforme, levemente mais clara no centro (#10203f) e mais escura nas bordas (#081226). Repetível sem costura nas quatro bordas. Sem dobras, sem objetos, sem fiapos visíveis.",
+  "referencias": [],
+  "evitar": [
+    "seams",
+    "folds",
+    "objects",
+    "patterns",
+    "logos",
+    "watermarks",
+    "text outside the coin",
+    "numbers, prices",
+    "hands",
+    "persons",
+    "plastic shiny look",
+    "CGI flare",
+    "bokeh in saturated colors",
+    "invented coin design"
+  ]
+}

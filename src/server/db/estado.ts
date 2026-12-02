@@ -132,7 +132,7 @@ export async function mutarEstado<T>(
         // E-mails de movimentação (17/11/2026): o aviso ao cliente nasce na MESMA transação, como a nota —
         // se a mutação desfaz, o e-mail some junto. O envio é depois, fora daqui (src/server/emails/); e
         // `pedirEmailsDaMutacao` nunca derruba a operação (derivação em try/catch, fila num SAVEPOINT).
-        emailsPedidos = await pedirEmailsDaMutacao(tx, antes, state, agora)
+        emailsPedidos = await pedirEmailsDaMutacao(tx, antes, state, agora, contexto.ator)
       }
 
       const resumo = resumirParaAuditoria(ops, semeadura, ajustes)

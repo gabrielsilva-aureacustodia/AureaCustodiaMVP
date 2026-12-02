@@ -5,9 +5,11 @@ import {
   formatarCep,
   formatarCpf,
   formatarTelefone,
+  pendenciasDoCadastro,
   temCadastroCompleto,
   temDadosBancarios,
 } from './cadastro'
+import { cadastroCompleto } from './testing/fixtures'
 import type { Cadastro, DadosBancarios, User } from './types'
 
 describe('cadastro domain', () => {
@@ -208,5 +210,43 @@ describe('cadastro domain', () => {
 
       expect(descreverDadosBancarios(undefined)).toBe('Nenhum dado cadastrado')
     })
+  })
+})
+
+describe('pendenciasDoCadastro', () => {
+  const completo = cadastroCompleto()
+
+  it('cadastro completo não tem pendência', () => {
+    expect(pendenciasDoCadastro({ cadastro: completo })).toEqual([])
+  })
+
+  it('conta sem cadastro nenhum lista tudo', () => {
+    expect(pendenciasDoCadastro({})).toHaveLength(6)
+    expect(pendenciasDoCadastro(undefined)).toHaveLength(6)
+  })
+
+  const FALHAS: Array<[string, (c: Cadastro) => Cadastro, string]> = [
+    ['CPF inválido', (c) => ({ ...c, cpf: '111.111.111-11' }), 'CPF (ou CNPJ)'],
+    ['nome curto', (c) => ({ ...c, nomeCompleto: 'Al' }), 'Nome completo'],
+    ['nascimento fora do formato', (c) => ({ ...c, dataNascimento: '01/01/1990' }), 'Data de nascimento'],
+    ['telefone curto', (c) => ({ ...c, telefone: '1198' }), 'Telefone com DDD'],
+    ['sem número no endereço', (c) => ({ ...c, endereco: { ...c.endereco, numero: ' ' } }), 'Endereço completo'],
+    ['UF com uma letra', (c) => ({ ...c, endereco: { ...c.endereco, uf: 'S' } }), 'Endereço completo'],
+    ['CEP incompleto', (c) => ({ ...c, endereco: { ...c.endereco, cep: '0100' } }), 'Endereço completo'],
+    ['sem chave Pix nem conta', (c) => ({ ...c, dadosBancarios: {} as DadosBancarios }), 'Chave Pix para receber saques'],
+  ]
+
+  it.each(FALHAS)('%s: aponta só o que falta, e a lista e a trava concordam', (_nome, quebrar, rotulo) => {
+    const user = { cadastro: quebrar(structuredClone(completo)) }
+    expect(pendenciasDoCadastro(user)).toEqual([rotulo])
+    expect(temCadastroCompleto(user)).toBe(false)
+  })
+
+  it('a lista está vazia SE E SOMENTE SE o cadastro está completo (nunca divergem)', () => {
+    for (const [, quebrar] of FALHAS) {
+      const user = { cadastro: quebrar(structuredClone(completo)) }
+      expect(pendenciasDoCadastro(user).length === 0).toBe(temCadastroCompleto(user))
+    }
+    expect(pendenciasDoCadastro({ cadastro: completo }).length === 0).toBe(temCadastroCompleto({ cadastro: completo }))
   })
 })

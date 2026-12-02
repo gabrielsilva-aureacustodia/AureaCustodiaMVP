@@ -1,0 +1,22 @@
+{
+  "nome": "moedas-direitos-humanos-anverso",
+  "grupo": "moedas",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "1:1",
+  "tamanho": "4K",
+  "aspect_ratio": "1:1",
+  "image_size": "4K",
+  "prompt": "Fidelidade numismática documental em estúdio: fotografia isolada do anverso canônico da moeda brasileira de 1 Real, exibindo a denominação e grafismos oficiais. Anel externo em alpaca dourada acetinada e núcleo central em cuproníquel prateado fosco. No núcleo prateado e anel, grafismos geométricos e a denominação oficial em relevo nítido de cunhagem oficial. Composição centralizada ortogonal a 90 graus, preenchendo 85% do quadro, isolada sobre fundo sólido homogêneo #0A0D14 para recorte de canal alfa. Luz rasante lateral a 45 graus com difusor duplo, destacando os chanfros e o dístico numismático com sombras límpidas. Tratamento metálico: textura mecânica de prensa monetária da Casa da Moeda do Brasil, alpaca #C5A059 / [PALETA] e cuproníquel #D1D5DB. Peça intacta Flor de Cunho.",
+  "referencias": [
+    "public/moedas/moeda-real-anverso.png"
+  ],
+  "evitar": [
+    "olympic rings",
+    "text overlay",
+    "watermark",
+    "plastic texture",
+    "cartoon",
+    "CGI look",
+    "specular glare"
+  ]
+}

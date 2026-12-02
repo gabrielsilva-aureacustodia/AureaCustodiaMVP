@@ -105,7 +105,9 @@ describe('fila de e-mails (aurea.emails_pendentes)', () => {
     const fila = await linhas()
     expect(fila.map((l) => [l.tipo, l.para, l.status])).toEqual([
       ['compra', comprador, 'pendente'],
-      ['venda', vendedor, 'pendente'],
+      // A mutação roda com o ator padrão ('sistema', como num webhook): quem pagou foi o comprador, e o vendedor
+      // não estava agindo — o fechamento dele é "no automático" (módulo de notificações, 02/12/2026).
+      ['venda_automatica', vendedor, 'pendente'],
     ])
   })
 
@@ -155,15 +157,17 @@ describe('fila de e-mails (aurea.emails_pendentes)', () => {
   it('o despacho manda cada linha uma vez, com a chave do evento no cabeçalho de idempotência, e marca como enviada', async () => {
     const p = provedorFalso()
     const resumo = await despacharPendentes(banco.executar, p.enviar)
-    expect(resumo).toEqual({ enviados: 3, simulados: 0, falhas: 0, expirados: 0 })
+    expect(resumo).toEqual({ enviados: 3, simulados: 0, falhas: 0, expirados: 0, desligados: 0 })
     expect(p.recebidas.map((m) => m.para).sort()).toEqual([comprador, vendedor, terceiro].sort())
     expect(p.recebidas.every((m) => m.idempotencyKey?.length)).toBe(true)
-    expect(p.recebidas.find((m) => m.para === comprador)?.assunto).toBe('Compra concluída: 1 moeda')
+    expect(p.recebidas.find((m) => m.para === comprador)?.assunto).toBe('Compra fechada: 1 moeda de Direitos Humanos')
+    // O e-mail sai com a moldura da marca (HTML) e com a versão em texto puro.
+    expect(p.recebidas.every((m) => m.html?.startsWith('<!doctype html>') && m.texto.length > 0)).toBe(true)
     expect((await linhas()).every((l) => l.status === 'enviado')).toBe(true)
 
     // Chamar de novo (a mutação seguinte, o cron) não reenvia nada.
     const p2 = provedorFalso()
-    expect(await despacharPendentes(banco.executar, p2.enviar)).toEqual({ enviados: 0, simulados: 0, falhas: 0, expirados: 0 })
+    expect(await despacharPendentes(banco.executar, p2.enviar)).toEqual({ enviados: 0, simulados: 0, falhas: 0, expirados: 0, desligados: 0 })
     expect(p2.recebidas).toHaveLength(0)
   })
 

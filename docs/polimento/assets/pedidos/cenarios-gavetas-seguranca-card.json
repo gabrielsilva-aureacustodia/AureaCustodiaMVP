@@ -1,0 +1,22 @@
+{
+  "nome": "cenarios-gavetas-seguranca-card",
+  "grupo": "cenarios",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "prompt": "Perspectiva pericial fechada de gaveteiro modular de custódia física de segurança: nichos metálicos de aço escovado acetinado com fechaduras mecânicas de alta precisão. Uma das gavetas de segurança está levemente entreaberta em 2 centímetros, revelando o acabamento interno forrado em veludo azul-marinho profundo escuro, sem mostrar conteúdo nem objetos. Sem textos, sem números cunhados, sem logotipos. Linhas geométricas rigorosas e alinhamento ortogonal perfeito. Iluminação lateral suave com luz rasante a 45 graus que desenha os frisos chanfrados das placas de aço blindado. Paleta estrita: aço inoxidável neutro #D1D5DB, azul-marinho profundo #081226 e reflexos pontuais de latão nobre fosco #C5A059 / [PALETA]. Sensação tátil de salvaguarda física patrimonial tangível.",
+  "referencias": [],
+  "evitar": [
+    "people",
+    "hands",
+    "keys",
+    "letters",
+    "numbers",
+    "logos",
+    "plastic look",
+    "cartoon",
+    "watermark"
+  ]
+}

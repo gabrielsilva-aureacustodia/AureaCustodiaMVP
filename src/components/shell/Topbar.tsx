@@ -34,6 +34,7 @@ import { resumoDaConta } from '@/domain/statement'
 import type { User } from '@/domain/types'
 import { useApp } from '@/components/providers/AppProvider'
 import { useTheme } from '@/components/providers/ThemeProvider'
+import { SinoDeNotificacoes } from '@/components/shell/SinoDeNotificacoes'
 import { useLogout, useSidebar } from '@/components/shell/Sidebar'
 import { aceitarTermosVigentes } from '@/server/actions/legal'
 
@@ -276,6 +277,7 @@ export function Topbar(): ReactNode {
         </div>
 
         <div className="top-right">
+          <SinoDeNotificacoes />
           <div className="user-chip">
             <div className="avatar" aria-hidden="true">
               {initials(me.name)}

@@ -35,12 +35,13 @@ function papel(slug: string, permissoes: readonly string[], id = 7): PapelGravad
 }
 
 describe('catálogo de permissões', () => {
-  it('tem as 30 chaves do plano, sem repetição, cada uma com o prefixo do próprio módulo', () => {
+  it('tem as 33 chaves do plano, sem repetição, cada uma com o prefixo do próprio módulo', () => {
     // 24 até 22/09/2026; 26 desde a gestão de registros (registros.editar e
     // registros.excluir), que entrou em 23/09; 29 desde 14/10/2026 (saques.ver, saques.pagar e
-    // logistica.expedir); 30 desde 23/10/2026 (resultados.nfse, o reenvio das notas fiscais).
-    expect(CHAVES_PERMISSAO).toHaveLength(30)
-    expect(new Set(CHAVES_PERMISSAO).size).toBe(30)
+    // logistica.expedir); 30 desde 23/10/2026 (resultados.nfse, o reenvio das notas fiscais); 33 desde
+    // 02/12/2026 (notificacoes.ver, .editar e .enviar).
+    expect(CHAVES_PERMISSAO).toHaveLength(33)
+    expect(new Set(CHAVES_PERMISSAO).size).toBe(33)
     for (const p of PERMISSOES) expect(p.chave.startsWith(`${p.modulo}.`)).toBe(true)
   })
 
@@ -60,7 +61,9 @@ describe('papéis de sistema', () => {
   it('dev nasce com tudo; sócio com tudo menos papéis e membros; operação só bancada e logística', () => {
     expect(papelDeSistema('dev')?.permissoesIniciais).toEqual(CHAVES_PERMISSAO)
     const socio = papelDeSistema('socio')?.permissoesIniciais ?? []
-    expect(socio).toHaveLength(28)
+    expect(socio).toHaveLength(30)
+    expect(socio).toContain('notificacoes.editar')
+    expect(socio).not.toContain('notificacoes.enviar')
     expect(socio).not.toContain('admin.papeis')
     expect(socio).not.toContain('admin.membros')
     expect(socio).toContain('admin.auditoria')

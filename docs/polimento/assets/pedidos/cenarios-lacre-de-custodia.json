@@ -1,0 +1,30 @@
+{
+  "nome": "cenarios-lacre-de-custodia",
+  "grupo": "cenarios",
+  "modelo": "gemini-3-pro-image",
+  "proporcao": "4:3",
+  "tamanho": "4K",
+  "aspect_ratio": "4:3",
+  "image_size": "4K",
+  "uso": "Frente 3 — faixa de confiança da landing ('a moeda fica lacrada no cofre'); Frente 4 — envio recebido",
+  "prompt": "Natureza-morta documental: uma moeda bimetálica brasileira de 1 Real dentro de um envelope plástico de segurança transparente com fita de lacre numerada sem texto legível, pousado sobre bandeja de aço escovado de cofre. Ao lado, uma etiqueta de papel algodão creme #f5f0e4 em branco (sem escrita). Luz fria de teto de cofre misturada a uma luz-chave quente rasante sobre a moeda, que é o ponto mais claro da cena. Paleta dominante azul-noite #0d1b35 e aço, com o ouro da moeda como único acento quente. Terço superior escuro e limpo para título em HTML.",
+  "referencias": [
+    "public/moedas/moeda-direitos-humanos-1998.png",
+    "public/visuais/cenarios/cenarios-gavetas-seguranca-card.png"
+  ],
+  "evitar": [
+    "readable text",
+    "barcodes",
+    "brand names on the bag",
+    "logos",
+    "watermarks",
+    "text outside the coin",
+    "numbers, prices",
+    "hands",
+    "persons",
+    "plastic shiny look",
+    "CGI flare",
+    "bokeh in saturated colors",
+    "invented coin design"
+  ]
+}
