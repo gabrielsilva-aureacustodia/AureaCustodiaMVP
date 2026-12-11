@@ -9,6 +9,8 @@
 import 'server-only'
 
 import { saldoDosClientes, somarColunasDeDinheiro, resumirFinanceiro, type ResumoFinanceiro, type SaldoDosClientes } from '@/domain/admin/financeiro'
+import { ETAPAS_DA_BANCADA } from '@/domain/admin/bancada'
+import { envioCancelado } from '@/domain/envios'
 import { ehContaDaAurea } from '@/domain/isencao'
 import type { PeriodoEscolhido } from '@/domain/admin/periodo'
 import { ehEmailProtegido, emailsDaLista, normalizarEmail } from '@/domain/admin/permissoes'
@@ -310,7 +312,11 @@ export async function carregarPainelInicial(
   const operacao: DadosPainelInicial['operacao'] =
     pode.operacao && state
       ? {
-          aguardandoBancada: state.envios.filter((e) => e.etapaAtual === 'Recebido pela custódia' || e.etapaAtual === 'Em análise física').length,
+          // Mesmo critério da fila da bancada (`filaDeAnalise`): envio cancelado ("Cancelar validação") não muda
+          // `etapaAtual`, então sem o filtro o painel contava para sempre um envio que a bancada já não mostra.
+          aguardandoBancada: state.envios.filter(
+            (e) => !envioCancelado(e) && (ETAPAS_DA_BANCADA as readonly string[]).includes(e.etapaAtual),
+          ).length,
           aCaminho: state.envios.filter((e) => e.etapaAtual === 'Envio postado').length,
           retiradasASeparar: retiradas.filter((r) => r.status === 'paga' || r.status === 'separacao').length,
           retiradasPostadas: retiradas.filter((r) => r.status === 'postada').length,
