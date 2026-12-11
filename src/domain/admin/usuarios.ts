@@ -20,6 +20,7 @@ import { temCadastroCompleto } from '@/domain/cadastro'
 import { validarDocumento } from '@/domain/cpf'
 import { isInadimplente, verificarStatusFatura } from '@/domain/custody'
 import { chaveDeUsuario } from '@/domain/email'
+import { ehContaDaAurea } from '@/domain/isencao'
 import type {
   AppState,
   Cadastro,
@@ -68,6 +69,8 @@ export interface LinhaUsuario {
   criadoEm: Timestamp | null
   ultimoAcesso: Timestamp | null
   ativa: boolean
+  /** A conta da própria Áurea (src/domain/isencao.ts): lista-se, mas o dinheiro dela não é "saldo dos clientes". */
+  contaDaAurea: boolean
 }
 
 export interface FiltroUsuarios {
@@ -134,6 +137,7 @@ export function linhasDeUsuarios(
     criadoEm: criacao[email] ?? null,
     ultimoAcesso: u.lastAccess ?? null,
     ativa: !inativas.has(email),
+    contaDaAurea: ehContaDaAurea(email),
   }))
 }
 

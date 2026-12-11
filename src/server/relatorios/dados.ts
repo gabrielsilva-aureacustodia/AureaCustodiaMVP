@@ -21,6 +21,7 @@ import {
   type Periodo,
 } from '@/domain/dre'
 import { GENESIS } from '@/domain/hash'
+import { ehContaDaAurea } from '@/domain/isencao'
 import { verificarCadeia, type LedgerEntry } from '@/domain/ledger'
 import { medianSellPrice } from '@/domain/market'
 import { allCoinsFlat, coinStatusDigital, envioDateFor } from '@/domain/selectors'
@@ -489,6 +490,14 @@ function relatorioContas(fontes: Fontes): Relatorio {
   const r = base('contas', fontes, null)
   r.observacoes.push('Saldo_Ledger é a soma do livro-razão; Diferenca precisa ser zero em toda conta.')
   const s = fontes.state
+  // A soma da coluna Saldo passa do "Saldo dos clientes" do painel exatamente pelo saldo da conta da própria Áurea, que
+  // é da empresa e fica de fora de lá. Dizer isso aqui evita o mesmo susto de 11/12/2026.
+  const daAurea = Object.entries(s.users).find(([email]) => ehContaDaAurea(email))
+  if (daAurea) {
+    r.observacoes.push(
+      `A conta "${daAurea[1].name}" (a da própria Áurea, saldo R$ ${reais(daAurea[1].balance).toFixed(2).replace('.', ',')}) está nesta lista, mas não entra no "Saldo dos clientes" do painel: o dinheiro dela é da empresa, não de terceiros.`,
+    )
+  }
   const linhas = Object.entries(s.users).map(([email, u]) => {
     const peloLedger = fontes.saldosLedger[email]
     return {

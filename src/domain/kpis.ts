@@ -26,11 +26,13 @@
  * comissão", não para fechar o mês.
  */
 
+import { resumoDeSaldos } from '@/domain/admin/financeiro'
 import type { EstadoDoCaso } from '@/domain/atendimento/casos'
 import { isInadimplente, verificarStatusFatura } from '@/domain/custody'
 import type { Periodo } from '@/domain/dre'
 import { tradeFee } from '@/domain/fees'
 import { diaDeBrasilia } from '@/domain/financeiro/controle'
+import { ehContaDaAurea } from '@/domain/isencao'
 import { ETAPAS_ENVIO } from '@/domain/types'
 import type { AppState, Cents, EtapaEnvio, Retirada, StatusRetirada, Timestamp, Trade } from '@/domain/types'
 
@@ -349,11 +351,13 @@ export function montarKpis({ state, retiradas, periodo, agora, historicoDaFila, 
     },
     contas: {
       total: usuarios.length,
-      comSaldo: usuarios.filter(([, u]) => u.balance > 0).length,
+      // A conta da própria Áurea não é cliente: fora da contagem e do saldo, como no Financeiro e na lista de Usuários.
+      comSaldo: usuarios.filter(([email, u]) => u.balance > 0 && !ehContaDaAurea(email)).length,
       comMoeda: usuarios.filter(([, u]) => u.coins.some((c) => c.recibo.status !== 'Extinto')).length,
       ativas30d: usuarios.filter(([, u]) => typeof u.lastAccess === 'number' && u.lastAccess >= agora - 30 * DIA_MS).length,
       comCadastro: usuarios.filter(([, u]) => Boolean(u.cadastro)).length,
-      saldoTotal: usuarios.reduce((s, [, u]) => s + u.balance, 0),
+      // O "Saldo dos clientes": a mesma função do Financeiro e da lista de Usuários (disponível + em reserva, sem a Áurea).
+      saldoTotal: resumoDeSaldos({ usuarios: state.users, ofertasDeCompra: state.buyOrders, saques: state.saques ?? [], excluir: ehContaDaAurea }).total,
     },
     envios: {
       criados: envios.length,

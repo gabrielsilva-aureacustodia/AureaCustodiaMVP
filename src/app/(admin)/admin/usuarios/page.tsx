@@ -36,7 +36,12 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
   const dados = await carregarListaDeUsuarios(filtro)
   const inadimplentes = dados.linhas.filter((l) => l.inadimplente).length
   const semCadastro = dados.linhas.filter((l) => !l.comCadastro).length
-  const saldo = dados.linhas.reduce((t, l) => t + l.saldo, 0)
+  // O saldo vem da mesma função do Financeiro (domain/admin/financeiro.ts, `resumoDeSaldos`): somar `l.saldo` aqui
+  // incluía a conta da Áurea e dava R$ 540,00 a mais que o cartão "Saldo dos clientes" de lá.
+  const { saldos } = dados
+  const escopo = dados.linhas.length === dados.total ? 'todas as contas de clientes' : 'contas de clientes na lista'
+  const reserva = saldos.emReserva > 0 ? ` · disponível ${dinheiro(saldos.disponivel)} + em reserva ${dinheiro(saldos.emReserva)}` : ''
+  const deFora = saldos.fora.contas > 0 ? ` · a conta da Áurea (${dinheiro(saldos.fora.disponivel)}) não é de cliente e fica de fora` : ''
 
   return (
     <>
@@ -55,7 +60,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
           href={inadimplentes && !filtro.inadimplente ? '/admin/usuarios?inadimplente=1' : undefined}
         />
         <Indicador rotulo="Cadastro incompleto" valor={numero(semCadastro)} tom={semCadastro ? 'atencao' : 'ok'} detalhe="na lista abaixo" href={semCadastro && filtro.cadastro !== 'sem' ? '/admin/usuarios?cadastro=sem' : undefined} />
-        <Indicador rotulo="Saldo somado" valor={dinheiro(saldo)} tom="ouro" detalhe="das contas na lista" />
+        <Indicador rotulo="Saldo dos clientes" valor={dinheiro(saldos.total)} tom="ouro" detalhe={`${numero(saldos.contas)} ${escopo}${reserva}${deFora}`} />
       </div>
 
       <Secao id="usuarios-lista" titulo="Contas" descricao="Clique no nome para abrir a ficha completa: cadastro, financeiro, acervo, mercado, logística, atividade e notas.">

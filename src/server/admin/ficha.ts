@@ -8,6 +8,7 @@
 
 import 'server-only'
 
+import { resumoDeSaldos, type ResumoDeSaldos } from '@/domain/admin/financeiro'
 import type { MembroAdmin } from '@/domain/admin/permissoes'
 import { temPermissao } from '@/domain/admin/permissoes'
 import {
@@ -25,6 +26,7 @@ import {
 import { ACCOUNTS } from '@/domain/constants'
 import { verificarStatusFatura } from '@/domain/custody'
 import { custodiaDoPlanoPagaAte } from '@/domain/custodia-do-cliente'
+import { ehContaDaAurea } from '@/domain/isencao'
 import { posicaoNaFila, type InfoPosicaoFila } from '@/domain/market'
 import { resumoDaConta, statementTotals, userStatement, type ResumoDaConta, type StatementRow, type StatementTotals } from '@/domain/statement'
 import type {
@@ -126,12 +128,24 @@ export interface DadosListaUsuarios {
   linhas: LinhaUsuario[]
   total: number
   semBanco: boolean
+  /**
+   * O saldo das contas da lista, pela MESMA função do Financeiro (`resumoDeSaldos`): a conta da Áurea fica de fora e a
+   * reserva (oferta pré-paga, saque a caminho) entra. Sem filtro, é o número do cartão "Saldo dos clientes" de lá.
+   */
+  saldos: ResumoDeSaldos
 }
 
 export async function carregarListaDeUsuarios(filtro: FiltroUsuarios, agora: number = Date.now()): Promise<DadosListaUsuarios> {
   const [state, criacao, inativas] = await Promise.all([getState(), opcional(datasDeCriacao), opcional(contasDesativadas)])
   const todas = linhasDeUsuarios(state, criacao ?? {}, inativas ?? new Set(), agora)
-  return { linhas: filtrarUsuarios(todas, filtro), total: todas.length, semBanco: !bancoConfigurado() }
+  const linhas = filtrarUsuarios(todas, filtro)
+  const saldos = resumoDeSaldos({
+    usuarios: Object.fromEntries(linhas.map((l) => [l.email, { balance: l.saldo }])),
+    ofertasDeCompra: state.buyOrders,
+    saques: state.saques ?? [],
+    excluir: ehContaDaAurea,
+  })
+  return { linhas, total: todas.length, semBanco: !bancoConfigurado(), saldos }
 }
 
 /* ---------- a ficha ---------- */

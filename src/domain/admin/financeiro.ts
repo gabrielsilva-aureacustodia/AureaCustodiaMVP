@@ -59,6 +59,10 @@ export function resumirFinanceiro(entrada: {
   const saquesPendentes = entrada.saques.filter((s) => s.status === 'solicitado' || s.status === 'em_processamento')
 
   const faturas = entrada.faturas.filter((f) => f.status !== 'cancelada' && noPeriodo(f.dataEmissao, periodo))
+  // Fatura paga e depois cancelada (cobrança por engano, devolvida): o débito dela continua no livro, que não se
+  // reescreve, mas o dinheiro voltou ao cliente. Ficar com ele na receita do fluxo fazia "Receita mês a mês" passar da
+  // "Receita bruta" da DRE — que só conta fatura paga — em R$ 266,00 em 11/12/2026.
+  const canceladas = new Set(entrada.faturas.filter((f) => f.status === 'cancelada').map((f) => f.id))
 
   const meses = new Map<string, MesDoFluxo>()
   const mesDe = (ts: number): MesDoFluxo => {
@@ -94,8 +98,8 @@ export function resumirFinanceiro(entrada: {
         mesDe(l.createdAt).comissoes += l.valor
         break
       case 'custodia':
-        // Sinal zero é registro de fatura emitida; só a saída é dinheiro que entrou.
-        if (l.sinal === -1) mesDe(l.createdAt).custodiaPaga += l.valor
+        // Sinal zero é registro de fatura emitida; só a saída é dinheiro que entrou — e só se a fatura não foi cancelada.
+        if (l.sinal === -1 && !(l.refInterna && canceladas.has(l.refInterna))) mesDe(l.createdAt).custodiaPaga += l.valor
         break
       case 'taxa_saque':
       case 'taxa_retirada':
@@ -141,7 +145,14 @@ export interface LinhaDeReconciliacao {
   valor: Cents
 }
 
-export interface SaldoDosClientes {
+/**
+ * O "Saldo dos clientes" sem o livro-razão: o número que TODA tela do Admin mostra quando fala do dinheiro dos clientes
+ * (Financeiro, lista de Usuários, Indicadores). Existe separado de `saldoDosClientes` porque a lista e os indicadores não
+ * carregam o livro, mas precisam dar o MESMO número — em 11/12/2026 o Financeiro dizia R$ 2.089,30 (221 contas, sem a
+ * conta da Áurea) e a lista de Usuários R$ 2.629,30 (222 contas, com ela), e a diferença de R$ 540,00 era justamente o
+ * saldo da conta da Áurea. Uma função só, para ninguém voltar a somar `balance` por conta própria.
+ */
+export interface ResumoDeSaldos {
   /** Quantas contas entram na soma. */
   contas: number
   /** Σ `balance`: o que cada cliente pode gastar agora. */
@@ -151,6 +162,14 @@ export interface SaldoDosClientes {
   reservas: { ofertasPrePagas: Cents; saquesACaminho: Cents }
   /** `disponivel + emReserva`: o dinheiro de terceiros que a Áurea guarda. */
   total: Cents
+  /**
+   * O que ficou de fora da soma (a conta da própria Áurea): quantas contas e quanto elas têm, para a tela poder dizer
+   * "o resto está aqui" e quem somar tudo por fora chegar ao mesmo número.
+   */
+  fora: { contas: number; disponivel: Cents }
+}
+
+export interface SaldoDosClientes extends ResumoDeSaldos {
   /** A conta que fecha o disponível a partir do livro-razão (todo o histórico, não só o período). */
   reconciliacao: {
     linhas: LinhaDeReconciliacao[]
@@ -177,11 +196,41 @@ const LINHAS_DA_RECONCILIACAO: ReadonlyArray<{ chave: string; rotulo: string; ti
 ]
 
 /**
- * O dinheiro dos clientes dentro da Áurea, em duas partes — disponível e em reserva — e a conta que o fecha.
+ * O dinheiro dos clientes dentro da Áurea, em duas partes — disponível e em reserva — sem o livro-razão.
  *
  * `excluir` tira da soma as contas que não são de cliente (a da própria Áurea): o dinheiro dela não é de terceiros.
- * Conta da equipe continua dentro até o Gabriel mandar tirar.
+ * Conta da equipe continua dentro até o Gabriel mandar tirar. Reserva só conta de quem está em `usuarios` (a lista de
+ * Usuários filtrada passa só as contas filtradas), e `fora` devolve o que foi deixado de lado.
  */
+export function resumoDeSaldos(entrada: {
+  usuarios: Readonly<Record<string, { balance: Cents }>>
+  ofertasDeCompra: ReadonlyArray<{ buyer: string; modalidade?: string; pagoAntecipadoCents?: Cents }>
+  saques: readonly Saque[]
+  excluir?: (email: string) => boolean
+}): ResumoDeSaldos {
+  const excluida = entrada.excluir ?? (() => false)
+  const todas = Object.keys(entrada.usuarios)
+  const emails = todas.filter((e) => !excluida(e))
+  const doConjunto = new Set(emails)
+  const disponivel = emails.reduce((s, e) => s + entrada.usuarios[e].balance, 0)
+  const ofertasPrePagas = entrada.ofertasDeCompra
+    .filter((b) => b.modalidade === 'prepago' && doConjunto.has(b.buyer))
+    .reduce((s, b) => s + Math.max(0, b.pagoAntecipadoCents ?? 0), 0)
+  const saquesACaminho = entrada.saques
+    .filter((s) => (s.status === 'solicitado' || s.status === 'em_processamento') && doConjunto.has(s.userEmail))
+    .reduce((s, x) => s + x.valorTotal, 0)
+  const deFora = todas.filter(excluida)
+  return {
+    contas: emails.length,
+    disponivel,
+    emReserva: ofertasPrePagas + saquesACaminho,
+    reservas: { ofertasPrePagas, saquesACaminho },
+    total: disponivel + ofertasPrePagas + saquesACaminho,
+    fora: { contas: deFora.length, disponivel: deFora.reduce((s, e) => s + entrada.usuarios[e].balance, 0) },
+  }
+}
+
+/** O mesmo resumo, mais a conta que o fecha a partir do livro-razão. */
 export function saldoDosClientes(entrada: {
   usuarios: Readonly<Record<string, { balance: Cents }>>
   ofertasDeCompra: ReadonlyArray<{ buyer: string; modalidade?: string; pagoAntecipadoCents?: Cents }>
@@ -190,14 +239,8 @@ export function saldoDosClientes(entrada: {
   excluir?: (email: string) => boolean
 }): SaldoDosClientes {
   const fora = entrada.excluir ?? (() => false)
-  const emails = Object.keys(entrada.usuarios).filter((e) => !fora(e))
-  const disponivel = emails.reduce((s, e) => s + entrada.usuarios[e].balance, 0)
-  const ofertasPrePagas = entrada.ofertasDeCompra
-    .filter((b) => b.modalidade === 'prepago' && !fora(b.buyer))
-    .reduce((s, b) => s + Math.max(0, b.pagoAntecipadoCents ?? 0), 0)
-  const saquesACaminho = entrada.saques
-    .filter((s) => (s.status === 'solicitado' || s.status === 'em_processamento') && !fora(s.userEmail))
-    .reduce((s, x) => s + x.valorTotal, 0)
+  const resumo = resumoDeSaldos(entrada)
+  const disponivel = resumo.disponivel
 
   const doLivro = entrada.ledger.filter((l) => !fora(l.userEmail))
   const linhas: LinhaDeReconciliacao[] = LINHAS_DA_RECONCILIACAO.map((def) => ({
@@ -207,14 +250,7 @@ export function saldoDosClientes(entrada: {
   }))
   const somaDosLancamentos = doLivro.reduce((s, l) => s + l.valor * l.sinal, 0)
 
-  return {
-    contas: emails.length,
-    disponivel,
-    emReserva: ofertasPrePagas + saquesACaminho,
-    reservas: { ofertasPrePagas, saquesACaminho },
-    total: disponivel + ofertasPrePagas + saquesACaminho,
-    reconciliacao: { linhas, somaDosLancamentos, diferencaAExplicar: disponivel - somaDosLancamentos },
-  }
+  return { ...resumo, reconciliacao: { linhas, somaDosLancamentos, diferencaAExplicar: disponivel - somaDosLancamentos } }
 }
 
 /**

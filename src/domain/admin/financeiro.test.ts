@@ -4,7 +4,7 @@ import { periodoMensal, periodoTrimestral } from '@/domain/dre'
 import type { LedgerEntry, LedgerTipo, Sinal } from '@/domain/ledger'
 import type { FaturaCustodia, Saque } from '@/domain/types'
 
-import { resumirFinanceiro, saldoDosClientes, somarColunasDeDinheiro } from './financeiro'
+import { resumirFinanceiro, resumoDeSaldos, saldoDosClientes, somarColunasDeDinheiro } from './financeiro'
 
 const EM = (mes: number, dia: number): number => new Date(2026, mes - 1, dia, 12).getTime()
 
@@ -80,6 +80,44 @@ describe('resumirFinanceiro', () => {
       { mes: '2026-08', depositos: 12000, saques: 4500, comissoes: 250, custodiaPaga: 400, tarifas: 500, receita: 1150 },
       { mes: '2026-09', depositos: 0, saques: 0, comissoes: 0, custodiaPaga: 0, tarifas: 5000, receita: 5000 },
     ])
+  })
+})
+
+describe('resumirFinanceiro — fatura paga e depois cancelada (11/12/2026)', () => {
+  it('o débito de uma fatura cancelada não entra na receita do fluxo: o dinheiro voltou ao cliente', () => {
+    const ledger = [
+      l('custodia', 400, EM(8, 12), -1, null, 'FAT-A'),
+      // paga e depois cancelada por engano; o livro guarda o débito (não se reescreve), a fatura diz "cancelada"
+      l('custodia', 21_200, EM(8, 13), -1, null, 'FAT-B'),
+      l('estorno', 200, EM(8, 20), 1, null, 'FAT-C'),
+      l('custodia', 200, EM(8, 14), -1, null, 'FAT-C'),
+      // sem fatura conhecida (cobrança antiga): continua valendo
+      l('custodia', 300, EM(8, 15), -1, null, 'PLC-1'),
+    ]
+    const faturas = [fatura('FAT-A', 'paga', 400, EM(8, 12)), fatura('FAT-B', 'cancelada', 21_200, EM(8, 13)), fatura('FAT-C', 'cancelada', 200, EM(8, 14))]
+    const r = resumirFinanceiro({ ledger, saques: [], faturas, periodo: periodoMensal(2026, 8) })
+    expect(r.fluxoMensal).toEqual([{ mes: '2026-08', depositos: 0, saques: 0, comissoes: 0, custodiaPaga: 700, tarifas: 0, receita: 700 }])
+  })
+})
+
+describe('resumoDeSaldos (11/12/2026)', () => {
+  it('diz o que deixou de fora, para a soma por fora chegar ao saldo de todas as contas', () => {
+    const r = resumoDeSaldos({
+      usuarios: { 'a@x.com': { balance: 1_000 }, 'aurea@x.com': { balance: 540 } },
+      ofertasDeCompra: [],
+      saques: [],
+      excluir: (e) => e === 'aurea@x.com',
+    })
+    expect(r).toMatchObject({ contas: 1, disponivel: 1_000, total: 1_000, fora: { contas: 1, disponivel: 540 } })
+  })
+
+  it('reserva só conta para quem está no conjunto', () => {
+    const r = resumoDeSaldos({
+      usuarios: { 'a@x.com': { balance: 1_000 } },
+      ofertasDeCompra: [{ buyer: 'b@x.com', modalidade: 'prepago', pagoAntecipadoCents: 700 }],
+      saques: [saque('S1', 'solicitado', 500, 100, null)],
+    })
+    expect(r.reservas).toEqual({ ofertasPrePagas: 0, saquesACaminho: 600 })
   })
 })
 
