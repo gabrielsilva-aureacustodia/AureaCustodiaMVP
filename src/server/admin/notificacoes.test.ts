@@ -3,7 +3,7 @@
  * campanha do cadastro incompleto com as três salvaguardas (janela de dias, uma vez por dia, teto do lote).
  */
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { definicaoDe } from '@/domain/notificacoes/definicoes'
 import { textoVigente } from '@/domain/notificacoes/renderizar'
@@ -124,24 +124,39 @@ describe('painel de notificações', () => {
     })
 
     it('o painel conta quem já foi avisado e quem ainda falta', async () => {
-      const p = await carregarPainel(banco.executar, estado(USUARIOS))
-      expect(p.campanha).toMatchObject({ contasSemCadastro: 3, jaAvisadas: 3, aAvisar: 0 })
-      expect(p.resumo.porTipo.cadastro_incompleto?.pendente).toBe(3)
+      // `carregarPainel` lê o relógio real para a janela de 7 dias; sem congelar a data, este teste passou a falhar em
+      // 09/12/2026, quando a janela dos disparos de 02/12 fechou (11/12/2026).
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(AGORA + 60_000)
+      try {
+        const p = await carregarPainel(banco.executar, estado(USUARIOS))
+        expect(p.campanha).toMatchObject({ contasSemCadastro: 3, jaAvisadas: 3, aAvisar: 0 })
+        expect(p.resumo.porTipo.cadastro_incompleto?.pendente).toBe(3)
+      } finally {
+        vi.useRealTimers()
+      }
     })
 
     it('o e-mail e o sino saem com o que falta no cadastro DAQUELA conta', async () => {
-      const recebidas: MensagemDeEmail[] = []
-      const enviar = async (m: MensagemDeEmail): Promise<ResultadoDeEnvio> => {
-        recebidas.push(m)
-        return { ok: true, id: 'x' }
+      // O despacho também compara a idade do pedido com o relógio real: mesma razão do teste acima.
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(AGORA + 60_000)
+      try {
+        const recebidas: MensagemDeEmail[] = []
+        const enviar = async (m: MensagemDeEmail): Promise<ResultadoDeEnvio> => {
+          recebidas.push(m)
+          return { ok: true, id: 'x' }
+        }
+        await despacharPendentes(banco.executar, enviar)
+        const paraA = recebidas.find((m) => m.para === 'a@x.com')!
+        expect(paraA.assunto).toContain('Sua conta ainda só olha')
+        expect(paraA.texto).toContain('- Chave Pix para receber saques')
+        expect(paraA.html).toContain('Liberar minha conta')
+        const sino = await banco.executar((tx) => listarNotificacoesDoApp(tx, 'a@x.com'))
+        expect(sino.map((n) => n.tipo)).toContain('cadastro_incompleto')
+      } finally {
+        vi.useRealTimers()
       }
-      await despacharPendentes(banco.executar, enviar)
-      const paraA = recebidas.find((m) => m.para === 'a@x.com')!
-      expect(paraA.assunto).toContain('Sua conta ainda só olha')
-      expect(paraA.texto).toContain('- Chave Pix para receber saques')
-      expect(paraA.html).toContain('Liberar minha conta')
-      const sino = await banco.executar((tx) => listarNotificacoesDoApp(tx, 'a@x.com'))
-      expect(sino.map((n) => n.tipo)).toContain('cadastro_incompleto')
     })
 
     it('depois que a janela passa, a conta que continua sem cadastro pode receber de novo', async () => {
