@@ -39,7 +39,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
   // O saldo vem da mesma função do Financeiro (domain/admin/financeiro.ts, `resumoDeSaldos`): somar `l.saldo` aqui
   // incluía a conta da Áurea e dava R$ 540,00 a mais que o cartão "Saldo dos clientes" de lá.
   const { saldos } = dados
-  const escopo = dados.linhas.length === dados.total ? 'todas as contas de clientes' : 'contas de clientes na lista'
+  const escopo = dados.linhas.length === dados.total ? 'contas de clientes' : 'contas de clientes na lista'
   const reserva = saldos.emReserva > 0 ? ` · disponível ${dinheiro(saldos.disponivel)} + em reserva ${dinheiro(saldos.emReserva)}` : ''
   const deFora = saldos.fora.contas > 0 ? ` · a conta da Áurea (${dinheiro(saldos.fora.disponivel)}) não é de cliente e fica de fora` : ''
 
