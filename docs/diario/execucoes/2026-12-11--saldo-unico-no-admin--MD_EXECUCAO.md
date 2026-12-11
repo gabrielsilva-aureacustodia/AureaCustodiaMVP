@@ -38,11 +38,15 @@ Suíte completa: 2.573 verdes, 2 vermelhos (os de notificações, já corrigidos
 
 ## Achados que NÃO mexi (decisão do Gabriel, do contador ou de outra frente)
 1. **Ajustes manuais somam R$ 23.989,90 (41 lançamentos)** contra R$ 1.524,60 de depósitos pelo gateway. Dois deles são de R$ 11.100,00 ("Saldo para compra de moedas", na conta da Áurea, e "Deposito em conta", na do CEO), e o CEO sacou R$ 21.090,00. Se foram transferências reais por fora do Mercado Pago, o cartão "Depósitos de clientes" subestima o que entrou: depósito por fora está sendo lançado como `ajuste`. O Financeiro já avisa "ajustes a regularizar (ITG 2000)".
-2. **A conta do CEO (R$ 719,05) continua dentro do "Saldo dos clientes"**: é a decisão aberta de T1 (22/11) — "conta da equipe fica dentro até o Gabriel mandar tirar".
+2. ~~A conta do CEO continua dentro do "Saldo dos clientes"~~ — **resolvido no mesmo dia (11/12/2026): o Gabriel mandou tirar.** Ver "Conta do CEO" abaixo.
 3. **Venda das moedas da Áurea** (os R$ 540,00) não entra na DRE, que só lê comissão, custódia e tarifas. Como se classifica é do contador.
 4. **NFS-e:** 13 faturas pagas sem pedido de nota (R$ 326,00) e 12 notas de custódia rejeitadas (R$ 26,00); notas de comissão somam R$ 52,50 contra R$ 81,60 no livro. Prováveis negociações e faturas de antes de 23/10 (início das notas). Decisão fiscal: não toquei.
 5. `src/server/admin/resultados.ts` tem uma alteração de outra frente no working tree (contagem da fila da bancada) — não é minha e não foi mexida.
 
+## Conta do CEO (decisão do Gabriel, 11/12/2026: "Tira a conta do CEO do saldo dos clientes")
+`ehContaDaEmpresa` (`src/domain/isencao.ts`) = conta da Áurea **ou** do CEO, pelos mesmos e-mails de ambiente de sempre. Financeiro, lista de Usuários, Indicadores e a observação da exportação "Contas" usam ela no lugar de `ehContaDaAurea`. A linha do CEO em Usuários ganha o selo "Conta do CEO · fora do saldo dos clientes" (`LinhaUsuario.contaDaEmpresa: 'aurea' | 'ceo' | null`). `fora` soma as duas contas, e os textos dizem "contas da empresa (Áurea e CEO)".
+**Só apresentação:** nenhuma taxa mudou. O CEO continua sem custódia e paga comissão normal com clientes (regra de 22/11, `isencao.ts`). Teste novo garante que as duas perguntas ("é conta da empresa?" e "é a conta da Áurea?") seguem separadas.
+
 ## Perguntas ao Gabriel
-1. Tirar também a conta do CEO do "Saldo dos clientes"? (Hoje R$ 719,05 de R$ 2.078,30.)
+1. ~~Tirar também a conta do CEO do "Saldo dos clientes"?~~ Respondida: tirar (acima).
 2. Depósito por fora do gateway deve ganhar um tipo próprio no livro (em vez de `ajuste`)? É mudança de contabilização, fica com o contador.

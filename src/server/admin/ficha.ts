@@ -26,7 +26,7 @@ import {
 import { ACCOUNTS } from '@/domain/constants'
 import { verificarStatusFatura } from '@/domain/custody'
 import { custodiaDoPlanoPagaAte } from '@/domain/custodia-do-cliente'
-import { ehContaDaAurea } from '@/domain/isencao'
+import { ehContaDaEmpresa } from '@/domain/isencao'
 import { posicaoNaFila, type InfoPosicaoFila } from '@/domain/market'
 import { resumoDaConta, statementTotals, userStatement, type ResumoDaConta, type StatementRow, type StatementTotals } from '@/domain/statement'
 import type {
@@ -143,7 +143,7 @@ export async function carregarListaDeUsuarios(filtro: FiltroUsuarios, agora: num
     usuarios: Object.fromEntries(linhas.map((l) => [l.email, { balance: l.saldo }])),
     ofertasDeCompra: state.buyOrders,
     saques: state.saques ?? [],
-    excluir: ehContaDaAurea,
+    excluir: ehContaDaEmpresa,
   })
   return { linhas, total: todas.length, semBanco: !bancoConfigurado(), saldos }
 }

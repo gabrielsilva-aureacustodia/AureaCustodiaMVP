@@ -163,8 +163,8 @@ export interface ResumoDeSaldos {
   /** `disponivel + emReserva`: o dinheiro de terceiros que a Áurea guarda. */
   total: Cents
   /**
-   * O que ficou de fora da soma (a conta da própria Áurea): quantas contas e quanto elas têm, para a tela poder dizer
-   * "o resto está aqui" e quem somar tudo por fora chegar ao mesmo número.
+   * O que ficou de fora da soma (as contas da própria empresa, a da Áurea e a do CEO): quantas contas e quanto elas
+   * têm, para a tela poder dizer "o resto está aqui" e quem somar tudo por fora chegar ao mesmo número.
    */
   fora: { contas: number; disponivel: Cents }
 }
@@ -198,9 +198,10 @@ const LINHAS_DA_RECONCILIACAO: ReadonlyArray<{ chave: string; rotulo: string; ti
 /**
  * O dinheiro dos clientes dentro da Áurea, em duas partes — disponível e em reserva — sem o livro-razão.
  *
- * `excluir` tira da soma as contas que não são de cliente (a da própria Áurea): o dinheiro dela não é de terceiros.
- * Conta da equipe continua dentro até o Gabriel mandar tirar. Reserva só conta de quem está em `usuarios` (a lista de
- * Usuários filtrada passa só as contas filtradas), e `fora` devolve o que foi deixado de lado.
+ * `excluir` tira da soma as contas que não são de cliente (a da própria Áurea e a do CEO): o dinheiro delas não é de
+ * terceiros. A do CEO saiu em 11/12/2026, por decisão do Gabriel; as outras contas da equipe continuam dentro. Reserva só
+ * conta de quem está em `usuarios` (a lista de Usuários filtrada passa só as contas filtradas), e `fora` devolve o que
+ * foi deixado de lado.
  */
 export function resumoDeSaldos(entrada: {
   usuarios: Readonly<Record<string, { balance: Cents }>>

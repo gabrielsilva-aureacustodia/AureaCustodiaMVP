@@ -11,7 +11,7 @@ import 'server-only'
 import { saldoDosClientes, somarColunasDeDinheiro, resumirFinanceiro, type ResumoFinanceiro, type SaldoDosClientes } from '@/domain/admin/financeiro'
 import { ETAPAS_DA_BANCADA } from '@/domain/admin/bancada'
 import { envioCancelado } from '@/domain/envios'
-import { ehContaDaAurea } from '@/domain/isencao'
+import { ehContaDaEmpresa } from '@/domain/isencao'
 import type { PeriodoEscolhido } from '@/domain/admin/periodo'
 import { ehEmailProtegido, emailsDaLista, normalizarEmail } from '@/domain/admin/permissoes'
 import { primeirasVendasDe } from '@/domain/admin/uso'
@@ -98,13 +98,13 @@ export async function carregarFinanceiro(p: PeriodoEscolhido): Promise<DadosFina
     resumo: resumirFinanceiro({ ledger: completa.ledger, saques: state.saques ?? [], faturas: state.faturasCustodia ?? [], periodo: p.periodo }),
     cadeiaOk: completa.cadeiaOk,
     semBanco: completa.semBanco,
-    // A conta da própria Áurea fica de fora: o dinheiro dela não é de terceiros.
+    // As contas da própria empresa (Áurea e CEO) ficam de fora: o dinheiro delas não é de terceiros.
     saldoClientes: saldoDosClientes({
       usuarios: state.users,
       ofertasDeCompra: state.buyOrders,
       saques: state.saques ?? [],
       ledger: completa.ledger,
-      excluir: ehContaDaAurea,
+      excluir: ehContaDaEmpresa,
     }),
     recebimentos,
   }

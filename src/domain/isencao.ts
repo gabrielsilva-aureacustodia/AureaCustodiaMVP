@@ -40,9 +40,18 @@ export function ehContaDaAurea(email: UserEmail | null | undefined): boolean {
   return a !== '' && normalizar(email ?? undefined) === a
 }
 
-function ehContaDoCeo(email: UserEmail | null | undefined): boolean {
+export function ehContaDoCeo(email: UserEmail | null | undefined): boolean {
   const c = emailDaContaDoCeo()
   return c !== '' && normalizar(email ?? undefined) === c
+}
+
+/**
+ * As contas da própria empresa: a da Áurea e a do CEO. NÃO são clientes, então o dinheiro delas fica fora do "Saldo dos
+ * clientes" em todo o painel (Gabriel, 11/12/2026: primeiro a da Áurea, depois a do CEO). É só uma pergunta de
+ * apresentação — não muda taxa nenhuma; quem isenta o quê continua nas funções acima.
+ */
+export function ehContaDaEmpresa(email: UserEmail | null | undefined): boolean {
+  return ehContaDaAurea(email) || ehContaDoCeo(email)
 }
 
 /**

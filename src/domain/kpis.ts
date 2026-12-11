@@ -32,7 +32,7 @@ import { isInadimplente, verificarStatusFatura } from '@/domain/custody'
 import type { Periodo } from '@/domain/dre'
 import { tradeFee } from '@/domain/fees'
 import { diaDeBrasilia } from '@/domain/financeiro/controle'
-import { ehContaDaAurea } from '@/domain/isencao'
+import { ehContaDaEmpresa } from '@/domain/isencao'
 import { ETAPAS_ENVIO } from '@/domain/types'
 import type { AppState, Cents, EtapaEnvio, Retirada, StatusRetirada, Timestamp, Trade } from '@/domain/types'
 
@@ -351,13 +351,15 @@ export function montarKpis({ state, retiradas, periodo, agora, historicoDaFila, 
     },
     contas: {
       total: usuarios.length,
-      // A conta da própria Áurea não é cliente: fora da contagem e do saldo, como no Financeiro e na lista de Usuários.
-      comSaldo: usuarios.filter(([email, u]) => u.balance > 0 && !ehContaDaAurea(email)).length,
+      // As contas da própria empresa (Áurea e CEO) não são clientes: fora da contagem e do saldo, como no Financeiro e na
+      // lista de Usuários.
+      comSaldo: usuarios.filter(([email, u]) => u.balance > 0 && !ehContaDaEmpresa(email)).length,
       comMoeda: usuarios.filter(([, u]) => u.coins.some((c) => c.recibo.status !== 'Extinto')).length,
       ativas30d: usuarios.filter(([, u]) => typeof u.lastAccess === 'number' && u.lastAccess >= agora - 30 * DIA_MS).length,
       comCadastro: usuarios.filter(([, u]) => Boolean(u.cadastro)).length,
-      // O "Saldo dos clientes": a mesma função do Financeiro e da lista de Usuários (disponível + em reserva, sem a Áurea).
-      saldoTotal: resumoDeSaldos({ usuarios: state.users, ofertasDeCompra: state.buyOrders, saques: state.saques ?? [], excluir: ehContaDaAurea }).total,
+      // O "Saldo dos clientes": a mesma função do Financeiro e da lista de Usuários (disponível + em reserva, sem as
+      // contas da Áurea e do CEO).
+      saldoTotal: resumoDeSaldos({ usuarios: state.users, ofertasDeCompra: state.buyOrders, saques: state.saques ?? [], excluir: ehContaDaEmpresa }).total,
     },
     envios: {
       criados: envios.length,

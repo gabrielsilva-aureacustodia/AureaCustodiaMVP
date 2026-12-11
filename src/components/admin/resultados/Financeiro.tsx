@@ -91,7 +91,7 @@ export function Financeiro({
         <Indicador
           rotulo="Saldo dos clientes"
           valor={dinheiro(saldoClientes.total)}
-          detalhe={`Dinheiro dos clientes que o Real Olímpico guarda (não é receita). Disponível ${dinheiro(saldoClientes.disponivel)} · em reserva ${dinheiro(saldoClientes.emReserva)} · ${numero(saldoClientes.contas)} conta(s)${saldoClientes.fora.contas ? ` · fora: conta da Áurea ${dinheiro(saldoClientes.fora.disponivel)}` : ''}`}
+          detalhe={`Dinheiro dos clientes que o Real Olímpico guarda (não é receita). Disponível ${dinheiro(saldoClientes.disponivel)} · em reserva ${dinheiro(saldoClientes.emReserva)} · ${numero(saldoClientes.contas)} conta(s)${saldoClientes.fora.contas ? ` · fora: contas da empresa (Áurea e CEO) ${dinheiro(saldoClientes.fora.disponivel)}` : ''}`}
           tom="ouro"
         />
         <Indicador rotulo="Receita bruta" valor={dinheiro(dre.totais.receitaBruta)} detalhe={`${dre.periodo.rotulo} · o que o Real Olímpico ganhou: comissões + custódia paga + tarifas`} />
@@ -195,9 +195,9 @@ export function Financeiro({
                 {saldoClientes.fora.contas ? (
                   <tr>
                     <td>
-                      Conta da própria Áurea (fora do saldo dos clientes)
+                      Contas da própria empresa — Áurea e CEO (fora do saldo dos clientes)
                       <div className="adm-fraco">
-                        O dinheiro dela é da empresa, não de terceiros. Somando as {numero(saldoClientes.contas + saldoClientes.fora.contas)} contas, os saldos dão {dinheiro(saldoClientes.disponivel + saldoClientes.fora.disponivel)} — a soma da coluna Saldo na exportação “Contas”.
+                        O dinheiro delas é da empresa, não de terceiros. Somando as {numero(saldoClientes.contas + saldoClientes.fora.contas)} contas, os saldos dão {dinheiro(saldoClientes.disponivel + saldoClientes.fora.disponivel)} — a soma da coluna Saldo na exportação “Contas”.
                       </div>
                     </td>
                     <td className="adm-num">{dinheiro(saldoClientes.fora.disponivel)}</td>
