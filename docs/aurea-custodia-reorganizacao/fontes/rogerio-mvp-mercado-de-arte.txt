@@ -1,0 +1,290 @@
+   MVP CONSOLIDADO
+
+                            REAL OLÍMPICO
+Plataforma de custódia e negociação de ativos físicos
+
+                  Dois produtos no mesmo site
+        Moedas comemorativas olímpicas do Real
+    Mercado de Arte com copropriedade fracionada
+
+      Documento de escopo funcional e de negócio
+         Versão consolidada — novembro de 2026
+
+REAL OLÍMPICO | MVP CONSOLIDADO                        Página 1
+1. Visão geral
+
+O Real Olímpico será uma plataforma digital única, operada por uma mesma empresa, com dois mercados
+independentes e infraestrutura compartilhada. O primeiro será dedicado às moedas comemorativas olímpicas
+brasileiras. O segundo permitirá depósito, custódia e negociação de participações de propriedade direta em
+obras de arte.
+
+Diretriz: um cadastro de usuário e uma infraestrutura tecnológica comum, mas regras, cadastros de ativos,
+contratos, taxas, controles operacionais e indicadores específicos para cada produto.
+
+1.1. Produtos
+
+Produto 1 — Moedas Olímpicas: depósito de moedas físicas, validação, custódia, registro digital individual,
+marketplace, ofertas, histórico básico de preços e solicitação de retirada. Mantém-se o escopo original do MVP
+de moedas.
+
+Produto 2 — Mercado de Arte: recebimento de obras de artistas ou proprietários, custódia física e venda inicial
+de participações de propriedade direta, de 1% a 100%, seguida de mercado secundário para negociação
+dessas participações.
+
+1.2. Infraestrutura compartilhada
+
+Cadastro e identificação de usuários; autenticação; carteira/controles financeiros em reais; pagamentos; painel
+administrativo; trilha de auditoria; notificações; suporte; relatórios; controles antifraude e segurança da
+informação.
+
+2. Módulo 1 — Moedas Olímpicas
+
+O módulo de moedas mantém o escopo do documento original: cadastro de usuários, depósito de moedas
+olímpicas, validação administrativa, criação de um ativo digital para cada moeda física, marketplace, ofertas,
+custódia, histórico básico de preços e retirada física. Permanecem fora do MVP inicial o fracionamento de
+moedas, blockchain, aplicativo móvel, empréstimos e mercado secundário complexo.
+
+Fluxo: cadastro → solicitação de depósito → envio da moeda → conferência e aprovação → criação do registro
+digital → negociação → manutenção em custódia ou solicitação de retirada, conforme as regras do produto.
+
+3. Módulo 2 — Mercado de Arte
+
+3.1. Objetivo e ofertantes
+
+Criar um mercado digital de obras físicas sob custódia da empresa. Poderão ofertar obras tanto artistas quanto
+proprietários particulares/colecionadores, desde que comprovem legitimidade para depositar e vender as
+participações. A empresa verificará identidade, titularidade, procedência e documentação antes de aceitar a
+obra.
+
+3.2. Fracionamento — definição confirmada
+
+O artista ou proprietário que deposita a obra define o fracionamento e a quantidade de participação que
+deseja disponibilizar para venda. As participações poderão variar de 1% a 100%, em incrementos mínimos de
+1 ponto percentual. O objetivo é permitir que pessoas com diferentes condições econômicas adquiram uma
+parcela compatível com sua capacidade financeira.
+
+O ofertante define o valor pedido para a obra e o percentual que será colocado à venda. Exemplo: obra com
+valor inicial pedido de R$ 100.000; 1% corresponde inicialmente a R$ 1.000. O ofertante poderá disponibilizar
+20%, 60% ou 100%. A parcela não ofertada permanece com o proprietário original. A obra não precisa ser
+integralmente vendida.
+
+O sistema controlará percentual total, vendido, disponível e ainda pertencente ao ofertante. A soma de todas
+as titularidades nunca poderá ultrapassar 100%.
+
+3.3. Recebimento e custódia
+
+Antes da oferta, a empresa deverá identificar o depositante; conferir sua legitimidade; registrar fotografias,
+dimensões, técnica, autoria, ano e estado de conservação; verificar procedência e autenticidade por
+procedimento compatível com a obra; formalizar contrato de depósito/custódia e copropriedade; e emitir
+protocolo de recebimento.
+
+REAL OLÍMPICO | MVP CONSOLIDADO  Página 2
+Cada obra terá identificador único e dossiê digital com imagens, laudos e certificados disponíveis, histórico de
+custódia, localização controlada, condições de seguro e movimentações autorizadas.
+
+3.4. Venda inicial
+
+A página da obra exibirá dados técnicos, valor pedido, percentual disponibilizado, vendido e disponível, preço
+proporcional, custos de custódia e documentos pertinentes. O comprador selecionará o percentual desejado,
+respeitando o mínimo de 1% e o saldo disponível.
+
+Após pagamento e verificações aplicáveis, o sistema registrará a aquisição e emitirá comprovante eletrônico
+com identificação da obra, percentual adquirido, valor pago, data, titular e referência ao contrato de
+copropriedade. A eficácia jurídica do comprovante deverá ser definida nos instrumentos contratuais.
+
+3.5. Titularidade direta
+
+A definição comercial é a propriedade direta de fração ideal da obra, e não apenas um direito econômico
+interno. Os participantes serão coproprietários nos percentuais adquiridos, conforme estrutura contratual e
+formalização jurídica a validar antes do lançamento.
+
+O sistema manterá o quadro atualizado de coproprietários e percentuais. Toda transferência no mercado
+secundário atualizará a titularidade e preservará o histórico. A aquisição de uma fração não transfere
+automaticamente direitos autorais de reprodução, exploração comercial ou uso da imagem da obra; esses
+direitos deverão ser tratados separadamente.
+
+3.6. Mercado secundário
+
+Cada coproprietário poderá anunciar toda ou parte da participação que possui, respeitando o mínimo de 1%. O
+vendedor define livremente o preço pedido, superior ou inferior ao custo de aquisição. O preço de revenda não
+fica vinculado ao valor inicial definido pelo artista/proprietário.
+
+Após aceite, pagamento e liquidação, a plataforma transfere a fração e atualiza o registro de titularidade. O
+sistema exibirá histórico, distinguindo preço inicial, preço anunciado e preço efetivamente negociado.
+
+3.7. Comissão e custódia mensal
+
+Revenda: a empresa cobrará comissão de 3% sobre o valor efetivamente realizado em cada venda de
+participação no mercado secundário. A comissão será informada antes da confirmação.
+
+Custódia: haverá cobrança mensal de valor fixo por obra, compartilhado entre os coproprietários. O critério
+matemático de rateio — por exemplo, proporcional à participação de cada titular — ainda deverá ser definido e
+informado antes da compra.
+
+A cobrança deverá identificar obra, período, valor total, parcela atribuída a cada titular, vencimento e situação
+de pagamento. O valor mensal, seguro e demais serviços deverão ser transparentes. A comissão/taxa sobre a
+venda inicial ainda está pendente de definição.
+
+3.8. Retirada física — hipóteses permitidas
+
+1. Exposição temporária: movimentação previamente autorizada, com registro de destino, responsável,
+período, transporte, seguro, conservação e retorno. A exposição não altera a titularidade.
+
+2. Consolidação de 100%: um único cliente adquire todas as participações dos demais e passa a deter 100% da
+propriedade. Poderá solicitar a retirada física ou manter a obra em custódia, pagando a guarda mensal. Se
+mantiver a custódia, poderá posteriormente decidir se continua com a obra ou a coloca novamente em
+negociação.
+
+A venda inicial de 100% a um único comprador também será tratada como consolidação. O sistema bloqueará
+a retirada se houver pendências previstas nos contratos ou regras operacionais.
+
+REAL OLÍMPICO | MVP CONSOLIDADO  Página 3
+4. Fluxos operacionais
+
+Entrada da obra: cadastro do ofertante → documentos e imagens → análise de titularidade, procedência e
+autenticidade → avaliação e registro de conservação → contrato → recebimento físico → confirmação da
+custódia → publicação.
+
+Venda inicial: escolha da obra → seleção de percentual mínimo de 1% → cálculo proporcional → apresentação
+de custos e termos → pagamento → atualização dos coproprietários → comprovante.
+
+Revenda: titular anuncia participação → define preço → plataforma valida disponibilidade → comprador aceita e
+paga → comissão de 3% → liquidação → transferência de titularidade → histórico atualizado.
+
+Exposição: solicitação → aprovação → documentação de transporte e seguro → saída registrada →
+acompanhamento → retorno e inspeção.
+
+Consolidação: um comprador reúne 100% → sistema confirma titularidade integral → titular escolhe manter em
+custódia ou solicitar retirada.
+
+5. Requisitos funcionais e dados
+
+Área                Requisito mínimo
+Cadastro da obra    Dados técnicos, fotos, autoria, dimensões, ano, procedência, conservação e documentos.
+Depositante         Validação de artista/proprietário e comprovação de legitimidade.
+Fracionamento       Ofertante define percentual disponível; unidades de 1% a 100%, em passos de 1 ponto
+                    percentual.
+Oferta inicial      Valor pedido, percentual ofertado, vendido e saldo disponível.
+Titularidade        Coproprietários, percentuais, documentos e histórico de transferências.
+Mercado secundário  Anúncios com preço livre definido pelo titular.
+Comissão            3% sobre cada revenda secundária.
+Custódia            Cobrança mensal fixa por obra, rateada entre coproprietários.
+Retirada            Exposição temporária ou consolidação de 100% por um titular.
+Administração       Aprovação de obras, bloqueios, conciliação, auditoria e ocorrências.
+
+5.1. Estrutura de dados sugerida
+
+Além das tabelas comuns de usuários, pagamentos, autenticação e auditoria, o módulo de arte deverá prever:
+obras_arte; depositos_arte; documentos_obra; laudos_arte; custodia_arte; participacoes_arte; titularidade_arte;
+ofertas_arte; transacoes_arte; cobrancas_custodia; exposicoes_arte; movimentacoes_obra; consolidacoes_arte;
+e ocorrencias_arte.
+
+Regras de integridade: soma das titularidades nunca superior a 100%; bloqueio/reserva de participação
+durante a compra; transações atômicas; prevenção de venda duplicada; trilha de auditoria; reconciliação
+financeira; e controle de permissões.
+
+6. Segurança e operação
+
+A empresa manterá separação clara entre ativos físicos e registros digitais. Cada moeda e cada obra terá
+identificação individual. A custódia exigirá inventário, evidências fotográficas, controle de acesso, registro de
+entrada e saída, política de seguro, plano de contingência e auditoria periódica.
+
+Para obras de arte, recomenda-se avaliação técnica independente quando apropriado, verificação de
+procedência, política de conflito de interesses, procedimento para contestação de autenticidade, conservação
+e protocolo para sinistros. A plataforma não deverá prometer valorização ou liquidez.
+
+7. Pontos jurídicos e regulatórios a validar
+
+REAL OLÍMPICO | MVP CONSOLIDADO                                                                             Página 4
+A escolha comercial é copropriedade direta de frações ideais da obra. Essa estrutura exige análise jurídica para
+definir como a copropriedade será constituída, comprovada, transferida e exercida; como serão tomadas
+decisões coletivas; como serão rateados custos e responsabilidades; e como serão tratados inadimplência,
+penhora, falecimento, disputas, danos e insolvência.
+
+A oferta pública de participações com expectativa de valorização, negociação organizada e atuação
+operacional de terceiros pode, dependendo da estrutura concreta, suscitar enquadramento regulatório
+perante a CVM. Chamar o instrumento de copropriedade ou recibo não afasta, por si só, essa análise. É
+indispensável parecer de advogado especializado em mercado de capitais e direito civil antes da oferta ao
+público.
+
+Também deverão ser analisados direitos autorais e de imagem; prevenção à lavagem de dinheiro e
+identificação de clientes, quando aplicáveis; tributação; proteção de dados; contratos de custódia e depósito;
+responsabilidade por transporte e exposição; seguro; relações de consumo; e procedimentos de retirada.
+
+8. Modelo de receitas
+
+Fonte                Moedas Olímpicas                    Mercado de Arte
+Depósito             Conforme tabela comercial original
+Custódia             Conforme tabela comercial original  A definir
+
+Comissão             Conforme regra do módulo de moedas  Mensal, valor fixo por obra, compartilhado entre
+Venda inicial        —                                   coproprietários
+Serviços adicionais  Seguro e logística, se adotados
+                                                         3% sobre revenda secundária
+
+                                                         Comissão/taxa a definir
+
+                                                         Avaliação, autenticação, seguro, transporte e
+                                                         exposição
+
+9. Indicadores de gestão
+
+Moedas: unidades em custódia; usuários ativos; volume negociado; histórico de preços; tempo médio de
+venda; retiradas solicitadas.
+
+Arte: obras recebidas/aprovadas; valor inicial ofertado; percentual ofertado, vendido e disponível;
+coproprietários por obra; volume de vendas iniciais e revendas; preço efetivo por percentual; comissão gerada;
+inadimplência da custódia; obras em exposição; consolidações de 100%; tempo médio de venda.
+
+10. Implantação
+
+Etapas recomendadas: (1) validação jurídica e contratual; (2) definição de procedimentos de custódia, seguro e
+avaliação; (3) desenvolvimento do módulo de arte e integrações; (4) testes de titularidade, pagamentos,
+comissões e rateio; (5) piloto fechado com poucas obras e usuários convidados; (6) auditoria operacional e
+correções; (7) lançamento controlado.
+
+O módulo de arte não deverá ser aberto ao público antes da aprovação dos contratos, do procedimento de
+autenticação/procedência, do seguro e do mecanismo juridicamente válido de registro e transferência da
+copropriedade.
+
+11. Definições confirmadas e pendências
+
+Tema                 Definição consolidada
+Titularidade         Propriedade direta de fração ideal da obra, formalizada juridicamente.
+Fracionamento        Definido pelo artista/proprietário ofertante; participações de 1% a 100%, em incrementos de
+                     1 ponto percentual.
+Ofertantes           Artistas e proprietários particulares/colecionadores.
+Custódia             Cobrança mensal fixa por obra, compartilhada entre coproprietários.
+Mercado secundário   Cada titular define livremente o preço da participação.
+
+REAL OLÍMPICO | MVP CONSOLIDADO                                                                            Página 5
+Tema                 Definição consolidada
+Comissão secundária  3% sobre o valor efetivo da revenda.
+Retirada             Exposição temporária ou consolidação de 100% por um único titular.
+
+11.1. Pendências para decisão
+
+• Valor mensal de custódia por obra e critério matemático de rateio.
+• Comissão/taxa sobre a venda inicial.
+• Taxas de avaliação, autenticação, seguro, transporte, exposição e retirada.
+• Política de inadimplência da custódia e consequências para o titular inadimplente.
+• Governança da copropriedade: decisões sobre conservação, exposição, seguro, venda integral e resolução de
+conflitos.
+• Critérios mínimos de documentação e avaliação para aceitar uma obra.
+
+12. Diretriz final
+
+O Real Olímpico passa a reunir dois mercados: moedas olímpicas e obras de arte. O módulo de arte permitirá
+aquisição e revenda de participações de propriedade direta, com fracionamento definido pelo ofertante entre
+1% e 100%, custódia física centralizada, cobrança mensal por obra e comissão de 3% sobre revendas
+secundárias.
+
+A prioridade do desenvolvimento será assegurar integridade da titularidade, rastreabilidade das participações,
+segurança física das obras, transparência dos custos e conformidade jurídica e regulatória. O MVP deverá
+validar a demanda e a operação em escala controlada, sem prometer rentabilidade ou liquidez.
+
+Documento de trabalho. As definições comerciais não substituem parecer jurídico, regulatório, tributário, securitário ou técnico de
+conservação de obras de arte.
+
+REAL OLÍMPICO | MVP CONSOLIDADO                                                          Página 6
+
