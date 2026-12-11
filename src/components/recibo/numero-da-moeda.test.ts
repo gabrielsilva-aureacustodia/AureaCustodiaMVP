@@ -22,7 +22,7 @@ import type { Coin } from '@/domain/types'
 
 import { FolhaDoRecibo } from './FolhaDoRecibo'
 import { ReciboCard } from './ReciboCard'
-import { ROTULO_NUMERO_DA_MOEDA, rotuloDoNumeroDaMoeda } from './numero-da-moeda'
+import { ROTULO_NUMERO_DA_MOEDA, rotuloDaCaixaEPosicao, rotuloDoNumeroDaMoeda } from './numero-da-moeda'
 
 const NBSP = ' '
 
@@ -95,6 +95,48 @@ describe('FolhaDoRecibo — número da moeda', () => {
       // O hash curto impresso é o do recibo, intacto.
       expect(html).toContain(`<span class="v">${coin.recibo.hash}</span>`)
     }
+  })
+})
+
+describe('FolhaDoRecibo — caixa e posição (11/12/2026)', () => {
+  const coin = moedaDaSemente()
+  const folhaCom = (caixa: string | null, posicao: number | null): string =>
+    renderToStaticMarkup(
+      createElement(FolhaDoRecibo, {
+        tipoMoeda: coin.tipoMoeda,
+        ano: coin.ano,
+        codigo: coin.recibo.codigo,
+        numeroDaMoeda: coin.id,
+        caixa,
+        posicao,
+        hash: coin.recibo.hash,
+        dataEmissao: coin.recibo.dataEmissao,
+        proprietario: 'Rogério Siqueira',
+        status: 'Moeda física recebida e custodiada',
+        negociavel: true,
+        extinto: false,
+        bloqueado: false,
+        pendencia: false,
+      }),
+    )
+
+  it('o texto é "caixa · posição N"; sem caixa não há texto; sem posição sai só a caixa', () => {
+    expect(rotuloDaCaixaEPosicao('EB-001', 3)).toBe('EB-001 · posição 3')
+    expect(rotuloDaCaixaEPosicao('EB-001', null)).toBe('EB-001')
+    expect(rotuloDaCaixaEPosicao(null, 3)).toBeNull()
+    expect(rotuloDaCaixaEPosicao('  ', 3)).toBeNull()
+  })
+
+  it('com caixa, entra uma sexta linha logo antes do hash; as cinco de antes seguem iguais e na mesma ordem', () => {
+    const html = folhaCom('EB-001', 3)
+    const rotulos = [...html.matchAll(/<span class="k">([^<]*)<\/span>/g)].map((m) => m[1])
+    expect(rotulos).toEqual(['Moeda', 'Status', 'Data de emissão', 'Proprietário atual', 'Caixa e posição', 'Hash (curto)'])
+    expect(html).toContain('<span class="v">EB-001 · posição 3</span>')
+    expect(html).toContain(`<span class="v">${coin.recibo.hash}</span>`)
+  })
+
+  it('sem caixa a folha é a de antes: cinco linhas', () => {
+    expect(folhaCom(null, null).match(/class="cf-row"/g)).toHaveLength(5)
   })
 })
 

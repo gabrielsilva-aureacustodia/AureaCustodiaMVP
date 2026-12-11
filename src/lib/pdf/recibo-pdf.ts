@@ -15,7 +15,7 @@
 import type { jsPDF } from 'jspdf'
 import type { Coin } from '@/domain/types'
 import { COIN } from '@/domain/constants'
-import { rotuloDoNumeroDaMoeda } from '@/components/recibo/numero-da-moeda'
+import { rotuloDaCaixaEPosicao, rotuloDoNumeroDaMoeda } from '@/components/recibo/numero-da-moeda'
 
 /**
  * Desenha o "QR" decorativo ponto a ponto. Usa o mesmo PRNG do QR em SVG da
@@ -40,6 +40,8 @@ import { rotuloDoNumeroDaMoeda } from '@/components/recibo/numero-da-moeda'
 export async function baixarReciboPdf(params: {
   coin: Coin
   ownerName: string
+  caixa?: string | null
+  posicao?: number | null
 }): Promise<void> {
   const doc = await montarReciboPdf(params)
   doc.save(`recibo-${params.coin.recibo.codigo}.pdf`)
@@ -53,8 +55,12 @@ export async function baixarReciboPdf(params: {
 export async function montarReciboPdf(params: {
   coin: Coin
   ownerName: string
+  /** Caixa e posição da análise da moeda (11/12/2026). Sem caixa, a linha não é impressa. */
+  caixa?: string | null
+  posicao?: number | null
 }): Promise<jsPDF> {
   const { coin, ownerName } = params
+  const caixaEPosicao = rotuloDaCaixaEPosicao(params.caixa, params.posicao)
 
   const mod = await import('jspdf').catch((): never => {
     throw new Error('Não foi possível carregar o gerador de PDF — verifique sua conexão e tente novamente.')
@@ -120,6 +126,8 @@ export async function montarReciboPdf(params: {
     ],
     ['Data de emissão', coin.recibo.dataEmissao],
     ['Proprietário atual', ownerName],
+    // Sexta linha (11/12/2026), a mesma da folha da tela. Empurra selo e rodapé 30pt; a folga da página cobre.
+    ...(caixaEPosicao ? ([['Caixa e posição', caixaEPosicao]] as Array<[string, string]>) : []),
     ['Hash (curto)', coin.recibo.hash],
   ]
   let y = 206

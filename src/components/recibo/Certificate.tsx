@@ -101,6 +101,10 @@ export function Certificate({ coinId }: CertificateProps): ReactNode {
   // pede o certificado de moeda alheia. O nome do proprietário atual continua
   // impresso porque é campo do documento — e é o mesmo que vai para o PDF.
   const ownerName = me.name
+  // Caixa e posição vêm da análise que aprovou a moeda (ela também chega a quem comprou a moeda).
+  const analiseDaMoeda = state.analises.find((a) => a.codigoMoeda === coin.id && a.veredito === 'aprovada')
+  const caixa = analiseDaMoeda?.caixa ?? null
+  const posicao = analiseDaMoeda?.posicao ?? null
 
   const listed = state.sellOffers.some((o) => o.coinId === coin.id)
   // Antes isto era `coin.tipoMoeda === COIN.name`, o atalho válido enquanto
@@ -139,7 +143,7 @@ export function Certificate({ coinId }: CertificateProps): ReactNode {
     // isso continua sendo Coin aqui dentro — não há guarda redundante a fazer.
     try {
       const { baixarReciboPdf } = await import('@/lib/pdf/recibo-pdf')
-      await baixarReciboPdf({ coin, ownerName })
+      await baixarReciboPdf({ coin, ownerName, caixa, posicao })
       toast('Recibo em PDF gerado com sucesso.')
     } catch (err) {
       toast(err instanceof Error ? err.message : FALHA_PDF)
@@ -158,6 +162,8 @@ export function Certificate({ coinId }: CertificateProps): ReactNode {
           ano={coin.ano}
           codigo={coin.recibo.codigo}
           numeroDaMoeda={coin.id}
+          caixa={caixa}
+          posicao={posicao}
           hash={coin.recibo.hash}
           dataEmissao={coin.recibo.dataEmissao}
           proprietario={ownerName}

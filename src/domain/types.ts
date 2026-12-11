@@ -360,7 +360,7 @@ export interface Analise {
    * mude a fórmula do hash e não invalide recibo já emitido.
    */
   aprovador: string
-  /** Caixa física onde a cápsula ficou: 'EB-001'. Interno, não vai ao cliente. */
+  /** Caixa física onde a cápsula ficou: 'EB-001'. Desde 11/12/2026 vai impressa no recibo do cliente. */
   caixa: string | null
   /** Posição da cápsula dentro da caixa, quando anotada. */
   posicao: number | null

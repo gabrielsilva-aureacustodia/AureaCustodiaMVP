@@ -207,3 +207,34 @@ describe('estadoDoUsuario — o payload de um cliente não contém dado de outro
     expect(v.envios).toEqual([])
   })
 })
+
+describe('estadoDoUsuario — análise de moeda comprada (caixa e posição no recibo)', () => {
+  it('quem tem a moeda hoje recebe a análise dela, mesmo sem ter o envio; quem não tem, não recebe', () => {
+    const s = estadoComDoisUsuarios()
+    const moeda = s.users[B].coins[0]
+    // A análise da moeda nasceu num envio de OUTRA pessoa (a moeda foi comprada por B).
+    s.analises.push({
+      protocolo: 'RO-ANL-9001',
+      protocoloEnvio: 'RO-ENV-9001-DE-OUTRO',
+      codigoMoeda: moeda.id,
+      codigoRecibo: moeda.recibo.codigo,
+      tipoMoeda: moeda.tipoMoeda,
+      ano: moeda.ano,
+      pesoMg: 7000,
+      veredito: 'aprovada',
+      motivoRecusa: null,
+      operador: 'Op',
+      aprovador: 'Op',
+      caixa: 'EB-001',
+      posicao: 3,
+      validadoEm: 1,
+      caminhoVideo: null,
+      hashAnterior: 'x',
+      hash: 'y',
+    })
+    const deB = estadoDoUsuario(s, B, pseudo)
+    expect(deB.analises.find((a) => a.codigoMoeda === moeda.id)?.caixa).toBe('EB-001')
+    const deA = estadoDoUsuario(s, A, pseudo)
+    expect(deA.analises.some((a) => a.codigoMoeda === moeda.id)).toBe(false)
+  })
+})

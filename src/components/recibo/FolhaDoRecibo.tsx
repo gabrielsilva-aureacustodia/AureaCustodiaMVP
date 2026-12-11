@@ -9,7 +9,7 @@
 import type { ReactNode } from 'react'
 
 import { CoinArt } from '@/components/svg/CoinArt'
-import { rotuloDoNumeroDaMoeda } from '@/components/recibo/numero-da-moeda'
+import { rotuloDaCaixaEPosicao, rotuloDoNumeroDaMoeda } from '@/components/recibo/numero-da-moeda'
 
 export interface FolhaDoReciboProps {
   tipoMoeda: string
@@ -22,6 +22,9 @@ export interface FolhaDoReciboProps {
    * Sem a prop, a linha simplesmente não aparece. Só exibição — nunca entra em hash.
    */
   numeroDaMoeda?: string
+  /** Caixa e posição da moeda no cofre (da análise). Opcional: sem caixa a linha não aparece. Só exibição. */
+  caixa?: string | null
+  posicao?: number | null
   hash: string
   dataEmissao: string
   proprietario: string
@@ -32,7 +35,7 @@ export interface FolhaDoReciboProps {
   pendencia: boolean
 }
 
-export function FolhaDoRecibo({ tipoMoeda, ano, codigo, numeroDaMoeda, hash, dataEmissao, proprietario, status, negociavel, extinto, bloqueado, pendencia }: FolhaDoReciboProps): ReactNode {
+export function FolhaDoRecibo({ tipoMoeda, ano, codigo, numeroDaMoeda, caixa, posicao, hash, dataEmissao, proprietario, status, negociavel, extinto, bloqueado, pendencia }: FolhaDoReciboProps): ReactNode {
   return (
     <div className="cert">
       {extinto ? (
@@ -83,6 +86,8 @@ export function FolhaDoRecibo({ tipoMoeda, ano, codigo, numeroDaMoeda, hash, dat
           dizer a mesma coisa, senão o recibo baixado contradiz o que a
           pessoa viu. Dado novo entra no painel lateral, não aqui. O número
           da moeda não é um sexto campo: é uma linha do cabeçalho, acima. */}
+      {/* Sexta linha (11/12/2026): a caixa e a posição, logo depois do proprietário. As cinco de antes seguem
+          iguais e na mesma ordem; o hash curto continua por último. */}
       <div className="cert-fields">
         <div className="cf-row">
           <span className="k">Moeda</span>
@@ -104,6 +109,12 @@ export function FolhaDoRecibo({ tipoMoeda, ano, codigo, numeroDaMoeda, hash, dat
           <span className="k">Proprietário atual</span>
           <span className="v">{proprietario}</span>
         </div>
+        {rotuloDaCaixaEPosicao(caixa, posicao) ? (
+          <div className="cf-row">
+            <span className="k">Caixa e posição</span>
+            <span className="v">{rotuloDaCaixaEPosicao(caixa, posicao)}</span>
+          </div>
+        ) : null}
         <div className="cf-row">
           <span className="k">Hash (curto)</span>
           <span className="v">{hash}</span>

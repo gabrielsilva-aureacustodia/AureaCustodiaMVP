@@ -30,3 +30,15 @@ export const ROTULO_NUMERO_DA_MOEDA = 'Moeda nº'
 export function rotuloDoNumeroDaMoeda(coinId: string): string {
   return `${ROTULO_NUMERO_DA_MOEDA} ${coinId}`
 }
+
+/**
+ * "EB-001 · posição 3" — onde a moeda está guardada no cofre (pedido do Gabriel, 11/12/2026: o código e o
+ * hash da moeda não seguem a posição dela). Mora aqui pelo mesmo motivo do número: tela e PDF imprimem o
+ * MESMO texto. Só exibição; caixa e posição já entram no hash da análise e nada daqui o altera.
+ * Devolve `null` quando a análise não anotou a caixa (a linha, então, nem aparece).
+ */
+export function rotuloDaCaixaEPosicao(caixa: string | null | undefined, posicao: number | null | undefined): string | null {
+  const c = caixa?.trim()
+  if (!c) return null
+  return typeof posicao === 'number' ? `${c} · posição ${posicao}` : c
+}

@@ -77,6 +77,8 @@ export default async function MoedaComoOClienteVePage({ params }: { params: Prom
           ano={linha.ano}
           codigo={linha.recibo.codigo}
           numeroDaMoeda={linha.codigo}
+          caixa={linha.caixa}
+          posicao={linha.posicao}
           hash={linha.recibo.hash}
           dataEmissao={linha.recibo.dataEmissao}
           proprietario={linha.nomeDono}

@@ -13,7 +13,7 @@
  * O cliente recebe só o que é DELE, mais o que o mercado mostra a todos:
  *  - `users`: só a própria conta, sem o campo `pass`;
  *  - listas pessoais (`envios`, `deposits`, `saques`, `faturasCustodia`, `planosCustodia`, `retiradas`,
- *    `analises`, `reservas`): só as linhas da conta;
+ *    `analises`, `reservas`): só as linhas da conta (análises: as dos envios dela e as das moedas que ela tem hoje);
  *  - livro de ofertas (`sellOffers`, `buyOrders`) e histórico (`trades`): continuam completos, porque o preço
  *    é público — mas o e-mail do outro lado vira um PSEUDÔNIMO opaco (a ordem na fila e o "é meu?" seguem
  *    funcionando) e os dados financeiros de terceiros (comissão, valor pré-pago, códigos de moeda) saem;
@@ -80,6 +80,10 @@ export function estadoDoUsuario(
     state.envios.filter((e) => e.userEmail === email).map((e) => e.protocolo),
   )
 
+  // O recibo imprime a caixa e a posição da moeda (12/2026), e elas moram na análise. Quem COMPROU a moeda
+  // não tem o envio que a gerou, então a análise vem também pelo código das moedas que o dono tem agora.
+  const minhasMoedas = new Set((state.users[email]?.coins ?? []).map((c) => c.id))
+
   const reservas: ReservaDeCompra[] = (state.reservas ?? [])
     .filter((r) => r.comprador === email || r.vendedor === email)
     .map((r) => ({
@@ -97,7 +101,9 @@ export function estadoDoUsuario(
     envios: state.envios.filter((e) => e.userEmail === email),
     seq: state.seq,
     deposits: state.deposits.filter((d) => d.userEmail === email),
-    analises: state.analises.filter((a) => meusProtocolosDeEnvio.has(a.protocoloEnvio)),
+    analises: state.analises.filter(
+      (a) => meusProtocolosDeEnvio.has(a.protocoloEnvio) || (a.codigoMoeda !== null && minhasMoedas.has(a.codigoMoeda)),
+    ),
     saques: (state.saques ?? []).filter((s) => s.userEmail === email),
     faturasCustodia: (state.faturasCustodia ?? []).filter((f) => f.userEmail === email),
     planosCustodia: (state.planosCustodia ?? []).filter((p) => p.userEmail === email),

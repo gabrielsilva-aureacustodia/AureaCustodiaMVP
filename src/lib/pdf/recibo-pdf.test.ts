@@ -47,6 +47,25 @@ const achar = (ts: Texto[], texto: string): Texto => {
   return t
 }
 
+describe('montarReciboPdf — caixa e posição (11/12/2026)', () => {
+  const coin = moedaDaSemente()
+
+  it('com caixa, imprime "Caixa e posição" antes do hash, sem mexer nas outras cinco linhas', async () => {
+    const doc = await montarReciboPdf({ coin, ownerName: 'Rogério Siqueira', caixa: 'EB-001', posicao: 3 })
+    const ts = [...doc.output().matchAll(/([\d.]+)\s+([\d.]+)\s+Td\s*\(((?:\\.|[^\\)])*)\)\s*Tj/g)].map((m) => ({
+      x: Number(m[1]),
+      y: ALTURA - Number(m[2]),
+      texto: m[3].replace(/\\([()\\])/g, '$1'),
+    }))
+    const rotulos = ts.filter((t) => t.x === 56).map((t) => t.texto)
+    expect(rotulos).toEqual(['Moeda', 'Status', 'Data de emissão', 'Proprietário atual', 'Caixa e posição', 'Hash (curto)'])
+    expect(ts.some((t) => t.texto === 'EB-001 · posição 3')).toBe(true)
+    const rodape = achar(ts, 'A moeda física permanece sob guarda do Real Olímpico.')
+    expect(rodape.y).toBeLessThan(600)
+    for (const t of ts) expect(t.y).toBeLessThanOrEqual(634)
+  })
+})
+
 describe('montarReciboPdf — número da moeda', () => {
   const coin = moedaDaSemente()
 
