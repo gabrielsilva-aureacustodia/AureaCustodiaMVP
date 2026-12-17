@@ -37,6 +37,7 @@ Pedidos do Gabriel, na ordem:
 | 10 | *(20h)* "A fatura deve sumir se após 3 dias o envio não acontecer de verdade" (print da Cristiana) | **feito** — seção 2.F |
 | 11 | *(20h)* Corrigir o Mercado vazio para o cliente | **feito** — seção 2.G |
 | 12 | *(20h)* Atualizar o relatório de execução e a Central de Organização | **feito** — `RELATORIO_EXECUCAO_2026-12-17.md` (+ PDF/HTML) e cópias na Central |
+| 13 | *(20h40)* Extrato com os ajustes na data certa, "Cliente e Admin" | **feito** — seção 2.H |
 
 ## 2. O que foi feito, item a item
 
@@ -91,13 +92,16 @@ Caso: Cristiana (`RO-ENV-0045`, 16/11, sem moeda) "Inadimplente" por fatura atra
 ### G. Mercado e Compras vazios para o cliente
 O B01 (22/11) passou a entregar ao navegador só a própria conta; `lotsFromOffers` seguiu refazendo a conta da custódia para a moeda de terceiros, sem dado, e escondia toda oferta alheia (165 ofertas no banco, "0 anúncios" na tela). Agora `estadoDoUsuario` (servidor) corta da visão a oferta que a custódia impede, e `lotsFromOffers` só reconfere a moeda que o navegador tem. Conferido ao vivo: 17 lotes, Bandeira 16 anúncios (a partir de R$ 190,00) e Direitos Humanos 1 (R$ 350,00). Teste: `src/domain/mercado-na-visao-do-cliente.test.ts`. Commit `d614090`; **toca `market.ts`, superfície protegida, com o OK do Gabriel de 17/12**.
 
+### H. Extrato com o ajuste da equipe na data dele (3ª rodada, 20h40)
+Caso: a conta do Carlos Afonso levou R$ 10,00 em 07/11 e R$ 20,00 em 12/12, e o extrato mostrava uma linha de R$ 30,00 em 07/11 (parecia que a fatura de dezembro não descontou nada). `userStatement` agora recebe os ajustes que a **equipe** fez (`ajustesDoLivro`, `src/domain/statement.ts`) e cada um vira linha na data do livro-razão; o resto (saldo anterior e os 7 ajustes do sistema de outubro, gravados no dia em que alguém notou) fica numa linha só no começo. O cliente lê "Ajuste de saldo feito pela equipe" **sem o motivo** (texto livre que pode citar outra pessoa); o Admin e o relatório de extratos levam o texto inteiro. Campo novo `AppState.ajustesDoLivro` (`types.ts`, opcional, só da visão do cliente, não persistido: sem migration, sem rotação de chave), lido por `src/server/extrato-ajustes.ts` no layout e em `/api/state`. Medido na produção (só leitura): 225 contas fecham com o saldo, 27 com ajuste datado. Conferido na ficha do Carlos Afonso: 07/11 +10, 07/11 −10, 12/12 +20, 17/12 −10, saldo R$ 10,00. Commit `aa900d1`, deploy READY. Teste: `statement-ajustes-datados.test.ts`. Regra registrada em `CLAUDE.md`.
+
 ## 3. Conferência dos subchats de novembro
 
 Conferido em 17/12/2026, só leitura:
 - **Repositório:** as 5 branches das frentes que ficaram em worktree (cancelar envio e nota, e-mails de movimentação, frete +R$ 4,00, notas do cliente, segurança com senha) estão **todas mescladas na `main`**. As worktrees seguem em disco (nada apagado).
 - **Banco de produção:** as migrations vão até a **060** (a última do repositório), 53 aplicadas. Envio cancelado funciona (1 registro). NFS-e: 99 autorizadas, 12 rejeitadas, 2 canceladas. E-mails: **31 enviados de verdade** e 24 simulados (de antes de o Resend ser ligado).
 - **Site:** deploy de produção `4d791ab` READY, sem erro de runtime nas últimas 48 h; `/`, `/entrar`, `/cadastrar`, `/painel` e o manifesto do PWA respondem 200; `/conta/notas`, `/conta/extrato` e `/envios` sem sessão mandam para `/entrar`.
-- **Atualização de 17/12 à noite:** as telas logadas (Admin e cliente) foram conferidas ao vivo no navegador interno; o resultado e os achados novos (sobra de texto no Indicadores, Mercado sem anúncios para o cliente, datas dos ajustes no extrato) estão em `RELATORIO_EXECUCAO_2026-12-17.md`. **Segunda rodada (20h):** a sobra de texto e o Mercado foram corrigidos, a fatura do envio que não aconteceu some em 3 dias e as 4 contas foram cobradas (seções 2.E, 2.F e 2.G). **Só o extrato com os ajustes datados segue aberto, esperando decisão** (campo novo em `types.ts`).
+- **Atualização de 17/12 à noite:** as telas logadas (Admin e cliente) foram conferidas ao vivo no navegador interno; o resultado e os achados novos (sobra de texto no Indicadores, Mercado sem anúncios para o cliente, datas dos ajustes no extrato) estão em `RELATORIO_EXECUCAO_2026-12-17.md`. **Segunda rodada (20h):** a sobra de texto e o Mercado foram corrigidos, a fatura do envio que não aconteceu some em 3 dias e as 4 contas foram cobradas (seções 2.E, 2.F e 2.G). **O extrato com os ajustes datados foi corrigido na terceira rodada (seção 2.H); não há mais achado técnico aberto.**
 - **Não conferido por mim:** o frete com +R$ 4,00 em uso real (**nenhum envio** tem o acréscimo gravado ainda: só código e testes); as 12 NFS-e rejeitadas seguem por "cliente sem cadastro completo" (pendência antiga).
 
 ## 4. Publicação
@@ -114,7 +118,8 @@ Conferido em 17/12/2026, só leitura:
 - **Envio que não acontece em 3 dias leva a fatura do 1º mês em aberto embora**, de qualquer envio (17/12, 20h). O 1º mês **pago** de envio antigo segue com a equipe.
 - O Mercado do cliente volta a mostrar as ofertas; a trava de custódia se confere no servidor (17/12, 20h; toca `market.ts`, com o OK do Gabriel).
 
-## 6. Segunda rodada (17/12, 19h56 a 20h30) — publicação
+## 6. Segunda e terceira rodadas (17/12, 19h56 a 20h45) — publicação
 - Commit `d614090` (Mercado + regra dos 3 dias + `CLAUDE.md`), deploy `dpl_42WXRcNnsZLBa6w9b2Fmw2A1Tq2y` READY. Antes do push: `typecheck`, `eslint`, **222 arquivos / 2623 testes passando (1 pulado)**, `build`. Nenhuma migration.
 - Dados em produção tocados: 5 faturas pagas pelo saldo (19:56) e 1 fatura + 1 plano cancelados (20:02). Os dois executores de uso único foram rodados a partir de `scripts/` (o de cobrança é o `faturar-custodia.test.ts`; o da varredura foi apagado depois de usado).
 - Volta atrás do código: `62f8c19` (`dpl_3fsER53e12U6zoQrASJ1EC7ZGY38`). Os dados não voltam com o deploy: ver `RELATORIO_EXECUCAO_2026-12-17.md`, seção 7.
+- Terceira rodada: commit `aa900d1` (extrato), deploy `dpl_CPEdGgpsBg1qvemW3TsWcRiampJR` READY; 223 arquivos / 2636 testes passando (1 pulado), `typecheck`, `eslint` e `build` ok; nenhuma migration. Volta atrás: `27a020a` (`dpl_5oKmqQJmmQ8K1ghZ7MuaT3HqPeLk`); não há dado a desfazer.

@@ -6,9 +6,9 @@ Este arquivo é o fechamento: **tudo o que foi executado, tudo o que foi conferi
 
 ## 0. Em uma frase
 
-Os pedidos do Gabriel e do Rogério de 17/12 estão **no ar** (commit `b3374bc`, deploy READY, sem erro de runtime). A conferência de hoje à noite, feita no navegador logado, achou **uma sobra de texto** e **dois defeitos antigos**; depois da resposta do Gabriel, a **segunda rodada (20h, commit `d614090`)** cobrou agora as 5 faturas de dezembro que o saldo já cobria, corrigiu o **Mercado vazio para o cliente** e fez a **fatura do 1º mês de um envio que não acontece sumir** (caso da Cristiana). **Fica aberto só um item, que pede decisão do Gabriel: as datas dos ajustes no extrato (4.3).**
+Os pedidos do Gabriel e do Rogério de 17/12 estão **no ar** (commit `b3374bc`, deploy READY, sem erro de runtime). A conferência de hoje à noite, feita no navegador logado, achou **uma sobra de texto** e **dois defeitos antigos**; depois da resposta do Gabriel, a **segunda rodada (20h, commit `d614090`)** cobrou agora as 5 faturas de dezembro que o saldo já cobria, corrigiu o **Mercado vazio para o cliente** e fez a **fatura do 1º mês de um envio que não acontece sumir** (caso da Cristiana). Na **terceira rodada (20h40, commit `aa900d1`)**, com a resposta "Cliente e Admin", o **extrato passou a mostrar cada ajuste da equipe na data dele** (2.6). **Não há mais nenhum achado técnico aberto: sobram só decisões do Gabriel e do contador (seção 6).**
 
-> **Segunda rodada, 17/12 às 20h** (resposta do Gabriel ao relatório): "rode a cobrança dessas contas agora", "a fatura deve sumir se após 3 dias o envio não acontecer de verdade" e "sim, corrija o Mercado". O que foi feito está em 2.5; o que foi conferido, em 3.1.
+> **Segunda rodada, 17/12 às 20h** (resposta do Gabriel ao relatório): "rode a cobrança dessas contas agora", "a fatura deve sumir se após 3 dias o envio não acontecer de verdade" e "sim, corrija o Mercado". O que foi feito está em 2.5; o que foi conferido, em 3.1. **Terceira rodada, às 20h40:** o Gabriel respondeu "Cliente e Admin" à pergunta sobre o extrato; o que foi feito está em 2.6 e o que foi conferido, em 3.2.
 
 ## 1. Pedidos × o que foi entregue
 
@@ -26,6 +26,7 @@ Os pedidos do Gabriel e do Rogério de 17/12 estão **no ar** (commit `b3374bc`,
 | 10 | *(2ª rodada)* "A fatura deve sumir se após 3 dias o envio não acontecer de verdade" (print da Cristiana, sem moeda e "Inadimplente") | Regra nova na varredura diária: cancela a fatura e o plano em aberto de qualquer envio vencido sem postagem, novo ou antigo (2.5.2). A fatura da Cristiana saiu e o selo de inadimplente também | **Feito** |
 | 11 | *(2ª rodada)* "Sim, corrija o Mercado" | O servidor corta da visão do cliente só a oferta que a custódia impede; o navegador deixa de refazer a conta sem dado (2.5.3) | **Feito** (conferir ao vivo, 3.1) |
 | 12 | *(2ª rodada)* Atualizar este relatório e a Central de Organização | Este arquivo, o PDF/HTML de 3 páginas, o MD de execução, os índices e a Central | **Feito** |
+| 13 | *(3ª rodada)* Extrato com os ajustes na data certa, "Cliente e Admin" | Cada ajuste que a equipe fez vira linha na data do livro-razão, no extrato do cliente e na ficha do Admin; o resto (saldo anterior, ajustes do sistema de outubro) fica numa linha no começo. Detalhe em 2.6 | **Feito e no ar** |
 
 ## 2. O que foi executado (commit `b3374bc`, 46 arquivos)
 
@@ -77,6 +78,21 @@ Total: **5 faturas, R$ 24,00, 12 moedas**, todas `paga` por `saldo` às 19:56. F
 
 **2.5.4 Verificações da segunda rodada:** `npm run typecheck` limpo · `eslint` dos arquivos mexidos limpo · `npx vitest run --maxWorkers=2`: **222 arquivos, 2623 testes passaram, 1 pulado** (eram 2610; +13: 6 do Mercado, 4 de domínio e 3 de servidor da regra dos 3 dias) · `npm run build` ok · push na `main` e deploy de produção `dpl_42WXRcNnsZLBa6w9b2Fmw2A1Tq2y`. **Nenhuma migration nova.**
 
+### 2.6 Terceira rodada (17/12, 20h10 a 20h45) — extrato com o ajuste na data dele (commit `aa900d1`)
+
+**Pedido:** o Gabriel respondeu "Cliente e Admin" à pergunta sobre corrigir o extrato (achado 4.3).
+
+**O que mudou**
+- `userStatement` (`src/domain/statement.ts`) recebe, opcionalmente, os ajustes que **a equipe** fez na conta (`ajustesDoLivro`) e cada um vira uma linha na data em que o livro-razão o lançou. O que o livro não data fica numa linha só no começo ("Saldo anterior e outros ajustes"). Se os ajustes passarem da diferença da conta, nada se chuta: vale a linha única de antes.
+- **Só o ajuste da equipe é datado.** O livro tem 48 ajustes: 41 da equipe (R$ 23.627,00) e 7 do sistema (R$ 721,65, todos de 05 a 21/10, quando o livro-razão começou). Os 7 foram gravados no dia em que alguém notou a diferença, não no dia em que o dinheiro mexeu; datá-los fazia a conta do "ger…" aparecer com R$ -202,00 antes de ter saldo. Por isso ficam no resto, como já ficavam.
+- **Cliente e Admin veem as mesmas linhas, com textos diferentes.** O cliente lê "Ajuste de saldo feito pela equipe", **sem o motivo**, porque o motivo é texto livre da equipe e pode citar outra pessoa (regra de 10/09/2026). O Admin e o relatório de extratos levam o texto inteiro ("Ajuste manual de saldo autorizado pela equipe — custodia paga no evento").
+- **Como o dado chega ao cliente:** `AppState.ajustesDoLivro` (campo opcional de `types.ts`, só da visão do cliente, **não persistido**: sem migration e **sem rotação da chave de estado**). O servidor lê os ajustes da própria conta em `src/server/extrato-ajustes.ts` e os entrega no layout do app e em `/api/state`; sem banco ou com falha de leitura, volta a linha única de antes e a tela não cai. O livro-razão em si continua sem ir ao navegador: só data, valor e texto.
+- A tela do extrato ganhou as notas certas para cada forma da linha; o teste de segurança `estado-nao-vaza.test.ts` teve a frase fixa afrouxada para aceitar o terceiro argumento (continua exigindo que a rota devolva a visão).
+
+**Medido na produção antes de publicar (só leitura, 225 contas):** todas as contas fecham com o saldo (`saldoApos` da última linha = saldo); **27 contas** passam a ter ajuste datado; 6 ficam com a linha única ou com o resto (as de ajuste do sistema, e duas em que o livro e o estado explicam a mesma devolução e a soma passa da diferença); e a única conta com saldo corrente negativo é a da "roz…", que **já era assim antes** (linha de saldo anterior de R$ -20,00, sem ajuste no livro).
+
+**Verificações:** `typecheck` limpo · `eslint` dos arquivos mexidos limpo · `npx vitest run --maxWorkers=2`: **223 arquivos, 2636 testes passaram, 1 pulado** (+13: todos do arquivo novo `statement-ajustes-datados.test.ts`, que inclui o caso do Carlos Afonso) · `npm run build` ok (a primeira tentativa colidiu com o servidor de desenvolvimento de outra sessão que usava a mesma pasta `.next`; refeito depois que ele parou) · push na `main` e deploy `dpl_CPEdGgpsBg1qvemW3TsWcRiampJR` READY. **Nenhuma migration.**
+
 ## 3. Conferência ao vivo (navegador interno, conta de desenvolvimento do Gabriel, 17/12 por volta das 18h)
 
 | Tela | O que conferi | Resultado |
@@ -106,6 +122,18 @@ Console do navegador interno: só o aviso do service worker (o painel embutido n
 
 Uma observação de rotina: o primeiro carregamento depois do deploy registrou, no console, um erro de "Server Action não encontrada" vindo de uma aba que ainda tinha o código da versão anterior. É o comportamento normal do Next.js numa aba aberta durante um deploy; recarregar resolve, e depois do recarregamento o console ficou limpo.
 
+### 3.2 Conferência da terceira rodada (20h45, deploy `dpl_CPEdGgpsBg1qvemW3TsWcRiampJR` READY)
+
+| Tela / consulta | O que conferi | Resultado |
+|---|---|---|
+| Admin › ficha do Carlos Afonso › Financeiro | Cinco linhas: 07/11 envio, **07/11 ajuste +R$ 10,00 "custódia paga no evento"**, 07/11 custódia −R$ 10,00 (saldo R$ 0,00), **12/12 ajuste +R$ 20,00 "Depositado em conta"** (saldo R$ 20,00), **17/12 custódia −R$ 10,00 (saldo R$ 10,00)** | **Corrigido.** Agora se vê que havia R$ 20,00 e R$ 10,00 saíram |
+| Extrato do cliente, para a conta dele (sem entrar nela) | Executei, só leitura, a mesma montagem do servidor (`visaoDoUsuario` com os ajustes lidos do banco) e o `userStatement` da tela: as mesmas 5 linhas, os ajustes como "Ajuste de saldo feito pela equipe", **sem motivo**, e o mesmo saldo corrente | Certo |
+| `/api/state` (conta do Gabriel) | Status 200; a conta não tem ajuste da equipe, então o campo nem vai | Certo |
+| `/conta/extrato` (conta do Gabriel) | Carrega, sem erro; as linhas e os totais de sempre | Certo |
+| Vercel | Sem erro de runtime depois do deploy | Certo |
+
+**O que não vi:** o extrato do cliente na tela de um cliente que tenha ajuste, porque não entro em conta de cliente. O caminho todo (leitura do banco, visão, montagem das linhas) foi executado na produção para a conta do Carlos Afonso, e a tela usa a mesma função.
+
 ## 4. O que faltou — achados desta releitura
 
 ### 4.1 Sobra de texto no Indicadores — **corrigida**
@@ -118,14 +146,10 @@ Uma observação de rotina: o primeiro carregamento depois do deploy registrou, 
 - **Não é de hoje:** nenhum arquivo dessa cadeia mudou no commit de 17/12. A compra por oferta de compra (que casa no servidor) continua funcionando, por isso passou despercebido.
 - **Correção proposta (pequena):** o servidor, que tem o estado completo, tira da visão do cliente as ofertas que a custódia impede; o navegador deixa de refazer essa conta. Toca em `market.ts`, que é superfície protegida: **só com o OK do Gabriel.**
 
-### 4.3 Extrato junta os ajustes numa linha só, com a data errada (prints 6 e 7) — **decisão do Gabriel**
-- Exemplo real (conta do Carlos Afonso): o livro-razão tem +R$ 10,00 em 07/11 (ajuste, "custódia paga no evento"), a fatura de novembro paga, a fatura de dezembro emitida em 07/12 com saldo zero (por isso ficou em aberto) e +R$ 20,00 em 12/12 ("Depositado em conta"). O extrato mostra uma linha "Saldo anterior e ajustes feitos pela equipe R$ 30,00" datada 07/11, o que faz parecer que havia R$ 20,00 de saldo na emissão da fatura e que nada foi descontado.
-- **Causa:** `userStatement` (`src/domain/statement.ts:442`) calcula o "ajuste" como o resto da conta e o põe dois segundos antes do primeiro evento; a data real dos ajustes só existe no livro-razão, que a tela do cliente (feita no navegador) não recebe.
-- **Correção proposta:** passar ao extrato os ajustes datados do livro-razão (com o motivo) e deixar a linha "saldo anterior" só para o que sobrar. Para o extrato do cliente isso exige um campo novo no estado entregue ao navegador (`types.ts`, superfície protegida). Só no Admin dá para fazer sem tocar em `types.ts`, mas aí a tela do cliente e a da equipe passariam a divergir. **Pede decisão.**
-- Hoje o problema do saldo em si está resolvido (o cron cobra a fatura em aberto); o que sobra é a leitura do extrato.
+### 4.3 Extrato junta os ajustes numa linha só, com a data errada (prints 6 e 7) — **CORRIGIDO na 3ª rodada (2.6)**
+*O diagnóstico original, mantido como registro:* a conta do Carlos Afonso tem +R$ 10,00 em 07/11 e +R$ 20,00 em 12/12 no livro-razão, e o extrato mostrava uma linha de R$ 30,00 datada de 07/11, o que parecia "havia R$ 20,00 de saldo na emissão da fatura de dezembro e nada foi descontado". A **causa** era `userStatement` pôr a diferença da conta numa linha só, dois segundos antes do primeiro evento, porque a data real dos ajustes só existe no livro-razão, que a tela do cliente não recebia. O saldo em si já estava certo desde as 19:56 (fatura de dezembro paga, saldo R$ 10,00).
 
-### 4.3b Situação do 4.3 depois da segunda rodada
-O Gabriel pediu a cobrança das contas, a regra dos 3 dias e o Mercado; **o extrato com os ajustes datados não estava entre os pedidos** e continua dependendo de decisão (mexe em `types.ts`). O problema de fundo do print 6 e 7 já está resolvido: a fatura de dezembro do Carlos Afonso (geo…) foi paga às 19:56 e o saldo dele é R$ 10,00. Falta só a **leitura** do extrato, que ainda junta os ajustes numa linha datada no primeiro evento.
+**Resolvido** com o campo `AppState.ajustesDoLivro` (2.6); conferido na ficha do Admin e na montagem do extrato do cliente (3.2).
 
 ### 4.4 Observação sem ação: "Custódia paga R$ 1.264,00" × DRE "R$ 998,00"
 O quadro "de onde vem cada centavo" soma os débitos brutos de custódia no saldo; a DRE soma só faturas pagas. A diferença de R$ 266,00 são devoluções feitas como ajuste da equipe (R$ 234,00 da cobrança indevida de 01/10, antes do estorno automático existir, mais R$ 32,00 de estornos). Fecha; só não é óbvio.
@@ -148,11 +172,12 @@ O pedido era a Áurea "pagar direto na API, com o saldo do Mercado Pago". Isso n
 - Regra da equipe: se algum sócio tiver custódia vencida, a moeda dele passa a travar. Reverter é um arquivo (`isencao-da-equipe.ts`).
 - Regra do cron: o Gabriel confirmou em 17/12 ("Manter") que o cron diário continua quitando com o saldo as faturas em aberto.
 - **`RO-ENV-0017` (siq…, R$ 2,00 pagos em 20/10, envio de 16/10 que nunca foi postado, sem nota):** é o único 1º mês **pago** de envio parado que ficou fora da regra nova, por ser anterior ao corte D-H5. Devolver o dinheiro e decidir a nota é decisão do Gabriel; a equipe pode cancelar o envio à mão em `/admin/logistica` (o cancelamento manual não tem corte).
-- **Item em aberto que pede decisão:** as datas dos ajustes no extrato (4.3 e 4.3b), porque exige campo novo em `types.ts`.
+- **Ajustes datados no extrato:** resolvido na 3ª rodada. Uma escolha minha para o Gabriel confirmar: o cliente lê "Ajuste de saldo feito pela equipe" **sem o motivo**, por causa da regra de anonimato de 10/09/2026. Se o Gabriel quiser que o cliente veja o motivo, é trocar uma linha em `ajustesDoLivro`.
 - **Duas contas antigas sem nada a fazer:** `RO-ENV-0050` e `RO-ENV-0051` (26/11) estão há mais de 3 dias em "Protocolo gerado", mas nunca tiveram fatura nem frete: a leitura já os trata como desconsiderados e não há o que cancelar.
 
 ## 7. Como voltar atrás
 Vercel → projeto → Deployments → deploy anterior READY → ⋯ → **Promote to Production**. Sem migration, sem chave de estado.
-- Para desfazer só a segunda rodada (Mercado e regra dos 3 dias): `62f8c19` (`dpl_3fsER53e12U6zoQrASJ1EC7ZGY38`).
+- Para desfazer só a terceira rodada (extrato): `27a020a` (`dpl_5oKmqQJmmQ8K1ghZ7MuaT3HqPeLk`). Não há dado a desfazer: o extrato só lê.
+- Para desfazer a segunda e a terceira rodadas (Mercado, regra dos 3 dias e extrato): `62f8c19` (`dpl_3fsER53e12U6zoQrASJ1EC7ZGY38`).
 - Para desfazer tudo de 17/12: `4d791ab` (`dpl_DspVc8789VvvyHEJ4GuiBirk3zs8`).
 - **O que a volta de deploy NÃO desfaz são os dados:** as 5 faturas pagas às 19:56 (cada uma tem o débito no livro-razão e uma NFS-e na fila; se alguma estiver errada, o caminho é `estornarFaturaPaga`, que devolve o saldo e cancela a nota) e a fatura/plano cancelados da Cristiana (fatura em aberto, sem dinheiro e sem nota; recriar é emitir de novo).
