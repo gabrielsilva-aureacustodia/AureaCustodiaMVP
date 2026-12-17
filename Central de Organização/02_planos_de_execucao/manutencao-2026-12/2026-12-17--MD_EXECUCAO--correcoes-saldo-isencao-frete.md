@@ -29,10 +29,14 @@ Pedidos do Gabriel, na ordem:
 | 2 | Resolver o que o Rogério pediu nos áudios | itens 4 e 5 acima (saldo único; fatura de dezembro) |
 | 3 | "Isenta" no 1º mês de custódia (print 1): ver se existe para outros clientes; se existir, retirar. Só o Rogério (CEO) e a conta da Áurea podem ter isenção | **feito** — seção 2.A |
 | 4 | Movimentações do CEO e da Áurea aparecem normalmente no financeiro, sem observação à parte | **feito** — seção 2.B |
-| 5 | Fatura de custódia de dezembro paga sem efeito no saldo | **feito** — seção 2.C (4 contas serão cobradas na passada de 18/12 05:13) |
+| 5 | Fatura de custódia de dezembro paga sem efeito no saldo | **feito** — seção 2.C; as 4 contas foram **cobradas às 19:56 de 17/12** (seção 2.E) |
 | 6 | Frete dos Correios grátis no 1º envio de quem nunca enviou moeda, até 31/12; a Áurea paga o preço puro do contrato | **feito** — seção 2.D |
 | 7 | Este MD e um documento de uma página no brandbook | este arquivo + `docs/diario/2026-12-17/RELATORIO_CORRECOES_1_PAGINA.html` |
 | 8 | Tudo em produção, com migrations | fim da lista — seção 4 |
+| 9 | *(20h)* Rodar agora a cobrança das 4 contas com saldo | **feito** — seção 2.E |
+| 10 | *(20h)* "A fatura deve sumir se após 3 dias o envio não acontecer de verdade" (print da Cristiana) | **feito** — seção 2.F |
+| 11 | *(20h)* Corrigir o Mercado vazio para o cliente | **feito** — seção 2.G |
+| 12 | *(20h)* Atualizar o relatório de execução e a Central de Organização | **feito** — `RELATORIO_EXECUCAO_2026-12-17.md` (+ PDF/HTML) e cópias na Central |
 
 ## 2. O que foi feito, item a item
 
@@ -78,13 +82,22 @@ Aparece em: tela de envios (aviso, "Grátis", botão), Admin → Financeiro (car
 
 Pergunta ao contador: nº 37 em `docs/fiscal-contabil/LACUNAS_E_PERGUNTAS.md` (como classificar o frete patrocinado). Hoje o sistema só **mostra** o custo; não lança na DRE.
 
+### E. Cobrança das 4 contas, agora (19:56 de 17/12)
+Executada `processarCicloFaturamento()` (a função do cron) pelo executor `scripts/faturar-custodia.test.ts`. As **5 faturas** de die…, geo…, bru… e sil… (2) viraram `paga` por `saldo`: **R$ 24,00, 12 moedas**; saldos R$ 4→2, 4→2, 20→10, 20→10; cada uma com o débito de custódia no livro-razão e a NFS-e `pendente` (sai no cron de 18/12). Fatura pendente com saldo que cobre: 0. Seguem abertas 11 faturas (10 contas, R$ 36,00) porque o saldo é zero. Detalhe em `RELATORIO_EXECUCAO_2026-12-17.md`, seção 2.5.1.
+
+### F. Envio que não acontece em 3 dias leva a fatura do 1º mês embora
+Caso: Cristiana (`RO-ENV-0045`, 16/11, sem moeda) "Inadimplente" por fatura atrasada de R$ 2,00. A varredura diária (`desconsiderarEnviosVencidos`) passou a cancelar a fatura de contratação pendente/atrasada e o plano `aguardando_pagamento` de **qualquer** envio vencido sem postagem, novo ou antigo — sem mover saldo e sem nota (`temPrimeiroMesEmAberto` e `cancelarPrimeiroMesEmAbertoDoEnvio`, `src/domain/envios.ts`). O 1º mês **pago** de envio anterior ao corte D-H5 continua com a equipe (hoje só o `RO-ENV-0017`, R$ 2,00). Aplicado em produção às 20:02 por executor de uso único que conferiu antes que só o `RO-ENV-0045` seria tocado; era a única fatura nessa situação. Regra registrada em `CLAUDE.md`.
+
+### G. Mercado e Compras vazios para o cliente
+O B01 (22/11) passou a entregar ao navegador só a própria conta; `lotsFromOffers` seguiu refazendo a conta da custódia para a moeda de terceiros, sem dado, e escondia toda oferta alheia (165 ofertas no banco, "0 anúncios" na tela). Agora `estadoDoUsuario` (servidor) corta da visão a oferta que a custódia impede, e `lotsFromOffers` só reconfere a moeda que o navegador tem. Conferido ao vivo: 17 lotes, Bandeira 16 anúncios (a partir de R$ 190,00) e Direitos Humanos 1 (R$ 350,00). Teste: `src/domain/mercado-na-visao-do-cliente.test.ts`. Commit `d614090`; **toca `market.ts`, superfície protegida, com o OK do Gabriel de 17/12**.
+
 ## 3. Conferência dos subchats de novembro
 
 Conferido em 17/12/2026, só leitura:
 - **Repositório:** as 5 branches das frentes que ficaram em worktree (cancelar envio e nota, e-mails de movimentação, frete +R$ 4,00, notas do cliente, segurança com senha) estão **todas mescladas na `main`**. As worktrees seguem em disco (nada apagado).
 - **Banco de produção:** as migrations vão até a **060** (a última do repositório), 53 aplicadas. Envio cancelado funciona (1 registro). NFS-e: 99 autorizadas, 12 rejeitadas, 2 canceladas. E-mails: **31 enviados de verdade** e 24 simulados (de antes de o Resend ser ligado).
 - **Site:** deploy de produção `4d791ab` READY, sem erro de runtime nas últimas 48 h; `/`, `/entrar`, `/cadastrar`, `/painel` e o manifesto do PWA respondem 200; `/conta/notas`, `/conta/extrato` e `/envios` sem sessão mandam para `/entrar`.
-- **Atualização de 17/12 à noite:** as telas logadas (Admin e cliente) foram conferidas ao vivo no navegador interno; o resultado e os achados novos (sobra de texto no Indicadores, Mercado sem anúncios para o cliente, datas dos ajustes no extrato) estão em `RELATORIO_EXECUCAO_2026-12-17.md`.
+- **Atualização de 17/12 à noite:** as telas logadas (Admin e cliente) foram conferidas ao vivo no navegador interno; o resultado e os achados novos (sobra de texto no Indicadores, Mercado sem anúncios para o cliente, datas dos ajustes no extrato) estão em `RELATORIO_EXECUCAO_2026-12-17.md`. **Segunda rodada (20h):** a sobra de texto e o Mercado foram corrigidos, a fatura do envio que não aconteceu some em 3 dias e as 4 contas foram cobradas (seções 2.E, 2.F e 2.G). **Só o extrato com os ajustes datados segue aberto, esperando decisão** (campo novo em `types.ts`).
 - **Não conferido por mim:** o frete com +R$ 4,00 em uso real (**nenhum envio** tem o acréscimo gravado ainda: só código e testes); as 12 NFS-e rejeitadas seguem por "cliente sem cadastro completo" (pendência antiga).
 
 ## 4. Publicação
@@ -97,3 +110,11 @@ Conferido em 17/12/2026, só leitura:
 - Só a conta do **Rogério (CEO)** e a da **Áurea Custódia** têm isenções e regras especiais.
 - Saldo dentro do site é um número só, de todas as contas.
 - Frete do 1º envio grátis até 31/12/2026, com a Áurea pagando o preço puro dos Correios.
+- O cron diário continua quitando com o saldo a fatura que já estava em aberto ("Manter", 17/12).
+- **Envio que não acontece em 3 dias leva a fatura do 1º mês em aberto embora**, de qualquer envio (17/12, 20h). O 1º mês **pago** de envio antigo segue com a equipe.
+- O Mercado do cliente volta a mostrar as ofertas; a trava de custódia se confere no servidor (17/12, 20h; toca `market.ts`, com o OK do Gabriel).
+
+## 6. Segunda rodada (17/12, 19h56 a 20h30) — publicação
+- Commit `d614090` (Mercado + regra dos 3 dias + `CLAUDE.md`), deploy `dpl_42WXRcNnsZLBa6w9b2Fmw2A1Tq2y` READY. Antes do push: `typecheck`, `eslint`, **222 arquivos / 2623 testes passando (1 pulado)**, `build`. Nenhuma migration.
+- Dados em produção tocados: 5 faturas pagas pelo saldo (19:56) e 1 fatura + 1 plano cancelados (20:02). Os dois executores de uso único foram rodados a partir de `scripts/` (o de cobrança é o `faturar-custodia.test.ts`; o da varredura foi apagado depois de usado).
+- Volta atrás do código: `62f8c19` (`dpl_3fsER53e12U6zoQrASJ1EC7ZGY38`). Os dados não voltam com o deploy: ver `RELATORIO_EXECUCAO_2026-12-17.md`, seção 7.

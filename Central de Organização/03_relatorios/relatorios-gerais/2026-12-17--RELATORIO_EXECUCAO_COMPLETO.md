@@ -6,7 +6,9 @@ Este arquivo é o fechamento: **tudo o que foi executado, tudo o que foi conferi
 
 ## 0. Em uma frase
 
-Os pedidos do Gabriel e do Rogério de 17/12 estão **no ar** (commit `b3374bc`, deploy READY, sem erro de runtime). A conferência de hoje à noite, feita no navegador logado, achou **uma sobra de texto** (corrigida) e **dois defeitos antigos** que dependem de decisão do Gabriel antes de mexer (Mercado sem anúncios para o cliente; datas dos ajustes no extrato). A cobrança automática das faturas de dezembro em aberto só aparece depois da passada do cron de **18/12 às 05:13**.
+Os pedidos do Gabriel e do Rogério de 17/12 estão **no ar** (commit `b3374bc`, deploy READY, sem erro de runtime). A conferência de hoje à noite, feita no navegador logado, achou **uma sobra de texto** e **dois defeitos antigos**; depois da resposta do Gabriel, a **segunda rodada (20h, commit `d614090`)** cobrou agora as 5 faturas de dezembro que o saldo já cobria, corrigiu o **Mercado vazio para o cliente** e fez a **fatura do 1º mês de um envio que não acontece sumir** (caso da Cristiana). **Fica aberto só um item, que pede decisão do Gabriel: as datas dos ajustes no extrato (4.3).**
+
+> **Segunda rodada, 17/12 às 20h** (resposta do Gabriel ao relatório): "rode a cobrança dessas contas agora", "a fatura deve sumir se após 3 dias o envio não acontecer de verdade" e "sim, corrija o Mercado". O que foi feito está em 2.5; o que foi conferido, em 3.1.
 
 ## 1. Pedidos × o que foi entregue
 
@@ -16,10 +18,14 @@ Os pedidos do Gabriel e do Rogério de 17/12 estão **no ar** (commit `b3374bc`,
 | 2 | Áudios do Rogério — saldo dentro do site é um número só (15/12, dois áudios) | `resumoDeSaldos` soma todas as contas; sumiram "Contas da própria empresa", "fora do saldo dos clientes" e o selo da lista; Financeiro e Usuários mostram o mesmo número | **Feito** (sobra no Indicadores corrigida hoje, ver 4.1) |
 | 3 | Print 1: isenção do 1º mês de custódia — existe para outros? Só Rogério (CEO) e a Áurea podem | Era a conta do próprio Rogério. Banco: nenhum outro cliente tem o 1º mês isento. A única isenção a mais (equipe fora do bloqueio por fatura vencida) foi retirada | **Feito** |
 | 4 | Movimentações do CEO e da Áurea aparecem normalmente no Financeiro | Contas incluídas em saldo, KPIs e fichas; a isenção de taxa segue só no cálculo da taxa | **Feito** |
-| 5 | Áudio de 12/12 e prints 6 e 7 — fatura de custódia de dezembro paga, mas saldo não muda | Defeito real: fatura em aberto nunca era cobrada depois que o cliente recebia crédito. O cron diário agora quita com o saldo as faturas já em aberto. O extrato passou a dizer "nada saiu do saldo" | **Corrigido; efeito em 18/12 05:13** (ver 4.3) |
+| 5 | Áudio de 12/12 e prints 6 e 7 — fatura de custódia de dezembro paga, mas saldo não muda | Defeito real: fatura em aberto nunca era cobrada depois que o cliente recebia crédito. O cron diário agora quita com o saldo as faturas já em aberto. O extrato passou a dizer "nada saiu do saldo" | **Corrigido e cobrado às 19:56** (2.5.1); a leitura do extrato é o 4.3 |
 | 6 | Frete dos Correios grátis no 1º envio de quem nunca enviou moeda, até 31/12, a Áurea pagando o preço puro do contrato | Regra em `src/domain/frete-gratis.ts`, com 14 testes de envio e os de domínio; custo da Áurea (sem os R$ 4,00) no cartão do Financeiro | **Feito**, com a ressalva do Mercado Pago (6.1) |
 | 7 | Organizar tudo num MD; documento de uma página no brandbook; ler o último documento de modificações | MD de execução, PDF de uma página enviado, cópias na Central de Organização, memória e índices atualizados | **Feito** |
 | 8 | Tudo em produção, com migrations | Push e deploy feitos; **nenhuma migration nova** (o frete grátis vive no `jsonb` de `envios.frete`) | **Feito** |
+| 9 | *(2ª rodada)* "Rode a cobrança dessas contas agora mesmo" | Executado às 19:56: as 5 faturas das 4 contas (R$ 24,00, 12 moedas) viraram pagas pelo saldo, com o débito no livro-razão e a NFS-e na fila (2.5.1) | **Feito** |
+| 10 | *(2ª rodada)* "A fatura deve sumir se após 3 dias o envio não acontecer de verdade" (print da Cristiana, sem moeda e "Inadimplente") | Regra nova na varredura diária: cancela a fatura e o plano em aberto de qualquer envio vencido sem postagem, novo ou antigo (2.5.2). A fatura da Cristiana saiu e o selo de inadimplente também | **Feito** |
+| 11 | *(2ª rodada)* "Sim, corrija o Mercado" | O servidor corta da visão do cliente só a oferta que a custódia impede; o navegador deixa de refazer a conta sem dado (2.5.3) | **Feito** (conferir ao vivo, 3.1) |
+| 12 | *(2ª rodada)* Atualizar este relatório e a Central de Organização | Este arquivo, o PDF/HTML de 3 páginas, o MD de execução, os índices e a Central | **Feito** |
 
 ## 2. O que foi executado (commit `b3374bc`, 46 arquivos)
 
@@ -43,7 +49,35 @@ Os pedidos do Gabriel e do Rogério de 17/12 estão **no ar** (commit `b3374bc`,
 ### 2.4 Verificações antes do push
 `npm run typecheck` limpo · `npx eslint src scripts --quiet` limpo · `npx vitest run --maxWorkers=2`: 221 arquivos, 2610 testes passaram, 1 pulado · `npm run build` ok · `npm run db:migrate`: nada a aplicar.
 
-## 3. Conferência ao vivo (navegador interno, conta de desenvolvimento do Gabriel, 17/12 por volta das 21h)
+### 2.5 Segunda rodada (17/12, 19h56 a 20h30) — commit `d614090`
+
+**2.5.1 Cobrança das 4 contas, agora (ordem do Gabriel).** Rodei `processarCicloFaturamento()` — a mesma função do cron — contra a produção, pelo executor `scripts/faturar-custodia.test.ts`. O código que quita fatura em aberto já estava no ar desde `b3374bc`, então não precisou de deploy. Resultado conferido no banco (somente leitura):
+
+| Conta | Faturas pagas | Saldo antes → depois | Livro-razão | NFS-e |
+|---|---|---|---|---|
+| bru…gmail.com | R$ 2,00 (1 moeda) | R$ 4,00 → R$ 2,00 | débito de custódia | pendente, sai no cron de 18/12 |
+| die…hotmail.com | R$ 2,00 (1 moeda) | R$ 4,00 → R$ 2,00 | débito de custódia | pendente |
+| geo…gmail.com (Carlos Afonso, prints 6 e 7) | R$ 10,00 (5 moedas) | R$ 20,00 → R$ 10,00 | débito de custódia | pendente |
+| sil…gmail.com | R$ 8,00 (4 moedas) + R$ 2,00 (1 moeda) | R$ 20,00 → R$ 10,00 | dois débitos de custódia | pendente (2) |
+
+Total: **5 faturas, R$ 24,00, 12 moedas**, todas `paga` por `saldo` às 19:56. Fatura pendente com saldo que cobre: **0**. Seguem abertas **11 faturas de 10 contas (R$ 36,00, 18 moedas)**, todas de contas com saldo zero: só saem quando entrar crédito (o cron de todo dia tenta). As NFS-e vão à Sefin na rodada diária do cron, com a data e a hora do pagamento de hoje.
+
+**2.5.2 A fatura do 1º mês de um envio que não acontece some em 3 dias (ordem do Gabriel).**
+- **O caso (print do Rogério):** Cristiana da Silva Lima, envio `RO-ENV-0045` de 16/11, "Protocolo gerado", **0 moedas**, e mesmo assim "Inadimplente" com a fatura de R$ 2,00 "atrasada".
+- **Por que não saía sozinha:** a regra dos 3 dias já devolvia frete e 1º mês pago, mas só para envio criado depois do corte D-H5 (17/11/2026 23:00). Envio antigo sem frete nem etiqueta nunca entrava na varredura, e a fatura em aberto ficava para sempre.
+- **O que mudou:** `src/domain/envios.ts` ganhou `temPrimeiroMesEmAberto` e `cancelarPrimeiroMesEmAbertoDoEnvio`; `desconsiderarEnvio` e a varredura diária (`desconsiderarEnviosVencidos`, `src/server/shipping/frete-envio.ts`, cron `/api/cron/shipping`) cancelam a **fatura de contratação pendente ou atrasada e o plano `aguardando_pagamento`** de **qualquer** envio vencido sem postagem. Sem mexer em saldo e sem nota (fatura em aberto nunca teve). O motivo gravado diz: "A fatura do 1º mês de custódia, que não chegou a ser paga, foi cancelada." Débito recorrente no cartão do plano cancelado é cancelado no gateway pela rotina que já existia.
+- **O que NÃO mudou:** o 1º mês **pago** de envio anterior ao corte continua com a equipe (dinheiro e nota são decisão do Gabriel) — hoje só o `RO-ENV-0017` (R$ 2,00 pagos em 20/10, sem nota). Envio ainda dentro dos 3 dias não perde nada.
+- **Em produção (20:02):** um executor de uso único (`scripts/`, apagado depois de usado) conferiu **antes de gravar** que a varredura tocaria só o `RO-ENV-0045` e a rodou. Banco depois: envio desconsiderado; fatura `cancelada`; plano `cancelado`; saldo R$ 0,00; **nenhum lançamento no livro-razão e nenhuma NFS-e**. No Admin, a ficha dela mostra "Faturas em aberto R$ 0,00 · 0 fatura(s)" e sem o selo de inadimplente. Era a **única** fatura nessa situação: das 17 abertas, as outras 16 são do ciclo mensal de contas que têm moeda.
+
+**2.5.3 Mercado e Compras vazios para o cliente (ordem do Gabriel).**
+- `src/domain/estado-do-usuario.ts`: ao montar a visão do cliente, o servidor tira as ofertas de **terceiros** cuja moeda a custódia impede (conferência sobre o estado completo). A oferta do próprio cliente fica na visão, para o "é minha?".
+- `src/domain/market.ts` (`lotsFromOffers`, superfície protegida, com o OK do Gabriel): na visão do cliente (`state.publico` preenchido) a custódia da moeda que o navegador **não tem** deixa de ser reconferida. A moeda que ele tem (a própria) segue conferida, como sempre. Com o estado completo (servidor, testes) nada mudou.
+- A trava da custódia continua valendo: a oferta de moeda com custódia vencida não aparece para ninguém; só deixou de ser aplicada duas vezes, a segunda sem dado.
+- Teste novo `src/domain/mercado-na-visao-do-cliente.test.ts` (6 casos): contra o `market.ts` antigo, 2 deles **falham**; contra o novo, passam. Uma fixture do B01 (`estado-do-usuario.test.ts`) ganhou a custódia em dia, porque agora a oferta de moeda sem custódia paga não vai à visão.
+
+**2.5.4 Verificações da segunda rodada:** `npm run typecheck` limpo · `eslint` dos arquivos mexidos limpo · `npx vitest run --maxWorkers=2`: **222 arquivos, 2623 testes passaram, 1 pulado** (eram 2610; +13: 6 do Mercado, 4 de domínio e 3 de servidor da regra dos 3 dias) · `npm run build` ok · push na `main` e deploy de produção `dpl_42WXRcNnsZLBa6w9b2Fmw2A1Tq2y`. **Nenhuma migration nova.**
+
+## 3. Conferência ao vivo (navegador interno, conta de desenvolvimento do Gabriel, 17/12 por volta das 18h)
 
 | Tela | O que conferi | Resultado |
 |---|---|---|
@@ -59,12 +93,26 @@ Os pedidos do Gabriel e do Rogério de 17/12 estão **no ar** (commit `b3374bc`,
 
 Console do navegador interno: só o aviso do service worker (o painel embutido não registra service worker; `/sw.js` responde 200). Não é defeito do site.
 
+### 3.1 Conferência da segunda rodada (20h10, depois do deploy `dpl_42WXRcNnsZLBa6w9b2Fmw2A1Tq2y` READY)
+
+| Tela / consulta | O que conferi | Resultado |
+|---|---|---|
+| `/mercado` (conta de cliente) | Antes: "0 anúncios à venda" nos dois tipos. Agora: **Entrega da Bandeira Olímpica 16 anúncios, a partir de R$ 190,00; Direitos Humanos 1 anúncio, R$ 350,00; "Ofertas de venda (17)"**, com o vendedor como pseudônimo (#8B49, #D689…) | **Corrigido.** 17 lotes = os 17 lotes do banco (165 ofertas por moeda); nenhum foi cortado pela custódia |
+| `/compras` | "Direitos Humanos — 1 anúncio à venda" (antes 0) | Certo |
+| `/admin/usuarios/<Cristiana>` | Sem o selo "Inadimplente"; "Faturas em aberto R$ 0,00 · 0 fatura(s)"; envio `RO-ENV-0045` "Protocolo gerado · não postado" | Certo |
+| Banco, só leitura: faturas das 4 contas | 5 faturas `paga`/`saldo` às 19:56; saldos R$ 2,00, R$ 2,00, R$ 10,00 e R$ 10,00; livro-razão com o débito de cada uma; fatura pendente com saldo que cobre: 0 | Certo |
+| Banco, só leitura: envio da Cristiana | Envio desconsiderado, fatura `cancelada`, plano `cancelado`, saldo R$ 0,00, nenhum lançamento novo no livro-razão | Certo |
+| `/admin/resultados/kpis` | "Contas com saldo — R$ 2.952,05 de saldo dos clientes", sem o texto "(sem as contas da Áurea e do CEO)" | Certo |
+
+Uma observação de rotina: o primeiro carregamento depois do deploy registrou, no console, um erro de "Server Action não encontrada" vindo de uma aba que ainda tinha o código da versão anterior. É o comportamento normal do Next.js numa aba aberta durante um deploy; recarregar resolve, e depois do recarregamento o console ficou limpo.
+
 ## 4. O que faltou — achados desta releitura
 
 ### 4.1 Sobra de texto no Indicadores — **corrigida**
 `src/components/admin/resultados/Indicadores.tsx:176` ainda dizia "(sem as contas da Áurea e do CEO)" ao lado de um valor que já as incluía: exatamente a "observação no administrativo" que o Rogério não quer. Removida.
 
-### 4.2 Mercado e Compras mostram "0 anúncios à venda" para o cliente — **decisão do Gabriel**
+### 4.2 Mercado e Compras mostravam "0 anúncios à venda" para o cliente — **CORRIGIDO na 2ª rodada (2.5.3)**
+*O texto abaixo é o diagnóstico original da releitura, mantido como registro; a correção proposta foi a que o Gabriel aprovou e foi feita.*
 - **O que se vê:** na conta do Gabriel, `/mercado` e `/compras` mostram "0 anúncios à venda · Sem oferta de venda" nos dois tipos de moeda. O banco tem **165 ofertas de venda** (Áurea 97, CEO 58, mais 10 de 5 clientes); `/admin/resultados/kpis` mostra "À venda 158" e "7".
 - **Causa (reproduzida em teste):** `lotsFromOffers` (`src/domain/market.ts:179`) descarta a oferta cuja moeda tem a custódia vencida, perguntando ao estado do navegador. Desde o B01 (22/11/2026) o navegador recebe só a própria conta e as próprias faturas (`src/domain/estado-do-usuario.ts`), então, para a moeda de outra pessoa, a pergunta não acha dono nem fatura e responde "impede". Resultado: o cliente só vê as próprias ofertas. Com o estado completo o teste devolve 1 lote; com a visão do cliente, 0.
 - **Não é de hoje:** nenhum arquivo dessa cadeia mudou no commit de 17/12. A compra por oferta de compra (que casa no servidor) continua funcionando, por isso passou despercebido.
@@ -76,12 +124,15 @@ Console do navegador interno: só o aviso do service worker (o painel embutido n
 - **Correção proposta:** passar ao extrato os ajustes datados do livro-razão (com o motivo) e deixar a linha "saldo anterior" só para o que sobrar. Para o extrato do cliente isso exige um campo novo no estado entregue ao navegador (`types.ts`, superfície protegida). Só no Admin dá para fazer sem tocar em `types.ts`, mas aí a tela do cliente e a da equipe passariam a divergir. **Pede decisão.**
 - Hoje o problema do saldo em si está resolvido (o cron cobra a fatura em aberto); o que sobra é a leitura do extrato.
 
+### 4.3b Situação do 4.3 depois da segunda rodada
+O Gabriel pediu a cobrança das contas, a regra dos 3 dias e o Mercado; **o extrato com os ajustes datados não estava entre os pedidos** e continua dependendo de decisão (mexe em `types.ts`). O problema de fundo do print 6 e 7 já está resolvido: a fatura de dezembro do Carlos Afonso (geo…) foi paga às 19:56 e o saldo dele é R$ 10,00. Falta só a **leitura** do extrato, que ainda junta os ajustes numa linha datada no primeiro evento.
+
 ### 4.4 Observação sem ação: "Custódia paga R$ 1.264,00" × DRE "R$ 998,00"
 O quadro "de onde vem cada centavo" soma os débitos brutos de custódia no saldo; a DRE soma só faturas pagas. A diferença de R$ 266,00 são devoluções feitas como ajuste da equipe (R$ 234,00 da cobrança indevida de 01/10, antes do estorno automático existir, mais R$ 32,00 de estornos). Fecha; só não é óbvio.
 
 ## 5. O que não consegui conferir
 - **Pagamento e etiqueta do frete grátis em produção:** exigiria criar um envio real e uma pré-postagem no contrato dos Correios. Está coberto por testes (domínio e servidor) e o anúncio aparece na tela; o primeiro envio real é a prova que falta.
-- **Cobrança automática das 4 contas:** só roda em 18/12 às 05:13. A conferência é uma consulta ao banco depois dessa hora.
+- **Envio das NFS-e das 5 faturas pagas às 19:56:** os pedidos estão `pendente` no banco; saem na rodada do cron de 18/12 (por volta das 05:00). Depois dela, uma consulta ao banco confirma que viraram "autorizada".
 - **Frete +R$ 4,00 em uso real:** nenhum envio com o acréscimo gravado ainda (a configuração e o código estão no ar).
 - **Telas do cliente de outras contas:** só vi a conta do Gabriel (sem moedas); as de terceiros conferi pela ficha do Admin e pelo banco.
 
@@ -96,6 +147,12 @@ O pedido era a Áurea "pagar direto na API, com o saldo do Mercado Pago". Isso n
 - Worktrees das 5 frentes de novembro seguem em disco; nada foi apagado. Limpar só com o OK do Gabriel.
 - Regra da equipe: se algum sócio tiver custódia vencida, a moeda dele passa a travar. Reverter é um arquivo (`isencao-da-equipe.ts`).
 - Regra do cron: o Gabriel confirmou em 17/12 ("Manter") que o cron diário continua quitando com o saldo as faturas em aberto.
+- **`RO-ENV-0017` (siq…, R$ 2,00 pagos em 20/10, envio de 16/10 que nunca foi postado, sem nota):** é o único 1º mês **pago** de envio parado que ficou fora da regra nova, por ser anterior ao corte D-H5. Devolver o dinheiro e decidir a nota é decisão do Gabriel; a equipe pode cancelar o envio à mão em `/admin/logistica` (o cancelamento manual não tem corte).
+- **Item em aberto que pede decisão:** as datas dos ajustes no extrato (4.3 e 4.3b), porque exige campo novo em `types.ts`.
+- **Duas contas antigas sem nada a fazer:** `RO-ENV-0050` e `RO-ENV-0051` (26/11) estão há mais de 3 dias em "Protocolo gerado", mas nunca tiveram fatura nem frete: a leitura já os trata como desconsiderados e não há o que cancelar.
 
 ## 7. Como voltar atrás
-Vercel → projeto → Deployments → deploy anterior READY (`4d791ab`, `dpl_DspVc8789VvvyHEJ4GuiBirk3zs8`) → ⋯ → **Promote to Production**. Sem migration, sem chave de estado.
+Vercel → projeto → Deployments → deploy anterior READY → ⋯ → **Promote to Production**. Sem migration, sem chave de estado.
+- Para desfazer só a segunda rodada (Mercado e regra dos 3 dias): `62f8c19` (`dpl_3fsER53e12U6zoQrASJ1EC7ZGY38`).
+- Para desfazer tudo de 17/12: `4d791ab` (`dpl_DspVc8789VvvyHEJ4GuiBirk3zs8`).
+- **O que a volta de deploy NÃO desfaz são os dados:** as 5 faturas pagas às 19:56 (cada uma tem o débito no livro-razão e uma NFS-e na fila; se alguma estiver errada, o caminho é `estornarFaturaPaga`, que devolve o saldo e cancela a nota) e a fatura/plano cancelados da Cristiana (fatura em aberto, sem dinheiro e sem nota; recriar é emitir de novo).
