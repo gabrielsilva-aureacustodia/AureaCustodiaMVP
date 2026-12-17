@@ -84,7 +84,8 @@ Conferido em 17/12/2026, só leitura:
 - **Repositório:** as 5 branches das frentes que ficaram em worktree (cancelar envio e nota, e-mails de movimentação, frete +R$ 4,00, notas do cliente, segurança com senha) estão **todas mescladas na `main`**. As worktrees seguem em disco (nada apagado).
 - **Banco de produção:** as migrations vão até a **060** (a última do repositório), 53 aplicadas. Envio cancelado funciona (1 registro). NFS-e: 99 autorizadas, 12 rejeitadas, 2 canceladas. E-mails: **31 enviados de verdade** e 24 simulados (de antes de o Resend ser ligado).
 - **Site:** deploy de produção `4d791ab` READY, sem erro de runtime nas últimas 48 h; `/`, `/entrar`, `/cadastrar`, `/painel` e o manifesto do PWA respondem 200; `/conta/notas`, `/conta/extrato` e `/envios` sem sessão mandam para `/entrar`.
-- **Não conferido por mim:** as telas logadas (não tenho sessão); o frete com +R$ 4,00 em uso real (**nenhum envio** tem o acréscimo gravado ainda: só código e testes); as 12 NFS-e rejeitadas seguem por "cliente sem cadastro completo" (pendência antiga).
+- **Atualização de 17/12 à noite:** as telas logadas (Admin e cliente) foram conferidas ao vivo no navegador interno; o resultado e os achados novos (sobra de texto no Indicadores, Mercado sem anúncios para o cliente, datas dos ajustes no extrato) estão em `RELATORIO_EXECUCAO_2026-12-17.md`.
+- **Não conferido por mim:** o frete com +R$ 4,00 em uso real (**nenhum envio** tem o acréscimo gravado ainda: só código e testes); as 12 NFS-e rejeitadas seguem por "cliente sem cadastro completo" (pendência antiga).
 
 ## 4. Publicação
 - Antes do push: `npm run typecheck`, `npx eslint src scripts --quiet`, `npx vitest run --maxWorkers=2`, `npm run build`; conta do GitHub `gabrielsilva-aureacustodia`.

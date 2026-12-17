@@ -173,7 +173,7 @@ export function Indicadores({ kpis, periodo, semBanco }: { kpis: Kpis; periodo: 
         <Cartao rotulo="Retiradas em andamento" valor={numero(acervo.emRetirada)} detalhe={`${numero(acervo.retiradasPorStatus.entregue)} entregue(s) no total`} />
         <Cartao rotulo="Contas" valor={numero(contas.total)} detalhe={`${numero(contas.comCadastro)} com cadastro completo`} />
         <Cartao rotulo="Ativas nos últimos 30 dias" valor={numero(contas.ativas30d)} detalhe="pelo último acesso" />
-        <Cartao rotulo="Contas com saldo" valor={numero(contas.comSaldo)} detalhe={`${dinheiro(contas.saldoTotal)} de saldo dos clientes (sem as contas da Áurea e do CEO)`} />
+        <Cartao rotulo="Contas com saldo" valor={numero(contas.comSaldo)} detalhe={`${dinheiro(contas.saldoTotal)} de saldo dos clientes`} />
         <Cartao rotulo="Contas com moeda" valor={numero(contas.comMoeda)} />
       </div>
 
