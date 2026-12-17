@@ -27,6 +27,7 @@
 import { custodiaImpedeNegociar } from '@/domain/custodia-da-moeda'
 import { coinStatusDigital, envioDateFor } from '@/domain/selectors'
 import type {
+  AjusteDeSaldo,
   AppState,
   BuyOrder,
   EstoquePublico,
@@ -44,6 +45,8 @@ export function estadoDoUsuario(
   state: AppState,
   email: UserEmail,
   pseudonimo: Pseudonimizar,
+  /** Os ajustes de saldo da própria conta, lidos do livro-razão pelo servidor (17/12/2026); ver `AppState.ajustesDoLivro`. */
+  ajustesDoLivro?: readonly AjusteDeSaldo[],
 ): AppState {
   const eu = state.users[email]
   // Fora da regra de ouro: quem não existe no estado não recebe nada de ninguém.
@@ -118,6 +121,7 @@ export function estadoDoUsuario(
     retiradas: (state.retiradas ?? []).filter((r) => r.userEmail === email),
     reservas,
     publico: resumoPublico(state),
+    ...(ajustesDoLivro && ajustesDoLivro.length > 0 ? { ajustesDoLivro: [...ajustesDoLivro] } : {}),
   }
 }
 

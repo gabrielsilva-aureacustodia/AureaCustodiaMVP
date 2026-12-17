@@ -50,7 +50,8 @@ describe('o estado completo nunca vai ao navegador (B01)', () => {
     expect(vazando, 'devolve { state } sem visaoDoUsuario').toEqual([])
 
     const route = todos.find(({ f }) => f === 'src/app/api/state/route.ts')
-    expect(route?.t).toContain('state: visaoDoUsuario(state, session)')
+    // O 3º argumento (os ajustes de saldo da própria conta, 17/12/2026) é opcional: o que importa é que a resposta sai da visão.
+    expect(route?.t).toContain('state: visaoDoUsuario(state, session')
   })
 
   it('Server Component do cliente (app) passa ao cliente só a visão — nunca props com state inteiro', () => {

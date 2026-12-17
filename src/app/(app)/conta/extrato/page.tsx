@@ -21,7 +21,14 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { brl } from '@/domain/money'
-import { resumoDaConta, statementTotals, userStatement } from '@/domain/statement'
+import {
+  DESCRICAO_DO_AJUSTE,
+  DESCRICAO_DO_AJUSTE_DA_EQUIPE_PARA_O_CLIENTE,
+  DESCRICAO_DO_SALDO_ANTERIOR_E_OUTROS,
+  resumoDaConta,
+  statementTotals,
+  userStatement,
+} from '@/domain/statement'
 import type { StatementKind } from '@/domain/statement'
 import { useApp } from '@/components/providers/AppProvider'
 import { useToast } from '@/components/ui/Toast'
@@ -77,7 +84,11 @@ export default function ExtratoPage(): ReactNode {
   // leem a conta de um lugar só, `resumoDaConta`, para nunca mostrarem dois saldos.
   const resumo = resumoDaConta(state, session)
   const filtrosVisiveis = FILTROS.filter((f) => FILTROS_FIXOS.has(f.chave) || linhas.some((l) => l.kind === f.chave))
-  const temAjuste = linhas.some((l) => l.kind === 'Ajuste de saldo')
+  // Três jeitos de o ajuste aparecer (17/12/2026): o da equipe na data em que o livro-razão o lançou, o resto (saldo anterior e
+  // ajustes do sistema) numa linha só no começo, ou — sem o livro-razão à mão — a linha única de antes com tudo junto.
+  const temAjusteDatado = linhas.some((l) => l.descricao === DESCRICAO_DO_AJUSTE_DA_EQUIPE_PARA_O_CLIENTE)
+  const temRestoJuntado = linhas.some((l) => l.descricao === DESCRICAO_DO_SALDO_ANTERIOR_E_OUTROS)
+  const temAjusteJuntado = linhas.some((l) => l.descricao === DESCRICAO_DO_AJUSTE)
   const visiveis = (filtro === 'Tudo' ? linhas : linhas.filter((l) => l.kind === filtro))
     .slice()
     .reverse()
@@ -323,7 +334,30 @@ export default function ExtratoPage(): ReactNode {
           <Link href="/conta/faturas">Minha conta › Faturas de custódia</Link>.
         </div>
 
-        {temAjuste && (
+        {temAjusteDatado && (
+          <div className="note">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v5M12 16.5v.5" />
+            </svg>
+            As linhas de <strong>Ajuste de saldo feito pela equipe</strong> são correções registradas na sua conta,
+            cada uma na data em que foi lançada. Se tiver dúvida sobre algum ajuste, fale com o atendimento.
+          </div>
+        )}
+
+        {temRestoJuntado && (
+          <div className="note">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v5M12 16.5v.5" />
+            </svg>
+            A linha <strong>Saldo anterior e outros ajustes</strong> reúne o que a conta já tinha antes do primeiro
+            movimento abaixo e as diferenças de saldo que o sistema não separa por data. Ela existe para o extrato
+            fechar com o seu saldo; se tiver dúvida sobre ela, fale com o atendimento.
+          </div>
+        )}
+
+        {temAjusteJuntado && (
           <div className="note">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />

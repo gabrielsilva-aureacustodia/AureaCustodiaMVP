@@ -29,6 +29,7 @@ import { documentosPendentesDeAceite } from '@/server/config/documentos'
 import { barrarContaDesativada } from '@/server/auth/conta-desativada'
 import { getSessionEmail } from '@/server/session'
 import { visaoDoUsuario } from '@/server/estado-do-usuario'
+import { ajustesDeSaldoDaConta } from '@/server/extrato-ajustes'
 import { getState } from '@/server/state'
 
 export const dynamic = 'force-dynamic'
@@ -59,7 +60,9 @@ export async function GET(): Promise<NextResponse> {
     // derrubam a resposta — sem banco, voltam o padrão do código e `null`.
     const config = await carregarConfiguracaoDoSite()
     const aceitesPendentes = await documentosPendentesDeAceite(session, config)
-    return NextResponse.json({ state: visaoDoUsuario(state, session), session, config: configDoCliente(config), aceitesPendentes }, { headers: SEM_CACHE })
+    // Os ajustes de saldo com a data do livro-razão (17/12/2026); falha de leitura = lista vazia, extrato como antes.
+    const ajustesDoLivro = await ajustesDeSaldoDaConta(session)
+    return NextResponse.json({ state: visaoDoUsuario(state, session, ajustesDoLivro), session, config: configDoCliente(config), aceitesPendentes }, { headers: SEM_CACHE })
   } catch {
     // getState propaga exceção (banco fora do ar, variável de ambiente errada).
     // O AppProvider ignora respostas não-ok e mantém o último estado conhecido

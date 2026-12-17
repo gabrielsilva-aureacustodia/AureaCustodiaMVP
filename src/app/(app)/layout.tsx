@@ -45,6 +45,7 @@ import { cssDasFeatures } from '@/domain/admin/features'
 import { barrarContaDesativada, SAIDA_DA_CONTA_DESATIVADA } from '@/server/auth/conta-desativada'
 import { getSessionEmail } from '@/server/session'
 import { visaoDoUsuario } from '@/server/estado-do-usuario'
+import { ajustesDeSaldoDaConta } from '@/server/extrato-ajustes'
 import { getState } from '@/server/state'
 
 export default async function AppLayout({
@@ -74,6 +75,8 @@ export default async function AppLayout({
   // vigente dos documentos. Os dois voltam a ser lidos a cada ciclo por /api/state.
   const config = await carregarConfiguracaoDoSite()
   const aceitesPendentes = await documentosPendentesDeAceite(session, config)
+  // Os ajustes de saldo com a data do livro-razão, para o extrato não juntá-los numa linha só (17/12/2026).
+  const ajustesDoLivro = await ajustesDeSaldoDaConta(session)
   // Interruptores da superadmin (/admin/features): animações e botões flutuantes. Falha de leitura = padrão do código.
   const cssDeFeatures = cssDasFeatures(await carregarFeatures())
 
@@ -81,7 +84,7 @@ export default async function AppLayout({
     // `admin` é decidido aqui, no servidor, e só liga o item "Administração" do
     // menu. O painel e as rotas de API conferem de novo — o menu é conveniência,
     // não barreira.
-    <AppProvider initialState={visaoDoUsuario(state, session)} session={session} admin={admin} config={configDoCliente(config)} aceitesPendentes={aceitesPendentes}>
+    <AppProvider initialState={visaoDoUsuario(state, session, ajustesDoLivro)} session={session} admin={admin} config={configDoCliente(config)} aceitesPendentes={aceitesPendentes}>
       <style>{cssDeFeatures}</style>
       {/* Tutorial guiado: tour da primeira visita, dicas por página e o exemplo de custódia do tour. */}
       <TutorialProvider>

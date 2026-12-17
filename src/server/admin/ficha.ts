@@ -27,7 +27,7 @@ import { ACCOUNTS } from '@/domain/constants'
 import { verificarStatusFatura } from '@/domain/custody'
 import { custodiaDoPlanoPagaAte } from '@/domain/custodia-do-cliente'
 import { posicaoNaFila, type InfoPosicaoFila } from '@/domain/market'
-import { resumoDaConta, statementTotals, userStatement, type ResumoDaConta, type StatementRow, type StatementTotals } from '@/domain/statement'
+import { ajustesDoLivro, resumoDaConta, statementTotals, userStatement, type ResumoDaConta, type StatementRow, type StatementTotals } from '@/domain/statement'
 import type {
   AppState,
   BuyOrder,
@@ -327,7 +327,9 @@ async function conteudoDaAba(aba: AbaFicha, state: AppState, email: string, reti
       }
     }
     case 'financeiro': {
-      const extrato = userStatement(state, email)
+      // Os ajustes de saldo com a data do livro-razão e o texto inteiro (motivo incluído): a equipe vê o que o cliente não vê.
+      const ajustesDoLedger = await opcional((tx) => listarLancamentos(tx, { userEmail: email, tipo: 'ajuste' }))
+      const extrato = userStatement(state, email, Date.now(), ajustesDoLedger ? ajustesDoLivro(ajustesDoLedger, false) : undefined)
       const planos = ((state as AppState & { planosCustodia?: Array<PlanoNaFicha & { userEmail: string }> }).planosCustodia ?? null)
       const [ledger, recebimentos] = await Promise.all([
         opcional((tx) => listarLancamentos(tx, { userEmail: email, limite: LIMITE_LEDGER })),

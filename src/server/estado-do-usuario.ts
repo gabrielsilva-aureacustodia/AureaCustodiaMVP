@@ -10,7 +10,7 @@
 import { createHmac } from 'node:crypto'
 
 import { estadoDoUsuario } from '@/domain/estado-do-usuario'
-import type { AppState, UserEmail } from '@/domain/types'
+import type { AjusteDeSaldo, AppState, UserEmail } from '@/domain/types'
 
 /**
  * Lê SESSION_SECRET direto do ambiente (e não de session-core, que só session.ts e o middleware podem importar —
@@ -27,6 +27,6 @@ export function pseudonimoDoEmail(email: UserEmail): string {
   return `anon-${h.slice(0, 16)}`
 }
 
-export function visaoDoUsuario(state: AppState, email: UserEmail): AppState {
-  return estadoDoUsuario(state, email, pseudonimoDoEmail)
+export function visaoDoUsuario(state: AppState, email: UserEmail, ajustesDoLivro?: readonly AjusteDeSaldo[]): AppState {
+  return estadoDoUsuario(state, email, pseudonimoDoEmail, ajustesDoLivro)
 }

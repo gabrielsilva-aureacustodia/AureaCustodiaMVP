@@ -988,6 +988,23 @@ export interface AppState {
    * (`estadoDoUsuario`), onde `users` traz apenas a própria conta; o estado completo não tem o campo.
    */
   publico?: ResumoPublico
+  /**
+   * Os ajustes de saldo que a EQUIPE fez na PRÓPRIA conta, com a data em que o livro-razão os gravou (17/12/2026). Só existe na VISÃO do
+   * cliente: o livro vive no Postgres e o estado do documento não o carrega, então o servidor o lê e o entrega junto.
+   * Serve ao extrato (`userStatement`), que antes juntava tudo numa linha só, datada do primeiro movimento.
+   */
+  ajustesDoLivro?: AjusteDeSaldo[]
+}
+
+/**
+ * Um ajuste de saldo como o extrato o mostra: a data real do lançamento no livro-razão, o efeito com sinal e o texto
+ * que o leitor deve ver (o do cliente não leva o motivo que a equipe escreveu, que pode citar outra pessoa).
+ */
+export interface AjusteDeSaldo {
+  date: Timestamp
+  /** Positivo entrou, negativo saiu. */
+  impacto: Cents
+  descricao: string
 }
 
 /** Uma moeda do estoque da custódia como o público a vê: sem dono. */

@@ -24,7 +24,7 @@ import { GENESIS } from '@/domain/hash'
 import { verificarCadeia, type LedgerEntry } from '@/domain/ledger'
 import { medianSellPrice } from '@/domain/market'
 import { allCoinsFlat, coinStatusDigital, envioDateFor } from '@/domain/selectors'
-import { statementTotals, userStatement } from '@/domain/statement'
+import { ajustesDoLivro, statementTotals, userStatement } from '@/domain/statement'
 import { tradeFee } from '@/domain/fees'
 import { descreverDadosBancarios } from '@/domain/cadastro'
 import type { AppState, Retirada } from '@/domain/types'
@@ -371,7 +371,9 @@ function relatorioExtratos(fontes: Fontes, periodo: Periodo | null): Relatorio {
   r.observacoes.push('Uma linha por movimentação de cada conta, no mesmo formato do extrato individual. Leva dados de proprietário: uso interno.')
   const linhas: Array<Record<string, Celula>> = []
   for (const [email, u] of Object.entries(fontes.state.users)) {
-    const rows = userStatement(fontes.state, email).filter(
+    // Com o livro-razão na mão, o ajuste entra na data em que foi lançado, não numa linha só do primeiro movimento.
+    const ajustes = ajustesDoLivro(fontes.ledger.filter((l) => l.userEmail === email), false)
+    const rows = userStatement(fontes.state, email, Date.now(), ajustes).filter(
       (l) => !periodo || (l.date >= periodo.inicio && l.date < periodo.fim),
     )
     const tot = statementTotals(rows)

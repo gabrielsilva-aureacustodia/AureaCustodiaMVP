@@ -25,6 +25,17 @@
  * ser inventado. O teste `statement-invariante.test.ts` falha se uma fonte de movimento ficar de fora; o
  * Controle o reexecuta depois do merge de qualquer frente que crie ou devolva dinheiro.
  *
+ * AJUSTE COM A DATA DELE (17/12/2026). A linha única "Saldo anterior e ajustes feitos pela equipe" ficava datada
+ * dois segundos antes do primeiro movimento e somava tudo: a conta do Carlos Afonso levou R$ 10,00 em 07/11 e R$ 20,00 em
+ * 12/12, e o extrato mostrava R$ 30,00 em 07/11 — o cliente leu "tinha saldo quando a fatura de dezembro saiu e nada foi
+ * descontado". Agora quem chama pode passar os ajustes que A EQUIPE fez (`AjusteDeSaldo`, com a data real em que o
+ * livro-razão os lançou), e cada um vira a própria linha. Os ajustes que o SISTEMA lançou sozinho (as sete diferenças de
+ * outubro, quando o livro-razão passou a existir) NÃO são datados aqui: foram gravados no dia em que alguém notou, não
+ * no dia em que o dinheiro mexeu, e datá-los mostrava a conta no negativo antes de ela ter o saldo. Eles ficam, com o
+ * saldo anterior, no resto que vai na linha de antes — e se o resto desse negativo (o estado já explica mais do que o
+ * livro), nada se chuta e volta a linha única inteira. O livro-razão em si continua sem chegar ao navegador: só a data,
+ * o valor e o texto.
+ *
  * POR QUE NÃO LER O LIVRO-RAZÃO DIRETO: ele vive só no servidor (Postgres) e a descrição dele leva o NOME da
  * contraparte ("Compra de 1 moeda de Fulano"), o que a decisão dos sócios de 10/09/2026 proíbe — um cliente nunca
  * vê o nome do outro. O extrato é derivado do estado, com as mesmas regras e a descrição anônima.
@@ -54,7 +65,7 @@ import { fdate } from '@/domain/dates'
 import { tradeFee } from '@/domain/fees'
 import { descricaoDaFaturaDeCustodia } from '@/domain/custodia-texto'
 import { descricaoDaEntrada } from '@/domain/ledger'
-import type { AppState, Cents, DateBR, Envio, FaturaCustodia, Retirada, StatusSaque, Timestamp, UserEmail } from '@/domain/types'
+import type { AjusteDeSaldo, AppState, Cents, DateBR, Envio, FaturaCustodia, Retirada, StatusSaque, Timestamp, UserEmail } from '@/domain/types'
 
 /** As categorias de linha do extrato. O texto é o que vai para a planilha. */
 export type StatementKind =
@@ -135,6 +146,45 @@ export interface StatementTotals {
 /** O texto da linha que cobre o que o estado não registra. É a única que não vem de um fato. */
 export const DESCRICAO_DO_AJUSTE = 'Saldo anterior e ajustes feitos pela equipe'
 
+/**
+ * O resto da diferença quando parte dela já está em linhas datadas: o saldo anterior (o que a conta tinha antes do livro-razão
+ * existir) e os ajustes que o sistema lançou sozinho. Outro texto, porque os ajustes da equipe já saíram dele.
+ */
+export const DESCRICAO_DO_SALDO_ANTERIOR_E_OUTROS = 'Saldo anterior e outros ajustes'
+
+/** O prefixo que o painel grava no livro-razão quando a equipe ajusta um saldo de propósito (antes do motivo). */
+const PREFIXO_DO_AJUSTE_DA_EQUIPE = 'Ajuste manual de saldo autorizado pela equipe'
+
+/** O texto que o CLIENTE lê: o motivo que a equipe escreve pode citar outra pessoa, e isso nunca sai da equipe. */
+export const DESCRICAO_DO_AJUSTE_DA_EQUIPE_PARA_O_CLIENTE = 'Ajuste de saldo feito pela equipe'
+
+/** O pedaço do livro-razão de que o extrato precisa (assim `statement.ts` não importa o servidor). */
+export interface LancamentoParaOAjuste {
+  tipo: string
+  createdAt: Timestamp
+  valor: Cents
+  sinal: number
+  descricao: string
+}
+
+/**
+ * Os ajustes que a EQUIPE fez numa conta, prontos para o extrato (17/12/2026), em ordem de data.
+ *
+ * Só entram os lançamentos `ajuste` que o painel gravou (prefixo da equipe): são fatos com hora certa. `paraOCliente: true`
+ * troca o texto do livro por uma frase fixa; `false` (equipe) deixa o texto inteiro, motivo incluído. Quem chama passa só as
+ * linhas da conta certa — esta função não confere e-mail.
+ */
+export function ajustesDoLivro(lancamentos: readonly LancamentoParaOAjuste[], paraOCliente: boolean): AjusteDeSaldo[] {
+  return lancamentos
+    .filter((l) => l.tipo === 'ajuste' && l.descricao.startsWith(PREFIXO_DO_AJUSTE_DA_EQUIPE) && l.valor * l.sinal !== 0)
+    .map((l) => ({
+      date: l.createdAt,
+      impacto: l.valor * l.sinal,
+      descricao: paraOCliente ? DESCRICAO_DO_AJUSTE_DA_EQUIPE_PARA_O_CLIENTE : l.descricao,
+    }))
+    .sort((a, b) => a.date - b.date)
+}
+
 /** Uma linha ainda sem `saldoApos` (o saldo corrente só se conhece depois de ordenar). */
 type LinhaSolta = Omit<StatementRow, 'saldoApos'>
 
@@ -198,8 +248,16 @@ function quandoEstornouAFatura(state: AppState, f: FaturaCustodia): Timestamp {
  * tela só mostra o dia, então esta ordem fina não aparece como erro.
  *
  * `agora` só serve à data da linha de ajuste quando a conta não tem mais nada no extrato.
+ *
+ * `ajustes`: os lançamentos `ajuste` da conta no livro-razão, para o extrato mostrar cada um na sua data. Sem eles (ou
+ * se a soma não fechar), vale a linha única de sempre. Na visão do cliente vêm de `state.ajustesDoLivro`.
  */
-export function userStatement(state: AppState, email: UserEmail, agora: Timestamp = Date.now()): StatementRow[] {
+export function userStatement(
+  state: AppState,
+  email: UserEmail,
+  agora: Timestamp = Date.now(),
+  ajustes: readonly AjusteDeSaldo[] | undefined = state.ajustesDoLivro,
+): StatementRow[] {
   const rows: LinhaSolta[] = []
 
   /* ---------- entradas de dinheiro ---------- */
@@ -444,7 +502,27 @@ export function userStatement(state: AppState, email: UserEmail, agora: Timestam
   if (conta) {
     const explicado = rows.reduce((t, r) => t + r.impacto, 0)
     const diferenca = conta.balance - explicado
-    if (diferenca !== 0) {
+    const doLivro = (ajustes ?? []).filter((a) => a.impacto !== 0)
+    const resto = diferenca - doLivro.reduce((t, a) => t + a.impacto, 0)
+    // Se o resto desse negativo o estado já explica mais do que o livro: não se chuta, vale a linha única de antes.
+    const datar = doLivro.length > 0 && resto >= 0
+    if (datar) {
+      for (const a of doLivro) {
+        rows.push({
+          date: a.date,
+          dateBR: fdate(a.date),
+          kind: 'Ajuste de saldo',
+          tipoMoeda: '—',
+          descricao: a.descricao,
+          quantidade: null,
+          valorUnitario: null,
+          taxa: null,
+          impacto: a.impacto,
+        })
+      }
+    }
+    const sobra = datar ? resto : diferenca
+    if (sobra !== 0) {
       const primeiro = rows.reduce((min, r) => Math.min(min, r.date), Number.POSITIVE_INFINITY)
       const quando = Number.isFinite(primeiro) ? primeiro - 2 * SEGUNDO : agora
       rows.push({
@@ -452,11 +530,11 @@ export function userStatement(state: AppState, email: UserEmail, agora: Timestam
         dateBR: fdate(quando),
         kind: 'Ajuste de saldo',
         tipoMoeda: '—',
-        descricao: DESCRICAO_DO_AJUSTE,
+        descricao: datar ? DESCRICAO_DO_SALDO_ANTERIOR_E_OUTROS : DESCRICAO_DO_AJUSTE,
         quantidade: null,
         valorUnitario: null,
         taxa: null,
-        impacto: diferenca,
+        impacto: sobra,
       })
     }
   }
