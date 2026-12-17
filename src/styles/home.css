@@ -127,3 +127,13 @@
 .inicio-secao .stats-top{margin-bottom:0}
 .inicio-secao .moeda-blocos{margin-top:18px}
 .title-rule{margin:28px 0 0}
+
+/* Entrada da tela (Distilla CARTILHA §5 e conceito 18: movimento que revela estrutura, 1 vez, 220 ms).
+   Usa os tokens --ro-dur-base e --ro-curva-saida, que valem 0 com reduzir movimento. backwards (e não both)
+   para o estado final voltar ao normal e o hover do cartão de moeda seguir funcionando. */
+@keyframes inicio-assenta{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.inicio-secao .block,.inicio-secao .stat,.inicio-secao .moeda-bloco{
+  animation:inicio-assenta var(--ro-dur-base) var(--ro-curva-saida) backwards;
+}
+.inicio-secao .blocks > :nth-child(2),.inicio-secao .stats > :nth-child(2),.inicio-secao .moeda-blocos > :nth-child(2){animation-delay:50ms}
+.inicio-secao .blocks > :nth-child(3),.inicio-secao .stats > :nth-child(3){animation-delay:100ms}

@@ -21,7 +21,8 @@
 }
 /* S05 (QA 22/11): no celular o botão vira só o ícone redondo de 44px — a frase inteira cobria o conteúdo (ex.: "Enviar uma moeda").
    O texto continua lido por leitor de tela por causa do aria-label no botão. */
-@media (max-width:640px){
+/* Em 768 px a pílula com texto cobria o cartão do Mercado: o ícone vale até o tablet (900 px), não só o celular. */
+@media (max-width:900px){
   .tutorial-link{width:44px;padding:0;justify-content:center;gap:0}
   .tutorial-link-texto{display:none}
   .tutorial-link svg{width:22px;height:22px}
@@ -114,7 +115,7 @@ body:has(.modal-bg.show) .dicas-camada{visibility:hidden}
   .tutorial-link{right:12px;bottom:12px}
   /* No celular o painel e o balão viram folha presa à base: o elemento explicado é rolado para o
      alto da tela (dom.ts: trazerParaVista) e fica visível acima dela. */
-  .dicas-painel.dicas-painel-movel{left:8px;right:8px;bottom:8px;width:auto;max-height:44vh}
+  .dicas-painel.dicas-painel-movel{left:8px;right:8px;bottom:8px;width:auto;max-height:38vh}
   .tour-balao.tour-balao-movel{left:8px;right:8px;bottom:8px;top:auto;width:auto;max-height:52vh}
   .tour-acoes .btn{flex:1 1 100%}
 }

@@ -224,7 +224,7 @@ export function Topbar(): ReactNode {
           <div className="topbar-alert-actions">
             <button
               type="button"
-              className="btn btn-gold topbar-alert-btn"
+              className="btn btn-outline topbar-alert-btn"
               disabled={aceitando}
               onClick={async () => {
                 setAceitando(true)

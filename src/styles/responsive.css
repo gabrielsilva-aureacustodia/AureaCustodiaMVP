@@ -150,10 +150,28 @@
   .kpi{padding:12px}
   .kpi .val{font-size:18px}
   .moeda-bloco{flex-direction:column;text-align:center}
-  .inicio-secao .blocks{grid-template-columns:minmax(0,1fr)}
+  /* Atalhos do Início no celular: grade de duas colunas em cartão vertical (ícone em cima, título e uma linha
+     de apoio). Seis atalhos em uma coluna eram ~700 px de rolagem antes do mercado; em duas, cabem numa tela. Cada
+     cartão continua sendo um link de 44 px ou mais. A seta some: o cartão inteiro já é o alvo. */
+  .inicio-secao .blocks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .inicio-secao .block{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}
+  .inicio-secao .block-ico{width:44px;height:44px}
+  .inicio-secao .block-ico svg{width:22px;height:22px}
+  .inicio-secao .block-arrow{display:none}
+  .inicio-secao .block-tx h3{font-size:15px;margin-bottom:3px}
+  .inicio-secao .block-tx p{font-size:12px;line-height:1.35}
   .inicio-conta-cab{align-items:stretch;flex-direction:column}
   .inicio-cta{width:100%}
   .inicio-numeros dd{font-size:19px}
+  /* A data da faixa vira linha própria, em caixa baixa: no celular o eyebrow caixa-alta quebrava em três linhas
+     ("SUA / CONTA · QUINTA-FEIRA, / 17 DE DEZEMBRO"). O ponto separador some junto. */
+  .inicio-conta .inicio-sep{display:none}
+  .inicio-conta .ro-sobretitulo{flex-wrap:wrap;white-space:nowrap;row-gap:2px}
+  .inicio-conta .inicio-data{flex-basis:100%;padding-left:32px;text-transform:none;letter-spacing:.02em;font-size:13px}
+  /* Cotação por moeda no celular: três números em 375 px quebravam o valor ("R$ 450,00 / ×2"). Dois em cima e o
+     terceiro, a última negociação, na linha de baixo com a largura toda. */
+  .cotacao-numeros{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cotacao-numeros > div:last-child{grid-column:1 / -1}
   /* Mercado: alvos de toque de 44px no seletor de quantidade e ações da oferta em largura cheia. */
   .stepper button{width:44px;height:44px}
   .mo-acoes{width:100%}

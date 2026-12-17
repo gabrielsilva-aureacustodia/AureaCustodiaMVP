@@ -50,7 +50,7 @@ export function ResumoDaConta(): ReactNode {
         <div className="inicio-conta-cab">
           <div>
             <h2 id="inicio-conta-titulo" className="ro-sobretitulo">
-              Sua conta <span suppressHydrationWarning>· {hoje}</span>
+              Sua conta <span className="inicio-sep" aria-hidden="true">· </span><span className="inicio-data" suppressHydrationWarning>{hoje}</span>
             </h2>
             <p className="inicio-saldo-lbl">Saldo disponível</p>
             <p className="ro-valor">

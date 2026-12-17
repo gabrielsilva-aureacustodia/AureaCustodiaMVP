@@ -581,9 +581,11 @@ html, body{overflow-x:clip}
 .pub-auth-lado ul{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
 .pub-auth-lado li{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.45;color:var(--text)}
 .pub-auth-lado li::before{content:'';width:8px;height:8px;margin-top:8px;border-radius:50%;background:var(--pub-ouro-linha);flex:0 0 auto}
-.pub-auth-moeda{position:absolute;right:-60px;bottom:-60px;width:300px;opacity:.9;pointer-events:none}
+/* A moeda decorativa ocupa o canto de baixo à direita; o aviso legal (CNPJ, "não é corretora") fica à esquerda
+   dela, com largura limitada, para o texto obrigatório nunca ficar por cima do metal. */
+.pub-auth-moeda{position:absolute;right:-80px;bottom:-100px;width:240px;opacity:.9;pointer-events:none}
 .pub-auth-moeda img{display:block;width:100%;height:auto;border-radius:50%}
-.pub-auth-legal{position:relative;z-index:1;margin:0;font-size:12px;line-height:1.5;color:var(--text-muted)}
+.pub-auth-legal{position:relative;z-index:1;margin:0;max-width:calc(100% - 200px);font-size:12px;line-height:1.5;color:var(--text-muted)}
 .pub-auth-lado a.pub-auth-voltar{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--pub-ouro-texto)}
 .pub-auth-principal{display:flex;align-items:center;justify-content:center;padding:clamp(20px,4vw,48px) var(--pub-gutter)}
 .pub-auth .login-card,.pub-auth .register-card{background:var(--card);border-color:var(--line-soft);text-align:left}
@@ -819,6 +821,7 @@ html, body{overflow-x:clip}
   .pub-auth{grid-template-columns:minmax(0,1fr)}
   .pub-auth-lado{border-right:0;border-bottom:1px solid var(--line-soft);gap:16px;padding-bottom:24px}
   .pub-auth-lado ul,.pub-auth-moeda{display:none}
+  .pub-auth-legal{max-width:none}
 }
 @media (max-width: 560px){
   .pub-brand small{display:none}

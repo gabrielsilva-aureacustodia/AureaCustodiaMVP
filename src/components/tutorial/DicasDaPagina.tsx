@@ -149,7 +149,7 @@ export function DicasDaPagina({ titulo, dicas, aoRefazerTour, aoFechar }: Props)
       <section className={movel ? 'dicas-painel dicas-painel-movel' : 'dicas-painel'} aria-label={titulo}>
         <header className="dicas-cabeca">
           <h2>{titulo}</h2>
-          <button type="button" className="btn btn-gold dicas-fechar" onClick={aoFechar}>
+          <button type="button" className="btn btn-outline dicas-fechar" onClick={aoFechar}>
             Fechar tutorial
           </button>
         </header>

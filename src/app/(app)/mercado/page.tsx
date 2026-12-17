@@ -44,9 +44,22 @@ import { CHART_MOBILE_MAX_PX, marketChartSize } from '@/lib/charts'
 import type { ChartPoint } from '@/lib/charts'
 import { LineChart } from '@/components/charts/LineChart'
 import { CoinArt } from '@/components/svg/CoinArt'
+import { MoedaRealista } from '@/components/ui/MoedaRealista'
+import { FOTO_REAL } from '@/brand/ativos'
 import { PERIOD_DAYS, PeriodTabs } from '@/components/reports/PeriodTabs'
 import type { Period } from '@/components/reports/PeriodTabs'
 import { EstadoVazio } from '@/components/ui/EstadoVazio'
+
+/**
+ * Foto real de cada moeda negociável, pelo nome do tipo (o catálogo de `aurea.tipos_moeda` é a fonte do nome).
+ * Só apresentação: o domínio não sabe de arquivo de imagem. Tipo sem foto cadastrada devolve null e o cartão
+ * cai no desenho do CoinArt.
+ */
+function fotoDoTipo(nome: string): { src: string; alt: string } | null {
+  if (nome.includes('Bandeira')) return FOTO_REAL.bandeira
+  if (nome.includes('Direitos Humanos')) return FOTO_REAL['direitos-humanos']
+  return null
+}
 
 /* ------------------------------------------------------------------------- */
 /* Ganchos e auxiliares dos gráficos                                         */
@@ -185,10 +198,17 @@ export default function MercadoPage(): ReactNode {
             const menorVenda = vendas.length ? Math.min(...vendas.map((l) => l.price)) : null
             const d = destaqueDeMercado(state, t.key)
             const ultima = lastTrade(state, t.key)
+            const foto = fotoDoTipo(t.key)
             return (
               <article key={t.key} className="cotacao">
                 <div className="cotacao-cab">
-                  <CoinArt type={t.key} />
+                  {/* Moeda com a foto real (BRANDBOOK §8.1: a face da moeda é a foto, nunca um desenho gerado).
+                      O CoinArt só sobra para um tipo sem foto cadastrada. */}
+                  {foto ? (
+                    <MoedaRealista src={foto.src} alt={foto.alt} size={56} />
+                  ) : (
+                    <CoinArt type={t.key} />
+                  )}
                   <div>
                     <h3 className="cotacao-nome">{t.key}</h3>
                     <p className="cotacao-sub">{quantidadeComUnidade(vendas.length, 'anúncio', 'anúncios')} à venda</p>
