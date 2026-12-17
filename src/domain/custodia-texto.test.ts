@@ -22,6 +22,15 @@ describe('descricaoDaFaturaDeCustodia', () => {
     expect(texto).not.toMatch(/faixa/i)
   })
 
+  it('fatura em aberto diz que nada saiu do saldo (17/12/2026)', () => {
+    const pendente = descricaoDaFaturaDeCustodia({ ...faturaBase, status: 'pendente' }, undefined)
+    expect(pendente).toBe('Custódia mensal 2026-09 · 15 moedas — em aberto, aguardando pagamento (nada saiu do saldo)')
+    const atrasada = descricaoDaFaturaDeCustodia({ ...faturaBase, status: 'atrasada' }, undefined)
+    expect(atrasada).toBe('Custódia mensal 2026-09 · 15 moedas — vencida, aguardando pagamento (nada saiu do saldo)')
+    // A paga e a cancelada seguem como sempre.
+    expect(descricaoDaFaturaDeCustodia({ ...faturaBase, status: 'cancelada' }, undefined)).toMatch(/— cancelada$/)
+  })
+
   it('formata fatura com origem ciclo_mensal como custódia mensal', () => {
     const fatura: FaturaCustodia = { ...faturaBase, origem: 'ciclo_mensal' }
     const texto = descricaoDaFaturaDeCustodia(fatura, undefined)

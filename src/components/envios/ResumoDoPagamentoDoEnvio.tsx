@@ -15,6 +15,7 @@ import type { ReactNode } from 'react'
 
 import { brl } from '@/domain/money'
 import type { Cents } from '@/domain/types'
+import { AVISO_FRETE_GRATIS } from '@/domain/frete-gratis'
 import { textoDoAcrescimoNoFrete } from '@/lib/shipping/acrescimo'
 import { LinhaCustodiaNaCompra } from '../market/LinhaCustodiaNaCompra'
 
@@ -33,6 +34,11 @@ export interface ResumoDoPagamentoDoEnvioProps {
   primeiroMesJaPago: boolean
   /** O que sai de uma vez: frete + 1º mês. */
   totalCents: Cents
+  /**
+   * Frete grátis no 1º envio (até 31/12/2026): o servidor já zerou `freteCents`; a tela diz "Grátis" e por quê. Quem paga
+   * os Correios é a Áurea, pelo preço do contrato — o cliente não vê esse valor.
+   */
+  freteGratis?: boolean
 }
 
 export function ResumoDoPagamentoDoEnvio({
@@ -42,14 +48,20 @@ export function ResumoDoPagamentoDoEnvio({
   primeiroMesCents,
   primeiroMesJaPago,
   totalCents,
+  freteGratis = false,
 }: ResumoDoPagamentoDoEnvioProps): ReactNode {
-  const avisoDoAcrescimo = textoDoAcrescimoNoFrete(acrescimoCents)
+  const avisoDoAcrescimo = freteGratis ? '' : textoDoAcrescimoNoFrete(acrescimoCents)
   return (
     <div className="summary-box passo-resumo" data-testid="resumo-pagamento-envio">
       <div className="summary-row">
         <span className="k">{rotuloDoFrete}</span>
-        <span className="v">{brl(freteCents)}</span>
+        <span className="v">{freteGratis ? 'Grátis' : brl(freteCents)}</span>
       </div>
+      {freteGratis ? (
+        <p className="campo-dica" data-testid="frete-gratis">
+          {AVISO_FRETE_GRATIS}
+        </p>
+      ) : null}
       {avisoDoAcrescimo ? (
         <p className="campo-dica" data-testid="frete-acrescimo">
           {avisoDoAcrescimo}

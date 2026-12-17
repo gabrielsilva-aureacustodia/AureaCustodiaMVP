@@ -141,3 +141,13 @@ a recusa de moeda devolve o mês ao saldo por `estorno` no ledger, sem mexer na 
     DRE do mês?
 
 **Decisão do Gabriel/contador antes de qualquer código.** Até lá, o comportamento atual fica como está.
+
+## 6. Frete grátis no 1º envio (Gabriel, 17/12/2026): pergunta ao contador
+
+37. **Frete dos Correios pago pela Áurea no 1º envio de cada cliente, até 31/12/2026.** A Áurea deixa de cobrar o frete
+    (valor zero para o cliente) e arca com o preço **puro do contrato** (sem o acréscimo de R$ 4,00), que os Correios
+    faturam a ela. Como classificar esse custo: despesa comercial/de marketing (promoção de aquisição), despesa com
+    vendas, ou outra? Tem efeito em PIS/COFINS ou no lucro presumido? **Até a resposta:** o custo **não** entra na DRE
+    e **não** gera lançamento no ledger (o cliente não pagou nada); fica gravado em `Envio.frete.patrocinio.custoCents`
+    e aparece no Admin → Financeiro, no cartão "Frete grátis (custo da Áurea)", só para conferir com a fatura dos
+    Correios. O 1º mês de custódia desse envio segue cobrado e com NFS-e como sempre.

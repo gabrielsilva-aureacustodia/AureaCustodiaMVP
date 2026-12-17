@@ -16,13 +16,30 @@ import { custodiaMensalPorMoeda, type TabelaDeTaxas } from '@/domain/fees'
 import { quantidadeComUnidade } from './plural'
 
 /**
+ * A situação da fatura no jeito que o cliente lê. Fatura em aberto não move saldo, e a linha do extrato dela tem
+ * efeito R$ 0,00; escrever só "pendente" fazia a linha parecer uma cobrança que não cobrou (o relato do Rogério de
+ * 12/12/2026, sobre a fatura de dezembro). Agora a própria descrição diz que nada saiu do saldo.
+ */
+function situacaoDaFatura(status: FaturaCustodia['status']): string {
+  switch (status) {
+    case 'pendente':
+      return 'em aberto, aguardando pagamento (nada saiu do saldo)'
+    case 'atrasada':
+      return 'vencida, aguardando pagamento (nada saiu do saldo)'
+    default:
+      return status
+  }
+}
+
+/**
  * Monta a descrição amigável de uma fatura de custódia para o extrato.
  */
 export function descricaoDaFaturaDeCustodia(
   fatura: FaturaCustodia,
   _plano: PlanoCustodia | undefined,
 ): string {
-  const { competencia, quantidadeMoedas, status, origem } = fatura
+  const { competencia, quantidadeMoedas, origem } = fatura
+  const status = situacaoDaFatura(fatura.status)
 
   if (origem === 'contratacao') {
     return `Custódia do 1º mês, paga no envio · ${quantidadeComUnidade(quantidadeMoedas, 'moeda', 'moedas')} — ${status}`

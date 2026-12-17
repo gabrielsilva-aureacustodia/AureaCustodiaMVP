@@ -19,7 +19,7 @@
  * (decisão fiscal, não de B). Na recusa total a fatura continua `paga` com o plano `cancelado`.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
@@ -168,6 +168,17 @@ async function ledgerDoFechamento(antes: AppState) {
     hashAnterior: 'h',
   })
 }
+
+// O frete do 1º envio é GRÁTIS até 31/12/2026 (src/domain/frete-gratis.ts): com o relógio de dezembro, o envio destes testes
+// ganharia o benefício e o frete deixaria de ser cobrado — o resultado dependeria do dia em que o teste roda. O relógio
+// fica depois da promoção, e o frete grátis tem os testes dele em frete-envio.test.ts.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2027-01-20T15:00:00Z'))
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('moeda recusada na análise devolve o 1º mês dela (envio pago com frete + mês)', () => {
   beforeEach(async () => {

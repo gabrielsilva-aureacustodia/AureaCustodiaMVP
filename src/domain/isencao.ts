@@ -45,14 +45,11 @@ export function ehContaDoCeo(email: UserEmail | null | undefined): boolean {
   return c !== '' && normalizar(email ?? undefined) === c
 }
 
-/**
- * As contas da própria empresa: a da Áurea e a do CEO. NÃO são clientes, então o dinheiro delas fica fora do "Saldo dos
- * clientes" em todo o painel (Gabriel, 11/12/2026: primeiro a da Áurea, depois a do CEO). É só uma pergunta de
- * apresentação — não muda taxa nenhuma; quem isenta o quê continua nas funções acima.
+/*
+ * ISENÇÃO NÃO É SEPARAÇÃO NO FINANCEIRO (Rogério e Gabriel, 15 e 17/12/2026). As duas contas não pagam taxa, mas o dinheiro
+ * delas está dentro do site e existe no banco: entra no "Saldo dos clientes" e em todo número do Admin, como o de qualquer
+ * conta. Em 11/12/2026 houve aqui uma `ehContaDaEmpresa` que as tirava da soma; ela foi removida de propósito — não recriar.
  */
-export function ehContaDaEmpresa(email: UserEmail | null | undefined): boolean {
-  return ehContaDaAurea(email) || ehContaDoCeo(email)
-}
 
 /**
  * Quem nunca paga custódia (ciclo, entrada ou 1º mês da compra): a conta da Áurea e a do CEO (Gabriel, 22/11/2026).

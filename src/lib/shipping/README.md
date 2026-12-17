@@ -70,6 +70,14 @@ valor do faturamento dos Correios"; o Gabriel confirmou em 18/11/2026 (D5): **po
 - **Fiscal (em aberto):** sem NFS-e e sem tratamento próprio na DRE até o contador responder — ver
   `docs/fiscal-contabil/LACUNAS_E_PERGUNTAS.md`. O total entra no ledger `frete`, como todo frete.
 
+## Frete grátis no 1º envio, até 31/12/2026 (Gabriel, 17/12/2026)
+
+- Regra pura em `src/domain/frete-gratis.ts`; o servidor decide ao cotar e confere de novo ao pagar (`custody.ts`). Quem nunca enviou moeda, um benefício por cliente por vez.
+- **Quem paga os Correios é a Áurea, pelo contrato:** a pré-postagem nasce no contrato e os Correios faturam a Áurea. Nada passa pelo Mercado Pago.
+- `Envio.frete.valorCents` fica zero; o custo é o preço PURO do contrato (sem o acréscimo de R$ 4,00) em `frete.patrocinio.custoCents`. `envios.frete` é jsonb: sem migration. Sem lançamento no ledger e sem linha no extrato; o Financeiro do Admin soma o custo (`resumoDoFretePatrocinado`).
+- O 1º mês de custódia segue cobrado junto. Total zero: botão "Gerar etiqueta grátis" (pelo saldo, que debita zero); Pix e cartão recusam.
+- Fiscal: pergunta nº 37 em `docs/fiscal-contabil/LACUNAS_E_PERGUNTAS.md`.
+
 ## Regras que este módulo garante
 
 1. **Nunca carta comum** — `ModalidadeEnvio` só tem PAC e SEDEX (risco de confisco de moeda circulante).

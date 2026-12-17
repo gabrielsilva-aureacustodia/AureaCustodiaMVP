@@ -100,15 +100,14 @@ describe('resumirFinanceiro — fatura paga e depois cancelada (11/12/2026)', ()
   })
 })
 
-describe('resumoDeSaldos (11/12/2026)', () => {
-  it('diz o que deixou de fora, para a soma por fora chegar ao saldo de todas as contas', () => {
+describe('resumoDeSaldos (11 e 15/12/2026)', () => {
+  it('soma TODAS as contas, a da Áurea inclusive: não há "contas de fora"', () => {
     const r = resumoDeSaldos({
       usuarios: { 'a@x.com': { balance: 1_000 }, 'aurea@x.com': { balance: 540 } },
       ofertasDeCompra: [],
       saques: [],
-      excluir: (e) => e === 'aurea@x.com',
     })
-    expect(r).toMatchObject({ contas: 1, disponivel: 1_000, total: 1_000, fora: { contas: 1, disponivel: 540 } })
+    expect(r).toEqual({ contas: 2, disponivel: 1_540, emReserva: 0, reservas: { ofertasPrePagas: 0, saquesACaminho: 0 }, total: 1_540 })
   })
 
   it('reserva só conta para quem está no conjunto', () => {
@@ -155,7 +154,7 @@ describe('somarColunasDeDinheiro', () => {
 describe('saldoDosClientes', () => {
   const lanc = (email: string, tipo: LedgerTipo, valor: number, sinal: Sinal): LedgerEntry => ({ ...l(tipo, valor, EM(8, 1), sinal), userEmail: email })
 
-  it('soma disponível e reservas, fecha com o livro-razão e deixa a conta da Áurea de fora', () => {
+  it('soma disponível e reservas de todas as contas — a da Áurea inclusive — e fecha com o livro-razão', () => {
     const ledger = [
       lanc('a@x.com', 'deposito', 10_000, 1),
       lanc('a@x.com', 'compra', 6_000, -1),
@@ -169,13 +168,12 @@ describe('saldoDosClientes', () => {
       ofertasDeCompra: [{ buyer: 'a@x.com', modalidade: 'prepago', pagoAntecipadoCents: 700 }, { buyer: 'b@x.com', modalidade: 'pospago', pagoAntecipadoCents: 50 }],
       saques: [saque('SAQ-1', 'solicitado', 1_500, 500, null), saque('SAQ-2', 'pago', 300, 0, EM(8, 2))],
       ledger,
-      excluir: (e) => e === 'aurea@x.com',
     })
-    expect(r.contas).toBe(2)
-    expect(r.disponivel).toBe(2_400)
+    expect(r.contas).toBe(3)
+    expect(r.disponivel).toBe(102_399)
     expect(r.reservas).toEqual({ ofertasPrePagas: 700, saquesACaminho: 2_000 })
-    expect(r.total).toBe(5_100)
-    expect(r.reconciliacao.somaDosLancamentos).toBe(2_400)
+    expect(r.total).toBe(105_099)
+    expect(r.reconciliacao.somaDosLancamentos).toBe(102_399)
     expect(r.reconciliacao.diferencaAExplicar).toBe(0)
   })
 

@@ -66,7 +66,6 @@ export function TabelaDeUsuarios({ linhas, total }: { linhas: readonly LinhaUsua
                       <Selo tom={l.comCadastro ? 'ok' : 'neutro'}>{l.comCadastro ? 'Cadastro completo' : 'Sem cadastro'}</Selo>
                       {l.inadimplente ? <Selo tom="alerta">Inadimplente</Selo> : null}
                       {!l.ativa ? <Selo tom="alerta">Desativada</Selo> : null}
-                      {l.contaDaEmpresa ? <Selo tom="neutro">{l.contaDaEmpresa === 'ceo' ? 'Conta do CEO' : 'Conta da Áurea'} · fora do saldo dos clientes</Selo> : null}
                     </span>
                   </td>
                   <td>{data(l.criadoEm)}</td>

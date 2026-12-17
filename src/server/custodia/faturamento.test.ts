@@ -145,6 +145,85 @@ describe('server/custodia/faturamento', () => {
     expect(rel.totalProcessados).toBe(3)
   })
 
+  // 17/12/2026: o Rogério creditou R$ 20,00 a clientes com a fatura de dezembro pendente e nada foi cobrado, porque o
+  // débito automático só acontecia na emissão.
+  describe('fatura que já estava em aberto é paga quando o saldo passa a cobrir (17/12/2026)', () => {
+    const emAberto = (id: string, email: string, valorCents: number, emissao: number, extra: Partial<FaturaCustodia> = {}): FaturaCustodia => ({
+      id,
+      userEmail: email,
+      competencia: '2026-09',
+      quantidadeMoedas: valorCents / 200,
+      moedaIds: [],
+      valorCents,
+      status: 'pendente',
+      dataEmissao: emissao,
+      dataVencimento: emissao + 30 * DIA,
+      dataPagamento: null,
+      formaPagamento: null,
+      paymentIntentId: null,
+      ...extra,
+    })
+
+    it('paga com o saldo a fatura pendente de uma conta que recebeu crédito depois', async () => {
+      estadoSimulado.users['sem_saldo@teste.com'].balance = 2_000
+      estadoSimulado.users['sem_saldo@teste.com'].coins = []
+      estadoSimulado.faturasCustodia = [emAberto('FAT-A', 'sem_saldo@teste.com', 1_000, AGORA - 2 * DIA)]
+
+      const rel = await processarCicloFaturamento(AGORA)
+
+      const fatura = estadoSimulado.faturasCustodia[0]
+      expect(fatura.status).toBe('paga')
+      expect(fatura.formaPagamento).toBe('saldo')
+      expect(estadoSimulado.users['sem_saldo@teste.com'].balance).toBe(1_000)
+      expect(rel.faturasLiquidadasComSaldo).toBeGreaterThanOrEqual(1)
+    })
+
+    it('paga da mais antiga para a mais nova e para quando o saldo não cobre a próxima', async () => {
+      estadoSimulado.users['sem_saldo@teste.com'].balance = 1_200
+      estadoSimulado.users['sem_saldo@teste.com'].coins = []
+      estadoSimulado.faturasCustodia = [
+        emAberto('FAT-NOVA', 'sem_saldo@teste.com', 800, AGORA - 1 * DIA),
+        emAberto('FAT-ANTIGA', 'sem_saldo@teste.com', 800, AGORA - 5 * DIA),
+      ]
+
+      await processarCicloFaturamento(AGORA)
+
+      const porId = (id: string) => estadoSimulado.faturasCustodia?.find((f) => f.id === id)
+      expect(porId('FAT-ANTIGA')?.status).toBe('paga')
+      expect(porId('FAT-NOVA')?.status).toBe('pendente')
+      expect(estadoSimulado.users['sem_saldo@teste.com'].balance).toBe(400)
+    })
+
+    it('não toca na fatura com cobrança em andamento no gateway nem na de quem continua sem saldo', async () => {
+      estadoSimulado.users['sem_saldo@teste.com'].balance = 5_000
+      estadoSimulado.users['sem_saldo@teste.com'].coins = []
+      estadoSimulado.users['com_saldo@teste.com'].balance = 100
+      estadoSimulado.users['com_saldo@teste.com'].coins = []
+      estadoSimulado.faturasCustodia = [
+        emAberto('FAT-PIX', 'sem_saldo@teste.com', 600, AGORA - 3 * DIA, { paymentIntentId: 'INT-1' }),
+        emAberto('FAT-POBRE', 'com_saldo@teste.com', 600, AGORA - 3 * DIA),
+      ]
+
+      await processarCicloFaturamento(AGORA)
+
+      expect(estadoSimulado.faturasCustodia[0].status).toBe('pendente')
+      expect(estadoSimulado.faturasCustodia[1].status).toBe('pendente')
+      expect(estadoSimulado.users['sem_saldo@teste.com'].balance).toBe(5_000)
+      expect(estadoSimulado.users['com_saldo@teste.com'].balance).toBe(100)
+    })
+
+    it('é idempotente: a segunda passada não cobra de novo', async () => {
+      estadoSimulado.users['sem_saldo@teste.com'].balance = 2_000
+      estadoSimulado.users['sem_saldo@teste.com'].coins = []
+      estadoSimulado.faturasCustodia = [emAberto('FAT-A', 'sem_saldo@teste.com', 1_000, AGORA - 2 * DIA)]
+
+      await processarCicloFaturamento(AGORA)
+      await processarCicloFaturamento(AGORA)
+
+      expect(estadoSimulado.users['sem_saldo@teste.com'].balance).toBe(1_000)
+    })
+  })
+
   it('passada sem problema devolve a lista de falhas vazia', async () => {
     expect((await processarCicloFaturamento(AGORA)).falhas).toEqual([])
   })

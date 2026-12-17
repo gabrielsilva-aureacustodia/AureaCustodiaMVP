@@ -1,17 +1,18 @@
 /**
- * O "Saldo dos clientes" é UM número só no Admin (Rogério e Gabriel, 11/12/2026).
+ * O "Saldo dos clientes" é UM número só no Admin, somando TODAS as contas (Rogério e Gabriel, 11 e 15/12/2026).
  *
  * O Financeiro dizia R$ 2.089,30 (221 contas) e a lista de Usuários R$ 2.629,30 (222 contas): a lista somava o `balance` de
- * todas as contas, o Financeiro deixava de fora a conta da própria Áurea (R$ 540,00 de venda das moedas dela). Depois, no
- * mesmo dia, o Gabriel mandou tirar também a conta do CEO. Este arquivo põe as três telas — Financeiro, lista de Usuários
- * e Indicadores — diante do MESMO estado e exige o MESMO número. Se alguém voltar a somar `balance` por conta própria numa
- * tela, aqui quebra.
+ * todas as contas, o Financeiro deixava de fora a conta da própria Áurea. Em 11/12 a solução foi tirar a Áurea e o CEO de
+ * todas as telas — e o Rogério reclamou em 15/12: o dinheiro que ele depositou na Áurea existe de verdade no banco, e
+ * tirá-lo da soma "faz parecer que o dinheiro sumiu". A regra de hoje: nenhuma conta é separada, nenhuma observação de
+ * "contas de fora". Este arquivo põe as três telas — Financeiro, lista de Usuários e Indicadores — diante do MESMO estado e
+ * exige o MESMO número, com a conta da Áurea e a do CEO dentro. Isenção de taxa é outra pergunta e não mexe aqui.
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { periodoMensal } from '@/domain/dre'
-import { ehContaDaAurea, ehContaDaEmpresa, ehContaDoCeo } from '@/domain/isencao'
+import { ehContaDaAurea, ehContaDoCeo } from '@/domain/isencao'
 import { montarKpis } from '@/domain/kpis'
 import { estado, usuario } from '@/domain/testing/fixtures'
 import type { AppState, BuyOrder, Saque } from '@/domain/types'
@@ -55,49 +56,54 @@ function cenario(): AppState {
   return s
 }
 
-describe('saldo dos clientes: Financeiro, Usuários e Indicadores dão o mesmo número', () => {
-  it('as contas da empresa (Áurea e CEO) são reconhecidas pelo e-mail configurado — e só elas', () => {
-    expect(ehContaDaAurea(AUREA)).toBe(true)
-    expect(ehContaDoCeo(CEO)).toBe(true)
-    expect(ehContaDaEmpresa(AUREA)).toBe(true)
-    expect(ehContaDaEmpresa(CEO)).toBe(true)
-    expect(ehContaDaEmpresa('ana@x.com')).toBe(false)
-    expect(ehContaDaEmpresa(null)).toBe(false)
-  })
-
-  it('Financeiro (com o livro), lista de Usuários sem filtro e Indicadores batem ao centavo', () => {
+describe('saldo dos clientes: Financeiro, Usuários e Indicadores dão o mesmo número, com todas as contas', () => {
+  it('Financeiro (com o livro), lista de Usuários sem filtro e Indicadores batem ao centavo — Áurea e CEO dentro', () => {
     const s = cenario()
 
-    const financeiro = saldoDosClientes({ usuarios: s.users, ofertasDeCompra: s.buyOrders, saques: s.saques ?? [], ledger: [], excluir: ehContaDaEmpresa })
+    const financeiro = saldoDosClientes({ usuarios: s.users, ofertasDeCompra: s.buyOrders, saques: s.saques ?? [], ledger: [] })
 
     const linhas = filtrarUsuarios(linhasDeUsuarios(s, {}, new Set(), AGORA), SEM_FILTRO)
     const lista = resumoDeSaldos({
       usuarios: Object.fromEntries(linhas.map((l) => [l.email, { balance: l.saldo }])),
       ofertasDeCompra: s.buyOrders,
       saques: s.saques ?? [],
-      excluir: ehContaDaEmpresa,
     })
 
     const kpis = montarKpis({ state: s, retiradas: [], periodo: periodoMensal(2026, 12), agora: AGORA, historicoDaFila: null, planos: null })
 
-    // 150.000 de disponível (Ana + Bia) + 15.500 de oferta pré-paga + 5.500 de saque a caminho, sem os 54.000 da Áurea
-    // nem os 71.905 do CEO.
-    expect(financeiro.disponivel).toBe(150_000)
+    // 275.905 de disponível (Ana + Bia + Áurea + CEO) + 15.500 de oferta pré-paga + 5.500 de saque a caminho.
+    const somaDeTodasAsContas = Object.values(s.users).reduce((t, u) => t + u.balance, 0)
+    expect(somaDeTodasAsContas).toBe(275_905)
+    expect(financeiro.disponivel).toBe(somaDeTodasAsContas)
     expect(financeiro.emReserva).toBe(21_000)
-    expect(financeiro.total).toBe(171_000)
+    expect(financeiro.total).toBe(296_905)
     expect(lista.total).toBe(financeiro.total)
     expect(kpis.contas.saldoTotal).toBe(financeiro.total)
 
-    // O que ficou de fora está dito, e a soma por fora chega ao saldo de todas as contas.
-    expect(financeiro.fora).toEqual({ contas: 2, disponivel: 54_000 + 71_905 })
-    expect(lista.fora).toEqual(financeiro.fora)
-    const somaDeTodasAsContas = Object.values(s.users).reduce((t, u) => t + u.balance, 0)
-    expect(financeiro.disponivel + financeiro.fora.disponivel).toBe(somaDeTodasAsContas)
-
-    // Contagem de contas com saldo: as da empresa não são clientes.
-    expect(kpis.contas.comSaldo).toBe(2)
+    // Contas com saldo: todas as que têm dinheiro, as duas da empresa inclusive.
+    expect(kpis.contas.comSaldo).toBe(4)
     expect(kpis.contas.total).toBe(5)
-    expect(financeiro.contas).toBe(3)
+    expect(financeiro.contas).toBe(5)
+  })
+
+  it('o resumo não tem mais "contas de fora": não existe separação nem observação sobre Áurea ou CEO', () => {
+    const s = cenario()
+    const r = resumoDeSaldos({ usuarios: s.users, ofertasDeCompra: s.buyOrders, saques: s.saques ?? [] })
+    expect('fora' in r).toBe(false)
+    expect(Object.keys(linhasDeUsuarios(s, {}, new Set(), AGORA)[0])).not.toContain('contaDaEmpresa')
+  })
+
+  it('o livro-razão também soma todas as contas: a diferença a explicar considera a Áurea e o CEO', () => {
+    const s = cenario()
+    const lancamento = (userEmail: string, valor: number) => ({ userEmail, tipo: 'deposito', valor, sinal: 1 }) as unknown as import('@/domain/ledger').LedgerEntry
+    const r = saldoDosClientes({
+      usuarios: s.users,
+      ofertasDeCompra: [],
+      saques: [],
+      ledger: [lancamento('ana@x.com', 100_000), lancamento('bia@x.com', 50_000), lancamento(AUREA, 54_000), lancamento(CEO, 71_905)],
+    })
+    expect(r.reconciliacao.somaDosLancamentos).toBe(275_905)
+    expect(r.reconciliacao.diferencaAExplicar).toBe(0)
   })
 
   it('lista filtrada soma só as contas filtradas — e a reserva só de quem está nela', () => {
@@ -107,7 +113,6 @@ describe('saldo dos clientes: Financeiro, Usuários e Indicadores dão o mesmo n
       usuarios: Object.fromEntries(linhas.map((l) => [l.email, { balance: l.saldo }])),
       ofertasDeCompra: s.buyOrders,
       saques: s.saques ?? [],
-      excluir: ehContaDaEmpresa,
     })
     expect(r.contas).toBe(1)
     expect(r.disponivel).toBe(50_000)
@@ -116,25 +121,10 @@ describe('saldo dos clientes: Financeiro, Usuários e Indicadores dão o mesmo n
     expect(r.total).toBe(55_500)
   })
 
-  it('a linha de cada conta da empresa vem marcada, para a tabela dizer que ela fica fora', () => {
-    const linhas = linhasDeUsuarios(cenario(), {}, new Set(), AGORA)
-    expect(linhas.filter((l) => l.contaDaEmpresa === 'aurea').map((l) => l.email)).toEqual([AUREA])
-    expect(linhas.filter((l) => l.contaDaEmpresa === 'ceo').map((l) => l.email)).toEqual([CEO])
-    expect(linhas.filter((l) => l.contaDaEmpresa === null)).toHaveLength(3)
-  })
-
-  it('sem conta da empresa configurada, ninguém é excluído e o número é a soma de todas as contas', () => {
-    for (const v of VARIAVEIS) delete process.env[v]
-    const s = cenario()
-    const r = resumoDeSaldos({ usuarios: s.users, ofertasDeCompra: s.buyOrders, saques: s.saques ?? [], excluir: ehContaDaEmpresa })
-    expect(r.fora).toEqual({ contas: 0, disponivel: 0 })
-    expect(r.disponivel).toBe(275_905)
-  })
-
-  it('tirar a conta do CEO do saldo não tira a isenção nem cria taxa: é só apresentação', () => {
-    // Uma conta pode estar fora do "Saldo dos clientes" e ainda assim ser comum nas taxas (o CEO paga comissão com
-    // clientes). Aqui só se garante que as duas perguntas continuam separadas.
-    expect(ehContaDaEmpresa(CEO)).toBe(true)
+  it('a isenção de taxa continua das duas contas, sem relação com o saldo', () => {
+    expect(ehContaDaAurea(AUREA)).toBe(true)
+    expect(ehContaDoCeo(CEO)).toBe(true)
     expect(ehContaDaAurea(CEO)).toBe(false)
+    expect(ehContaDoCeo('ana@x.com')).toBe(false)
   })
 })

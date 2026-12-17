@@ -57,6 +57,7 @@ import { WizardSteps } from '@/components/custody/WizardSteps'
 import { PainelPagamento } from '@/components/pagamento/PainelPagamento'
 import { ResumoDoPagamentoDoEnvio } from '@/components/envios/ResumoDoPagamentoDoEnvio'
 import { LinhaCustodiaNaCompra } from '@/components/market/LinhaCustodiaNaCompra'
+import { podeAnunciarFreteGratis } from '@/domain/frete-gratis'
 import { ehIsentoDeCustodia } from '@/domain/isencao'
 import {
   consultarCepEnvio,
@@ -566,6 +567,19 @@ export default function EnviosPage(): ReactNode {
     }
   }, [precisaCotarFrete, wizard.protocolo, modalidadeFrete, tentativaCotacao])
 
+  /** Frete grátis sem mais nada a pagar: o servidor debita zero, marca o frete como pago e emite a etiqueta. */
+  const gerarEtiquetaGratis = useCallback(async () => {
+    const protocolo = wizard.protocolo
+    if (!protocolo || emitindoEtiqueta) return
+    setEmitindoEtiqueta(true)
+    try {
+      await run(() => pagarFreteComSaldo(protocolo))
+      await refresh()
+    } finally {
+      setEmitindoEtiqueta(false)
+    }
+  }, [run, refresh, wizard.protocolo, emitindoEtiqueta])
+
   /** Repete a emissão da etiqueta de um frete já pago, quando os Correios falharam na hora. */
   const emitirEtiqueta = useCallback(async () => {
     const protocolo = wizard.protocolo
@@ -614,6 +628,15 @@ export default function EnviosPage(): ReactNode {
               </svg>
               Dados do envio
             </h3>
+
+            {/* Frete grátis no 1º envio, até 31/12/2026: só um aviso — quem concede é o servidor, ao cotar. */}
+            {podeAnunciarFreteGratis(state, session, Date.now()) ? (
+              <div className="note" data-testid="anuncio-frete-gratis">
+                <span>
+                  <b>Frete grátis no seu primeiro envio.</b> Até 31/12, quem ainda não enviou moedas não paga o frete dos Correios — o Real Olímpico paga.
+                </span>
+              </div>
+            ) : null}
 
             <label className="field-lbl" htmlFor="envio-tipo">
               Tipo de moeda
@@ -1121,8 +1144,8 @@ export default function EnviosPage(): ReactNode {
                   </div>
                   {envio.frete && (
                     <div className="sr">
-                      <span className="k">Frete pago ({envio.frete.modalidade})</span>
-                      <span className="v">{brl(envio.frete.valorCents)}</span>
+                      <span className="k">{envio.frete.patrocinio ? `Frete (${envio.frete.modalidade})` : `Frete pago (${envio.frete.modalidade})`}</span>
+                      <span className="v">{envio.frete.patrocinio ? 'Grátis' : brl(envio.frete.valorCents)}</span>
                     </div>
                   )}
                 </div>
@@ -1161,7 +1184,7 @@ export default function EnviosPage(): ReactNode {
                     <path d="M12 3l9 16H3z" />
                     <path d="M12 10v4M12 17v.5" />
                   </svg>
-                  Frete de {brl(envio.frete.valorCents)} pago. A etiqueta dos Correios ainda não foi
+                  {envio.frete.patrocinio ? 'Frete grátis concedido.' : `Frete de ${brl(envio.frete.valorCents)} pago.`} A etiqueta dos Correios ainda não foi
                   emitida — os Correios não responderam na hora. O pagamento está garantido: peça a
                   etiqueta de novo.
                 </div>
@@ -1330,6 +1353,7 @@ export default function EnviosPage(): ReactNode {
                       primeiroMesCents={freteDoEnvio.primeiroMesCents}
                       primeiroMesJaPago={freteDoEnvio.primeiroMesJaPago}
                       totalCents={freteDoEnvio.totalCents}
+                      freteGratis={freteDoEnvio.freteGratis}
                     />
                     <div className="summary-box passo-resumo">
                       <div className="sr">
@@ -1342,9 +1366,11 @@ export default function EnviosPage(): ReactNode {
                       </div>
                     </div>
                     <p className="campo-dica">
-                      {freteDoEnvio.acrescimoCents
-                        ? 'O frete é o preço do contrato dos Correios mais a taxa de postagem do Real Olímpico.'
-                        : 'O frete é o preço do contrato dos Correios, sem margem do Real Olímpico.'}{' '}
+                      {freteDoEnvio.freteGratis
+                        ? 'Neste envio o frete dos Correios é por nossa conta.'
+                        : freteDoEnvio.acrescimoCents
+                          ? 'O frete é o preço do contrato dos Correios mais a taxa de postagem do Real Olímpico.'
+                          : 'O frete é o preço do contrato dos Correios, sem margem do Real Olímpico.'}{' '}
                       Pago o envio, a etiqueta
                       oficial sai na hora e você posta em qualquer agência sem pagar nada no balcão.
                       {freteDoEnvio.primeiroMesJaPago
@@ -1352,6 +1378,18 @@ export default function EnviosPage(): ReactNode {
                         : ' Se alguma moeda for recusada na análise, o 1º mês de custódia dela volta para o seu saldo.'}
                     </p>
 
+                    {freteDoEnvio.totalCents === 0 ? (
+                      // Frete grátis e nada mais a pagar (1º mês já pago, ou conta isenta de custódia): não há cobrança,
+                      // só a etiqueta. O servidor debita zero e emite — a mesma ação do pagamento com saldo.
+                      <button
+                        type="button"
+                        className="btn btn-gold btn-link-cheio"
+                        disabled={emitindoEtiqueta}
+                        onClick={() => void gerarEtiquetaGratis()}
+                      >
+                        {emitindoEtiqueta ? 'Emitindo etiqueta…' : 'Gerar etiqueta grátis dos Correios'}
+                      </button>
+                    ) : (
                     <PainelPagamento
                       // Trocar PAC/SEDEX muda o valor: a chave descarta um Pix aberto para o valor anterior.
                       key={`${envio.protocolo}-${freteDoEnvio.modalidade}-${freteDoEnvio.totalCents}`}
@@ -1375,6 +1413,7 @@ export default function EnviosPage(): ReactNode {
                       // cartão): reler o estado é o que faz a tela trocar para "Imprimir etiqueta".
                       aoConcluir={() => void refresh()}
                     />
+                    )}
                   </>
                 ) : null}
 

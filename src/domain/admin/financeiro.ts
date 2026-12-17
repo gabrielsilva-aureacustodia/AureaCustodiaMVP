@@ -160,13 +160,8 @@ export interface ResumoDeSaldos {
   /** Dinheiro que saiu do disponível e ainda não terminou o caminho: ofertas pré-pagas + saques a caminho. */
   emReserva: Cents
   reservas: { ofertasPrePagas: Cents; saquesACaminho: Cents }
-  /** `disponivel + emReserva`: o dinheiro de terceiros que a Áurea guarda. */
+  /** `disponivel + emReserva`: todo o dinheiro que está dentro do site, de qualquer conta. */
   total: Cents
-  /**
-   * O que ficou de fora da soma (as contas da própria empresa, a da Áurea e a do CEO): quantas contas e quanto elas
-   * têm, para a tela poder dizer "o resto está aqui" e quem somar tudo por fora chegar ao mesmo número.
-   */
-  fora: { contas: number; disponivel: Cents }
 }
 
 export interface SaldoDosClientes extends ResumoDeSaldos {
@@ -196,22 +191,20 @@ const LINHAS_DA_RECONCILIACAO: ReadonlyArray<{ chave: string; rotulo: string; ti
 ]
 
 /**
- * O dinheiro dos clientes dentro da Áurea, em duas partes — disponível e em reserva — sem o livro-razão.
+ * O dinheiro que está dentro do site, em duas partes — disponível e em reserva — sem o livro-razão.
  *
- * `excluir` tira da soma as contas que não são de cliente (a da própria Áurea e a do CEO): o dinheiro delas não é de
- * terceiros. A do CEO saiu em 11/12/2026, por decisão do Gabriel; as outras contas da equipe continuam dentro. Reserva só
- * conta de quem está em `usuarios` (a lista de Usuários filtrada passa só as contas filtradas), e `fora` devolve o que
- * foi deixado de lado.
+ * É a soma de TODAS as contas, sem separar ninguém: a da Áurea e a do CEO também são contas do site, e o dinheiro que
+ * elas depositaram existe de verdade no banco (Rogério, 15/12/2026: "é saldo de cliente, não pode ter separado Áurea,
+ * separado Rogério"). Em 11/12/2026 as duas foram tiradas desta soma e a conta deixou de refletir a realidade; esta função
+ * voltou a somar tudo, e o teste `saldo-unico.test.ts` vigia. Reserva só conta de quem está em `usuarios` (a lista de
+ * Usuários filtrada passa só as contas filtradas).
  */
 export function resumoDeSaldos(entrada: {
   usuarios: Readonly<Record<string, { balance: Cents }>>
   ofertasDeCompra: ReadonlyArray<{ buyer: string; modalidade?: string; pagoAntecipadoCents?: Cents }>
   saques: readonly Saque[]
-  excluir?: (email: string) => boolean
 }): ResumoDeSaldos {
-  const excluida = entrada.excluir ?? (() => false)
-  const todas = Object.keys(entrada.usuarios)
-  const emails = todas.filter((e) => !excluida(e))
+  const emails = Object.keys(entrada.usuarios)
   const doConjunto = new Set(emails)
   const disponivel = emails.reduce((s, e) => s + entrada.usuarios[e].balance, 0)
   const ofertasPrePagas = entrada.ofertasDeCompra
@@ -220,14 +213,12 @@ export function resumoDeSaldos(entrada: {
   const saquesACaminho = entrada.saques
     .filter((s) => (s.status === 'solicitado' || s.status === 'em_processamento') && doConjunto.has(s.userEmail))
     .reduce((s, x) => s + x.valorTotal, 0)
-  const deFora = todas.filter(excluida)
   return {
     contas: emails.length,
     disponivel,
     emReserva: ofertasPrePagas + saquesACaminho,
     reservas: { ofertasPrePagas, saquesACaminho },
     total: disponivel + ofertasPrePagas + saquesACaminho,
-    fora: { contas: deFora.length, disponivel: deFora.reduce((s, e) => s + entrada.usuarios[e].balance, 0) },
   }
 }
 
@@ -237,13 +228,11 @@ export function saldoDosClientes(entrada: {
   ofertasDeCompra: ReadonlyArray<{ buyer: string; modalidade?: string; pagoAntecipadoCents?: Cents }>
   saques: readonly Saque[]
   ledger: readonly LedgerEntry[]
-  excluir?: (email: string) => boolean
 }): SaldoDosClientes {
-  const fora = entrada.excluir ?? (() => false)
   const resumo = resumoDeSaldos(entrada)
   const disponivel = resumo.disponivel
 
-  const doLivro = entrada.ledger.filter((l) => !fora(l.userEmail))
+  const doLivro = entrada.ledger
   const linhas: LinhaDeReconciliacao[] = LINHAS_DA_RECONCILIACAO.map((def) => ({
     chave: def.chave,
     rotulo: def.rotulo,

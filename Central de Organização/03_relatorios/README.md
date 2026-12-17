@@ -4,6 +4,9 @@ Três famílias. **(a) Manutenção 17–18/11:** para cada frente há cinco rel
 
 **72 arquivos.** Todos são **cópias**: o original continua no lugar e é o que vale (o bloco RETOMADA de cada chat aponta o caminho antigo; mover quebraria isso). Se a cópia e o original divergirem, vale o original.
 
+## Atualização 17/12/2026
+`relatorios-gerais/2026-12-17--RELATORIO_CORRECOES_1_PAGINA.pdf` e `.html` (cópias de `docs/diario/2026-12-17/`): a página única da manutenção de 17/12 (saldo único, isenção só CEO/Áurea, fatura de dezembro, frete grátis no 1º envio, conferência dos chats de novembro). O anterior, de 11/12, está em `docs/diario/2026-12-11/`.
+
 ### `auditorias-e-checkups/` (6 arquivos)
 
 | Arquivo | Caminho original (manda) | O que é | Tarefa |

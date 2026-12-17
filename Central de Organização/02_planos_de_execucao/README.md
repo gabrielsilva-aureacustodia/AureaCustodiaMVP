@@ -228,3 +228,6 @@ Novo na raiz: `TAREFA_GRANDE_PENDENTE__TUDO_DE_EMAIL_23-11.md` — documento ún
 
 ## Atualização 22/11/2026 (22:20)
 Nenhum plano novo; o que sobra é a TAREFA GRANDE de e-mail (23/11).
+
+## Atualização 17/12/2026
+`manutencao-2026-12/2026-12-17--MD_EXECUCAO--correcoes-saldo-isencao-frete.md` (cópia de `docs/manutencao-2026-12/MD_EXECUCAO_2026-12-17--correcoes-saldo-isencao-frete.md`, que é o que manda): pedidos do Gabriel e do Rogério, o que foi feito item a item, conferência dos chats de novembro e roteiro de publicação.

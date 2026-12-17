@@ -459,7 +459,8 @@ export async function desconsiderarEnviosVencidos(agora: Timestamp = Date.now())
         if (!liberados.has(e.protocolo)) continue
         // Conferido de novo dentro da transação: o rastreio pode ter marcado a postagem no meio.
         if (!envioVenceuPrazoDePostagem(e, agora)) continue
-        const comFrete = e.frete?.status === 'pago'
+        // Frete grátis do 1º envio (17/12/2026) não tem dinheiro do cliente para voltar: o texto não pode dizer que voltou.
+        const comFrete = e.frete?.status === 'pago' && !e.frete.patrocinio
         const comPrimeiroMes = primeiroMesEntraNaDevolucaoAutomatica(s, e) && temPrimeiroMesPago(s, e)
         const r = desconsiderarEnvio(
           s,

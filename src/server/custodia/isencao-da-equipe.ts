@@ -8,30 +8,24 @@
 import 'server-only'
 
 import type { UserEmail } from '@/domain/types'
-import { carregarMembro } from '@/server/admin/acesso'
+import { ehIsentoDeCustodia } from '@/domain/isencao'
 import { getState } from '@/server/state'
 import { vendedoresComPendencia } from '@/domain/bloqueio-por-debito'
 
 /**
  * Avalia se uma conta pode ser bloqueada por pendência de custódia.
  *
- * Segue a mesma diretriz de `contaDesativada` em `src/server/admin/situacao.ts`:
- * contas reconhecidas por `carregarMembro` (membros da tabela, bootstrap do
- * ambiente e contas do seed) pertencem à equipe e ficam isentas do bloqueio no
- * ambiente de teste ("nada tranca a equipe para fora").
+ * ATÉ 17/12/2026 toda conta da equipe (membros do painel, `AUREA_ADMIN_EMAILS` e contas do seed) era isenta do bloqueio —
+ * uma terceira isenção, além das duas que valem. O Gabriel decidiu em 17/12/2026 que só a conta da Áurea e a do CEO
+ * (Rogério) têm isenção de custódia, para ninguém ficar com regra especial: cliente, sócio ou equipe, quem tem moeda e
+ * não paga a custódia fica travado como qualquer outro. Quem responde "esta conta é isenta?" é `ehIsentoDeCustodia`
+ * (`src/domain/isencao.ts`), a mesma pergunta que o domínio faz ao cobrar e ao travar a moeda.
  *
- * Qualquer exceção na consulta é tratada como isenção (retorna false / liberado)
- * para que instabilidade técnica nunca cause bloqueio indevido.
+ * Continua `async` só para os chamadores não mudarem; não há mais consulta nenhuma.
  */
 export async function contaBloqueavel(email: UserEmail): Promise<boolean> {
   if (!email) return false
-  try {
-    const membro = await carregarMembro(email)
-    return membro === null
-  } catch (err) {
-    console.error('[custodia] falha ao checar membro da equipe; liberando por segurança:', err)
-    return false
-  }
+  return !ehIsentoDeCustodia(email)
 }
 
 /**

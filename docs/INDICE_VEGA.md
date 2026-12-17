@@ -15,6 +15,7 @@ Verificado:     estrutura, migrations, commits e docs listados abaixo foram lido
 - **O que é:** custódia física de moedas comemorativas olímpicas (cofre, recibo com hash SHA-256), marketplace entre clientes e, no futuro, crédito com garantia. Opera com gente real e dinheiro real (Mercado Pago, saques, faturas de custódia, NFS-e).
 - **Stack:** Next.js 15 (App Router) + React 19 + TypeScript strict, Supabase (Postgres + Auth), Vercel (gru1). Site: https://realolimpico.com.br.
 - **Regra de ouro das camadas:** `src/domain` puro → `src/server` só servidor → `src/app` rotas → `src/components` UI. Nada de `@/server/*` em Client Component. Toda mutação passa por `mutateState()` dentro de Server Action.
+- **17/12/2026:** saldo dos clientes é um número só (Áurea e CEO dentro); só Áurea e CEO têm isenção; frete grátis no 1º envio até 31/12 (`src/domain/frete-gratis.ts`); cron quita fatura em aberto com saldo. MD: `docs/manutencao-2026-12/MD_EXECUCAO_2026-12-17--correcoes-saldo-isencao-frete.md`.
 - **Último marco:** 05/11/2026 PWA instalável (`2b48b04`); 03/11 custódia numa regra só (`b6f253e`); 31/10 Atendimento ao cliente (migration 048).
 - **Estado do Git hoje:** `main` = `origin/main`, nenhuma branch por mesclar, um único worktree. Não commitados: `.claude/launch.json` (só reformatado + entradas de preview) e arquivos de `docs/polimento/**` e `.agents/` (ver seção 9).
 - **Onde está o resto do estado vivo:** `docs/diario/execucoes/ESTADO-GERAL-2026-11-09--MD_EXECUCAO.md` (bloco RETOMADA, próximo ato, pendências).

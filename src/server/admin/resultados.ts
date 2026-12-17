@@ -10,8 +10,8 @@ import 'server-only'
 
 import { saldoDosClientes, somarColunasDeDinheiro, resumirFinanceiro, type ResumoFinanceiro, type SaldoDosClientes } from '@/domain/admin/financeiro'
 import { ETAPAS_DA_BANCADA } from '@/domain/admin/bancada'
+import { resumoDoFretePatrocinado } from '@/domain/frete-gratis'
 import { envioCancelado } from '@/domain/envios'
-import { ehContaDaEmpresa } from '@/domain/isencao'
 import type { PeriodoEscolhido } from '@/domain/admin/periodo'
 import { ehEmailProtegido, emailsDaLista, normalizarEmail } from '@/domain/admin/permissoes'
 import { primeirasVendasDe } from '@/domain/admin/uso'
@@ -66,8 +66,10 @@ export interface DadosFinanceiro {
   resumo: ResumoFinanceiro
   cadeiaOk: boolean
   semBanco: boolean
-  /** O dinheiro dos clientes que a Áurea guarda, e a conta que o fecha (22/11/2026). */
+  /** O dinheiro que está dentro do site (todas as contas), e a conta que o fecha (22/11/2026). */
   saldoClientes: SaldoDosClientes
+  /** Frete grátis do 1º envio (17/12/2026): quantos e quanto a Áurea pagou aos Correios no lugar dos clientes. */
+  fretePatrocinado: { envios: number; custoCents: Cents }
   /** `null` enquanto o relatório `recebimentos-gateway` (frente B, B3) não existir. */
   recebimentos: RecebimentosGateway | null
 }
@@ -98,13 +100,13 @@ export async function carregarFinanceiro(p: PeriodoEscolhido): Promise<DadosFina
     resumo: resumirFinanceiro({ ledger: completa.ledger, saques: state.saques ?? [], faturas: state.faturasCustodia ?? [], periodo: p.periodo }),
     cadeiaOk: completa.cadeiaOk,
     semBanco: completa.semBanco,
-    // As contas da própria empresa (Áurea e CEO) ficam de fora: o dinheiro delas não é de terceiros.
+    fretePatrocinado: resumoDoFretePatrocinado(state.envios),
+    // Todas as contas entram, a da Áurea e a do CEO também: o dinheiro delas está dentro do site e existe no banco (15/12/2026).
     saldoClientes: saldoDosClientes({
       usuarios: state.users,
       ofertasDeCompra: state.buyOrders,
       saques: state.saques ?? [],
       ledger: completa.ledger,
-      excluir: ehContaDaEmpresa,
     }),
     recebimentos,
   }

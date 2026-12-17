@@ -26,7 +26,6 @@ import {
 import { ACCOUNTS } from '@/domain/constants'
 import { verificarStatusFatura } from '@/domain/custody'
 import { custodiaDoPlanoPagaAte } from '@/domain/custodia-do-cliente'
-import { ehContaDaEmpresa } from '@/domain/isencao'
 import { posicaoNaFila, type InfoPosicaoFila } from '@/domain/market'
 import { resumoDaConta, statementTotals, userStatement, type ResumoDaConta, type StatementRow, type StatementTotals } from '@/domain/statement'
 import type {
@@ -129,8 +128,8 @@ export interface DadosListaUsuarios {
   total: number
   semBanco: boolean
   /**
-   * O saldo das contas da lista, pela MESMA função do Financeiro (`resumoDeSaldos`): a conta da Áurea fica de fora e a
-   * reserva (oferta pré-paga, saque a caminho) entra. Sem filtro, é o número do cartão "Saldo dos clientes" de lá.
+   * O saldo das contas da lista, pela MESMA função do Financeiro (`resumoDeSaldos`): todas as contas entram, e a
+   * reserva (oferta pré-paga, saque a caminho) também. Sem filtro, é o número do cartão "Saldo dos clientes" de lá.
    */
   saldos: ResumoDeSaldos
 }
@@ -143,7 +142,6 @@ export async function carregarListaDeUsuarios(filtro: FiltroUsuarios, agora: num
     usuarios: Object.fromEntries(linhas.map((l) => [l.email, { balance: l.saldo }])),
     ofertasDeCompra: state.buyOrders,
     saques: state.saques ?? [],
-    excluir: ehContaDaEmpresa,
   })
   return { linhas, total: todas.length, semBanco: !bancoConfigurado(), saldos }
 }

@@ -11,7 +11,7 @@
  * moedas dela vêm de contas do seed (nunca um código de moeda duplicado).
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 // A confirmação por senha tem testes próprios (reautenticacao*.test.ts); aqui a ação roda já confirmada.
@@ -423,8 +423,30 @@ describe('o que continua liberado para a conta com pendência', () => {
   })
 })
 
-describe('conta da equipe fica isenta', () => {
-  it('sócio do seed com fatura atrasada vende, retira e tem o anúncio casado', async () => {
+describe('só a conta da Áurea e a do CEO são isentas do bloqueio (17/12/2026)', () => {
+  // O e-mail do CEO é variável de ambiente: sem desfazer, ela vazaria para os testes seguintes e faria da conta de teste
+  // um CEO isento de custódia (foi o que quebrou o bloco "moeda COMPRADA" na primeira rodada).
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('conta da EQUIPE, que antes era isenta, com fatura atrasada fica travada como qualquer cliente', async () => {
+    const livres = availableCoinsForSell(await getState(), (await getState()).users[ROGERIO], BANDEIRA)
+    expect(livres.length).toBeGreaterThanOrEqual(3)
+    await criarPendencia(ROGERIO)
+
+    getSessionEmail.mockResolvedValue(ROGERIO)
+    const oferta = await publishOffer([livres[0].id], 90_000, '')
+    expect(oferta.ok).toBe(false)
+    const retirada = await solicitarRetirada(livres[2].id, 'comum', ENDERECO)
+    expect(retirada.ok).toBe(false)
+
+    const situacao = await situacaoDoBloqueioPorPendencia()
+    expect(situacao.minhaContaBloqueada).toBe(true)
+  })
+
+  it('a conta do CEO (configurada por variável) com fatura atrasada vende, retira e tem o anúncio casado', async () => {
+    vi.stubEnv('AUREA_CONTA_CEO_EMAIL', ROGERIO)
     const livres = availableCoinsForSell(await getState(), (await getState()).users[ROGERIO], BANDEIRA)
     expect(livres.length).toBeGreaterThanOrEqual(3)
     await criarPendencia(ROGERIO)
@@ -453,7 +475,7 @@ describe('conta da equipe fica isenta', () => {
     expect(s.trades[s.trades.length - 1].seller).toBe(ROGERIO)
   })
 
-  it('situacaoDoBloqueioPorPendencia marca e lista o cliente fora da equipe', async () => {
+  it('situacaoDoBloqueioPorPendencia marca e lista o cliente com pendência', async () => {
     const [moeda] = await moedasDoCliente()
     await publicarComo(CLIENTE, [moeda.id], 90_000)
     await criarPendencia(CLIENTE)
@@ -462,17 +484,6 @@ describe('conta da equipe fica isenta', () => {
     const situacao = await situacaoDoBloqueioPorPendencia()
     expect(situacao.minhaContaBloqueada).toBe(true)
     expect(situacao.vendedoresPausados).toContain(CLIENTE)
-  })
-
-  it('checagem de equipe que falha libera o cliente com pendência', async () => {
-    vi.mocked(carregarMembro).mockRejectedValue(new Error('banco fora'))
-    const moedas = await moedasDoCliente()
-    await criarPendencia(CLIENTE)
-
-    const oferta = await publishOffer([moedas[0].id], 90_000, '')
-    expect(oferta.ok).toBe(true)
-    const retirada = await solicitarRetirada(moedas[1].id, 'comum', ENDERECO)
-    expect(retirada.ok).toBe(true)
   })
 })
 

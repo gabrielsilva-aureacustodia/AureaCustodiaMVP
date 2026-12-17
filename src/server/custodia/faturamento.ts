@@ -32,6 +32,7 @@ export interface RelatorioCicloFaturamento {
   competencia: string
   totalProcessados: number
   faturasGeradas: number
+  /** Inclui as faturas já em aberto que o saldo passou a cobrir (17/12/2026), além das que nasceram pagas. */
   faturasLiquidadasComSaldo: number
   faturasPendentes: number
   usuariosInadimplentes: number
@@ -176,6 +177,20 @@ function cobrarConta(
     resultado.faturasGeradas++
     if (nova.status === 'paga') resultado.faturasLiquidadasComSaldo++
     else resultado.faturasPendentes++
+  }
+
+  // Faturas que JÁ estavam em aberto e que o saldo de hoje cobre (17/12/2026). O débito automático só rodava na
+  // emissão: quem não tinha saldo no dia ficava com a fatura pendente para sempre, mesmo depois de a equipe
+  // creditar o pagamento dele (o caso de 12/12, em que o Rogério lançou R$ 20,00 para pagar a custódia de dezembro
+  // e a fatura seguiu pendente, com a moeda travada e o saldo parado). Da mais antiga para a mais nova, e só
+  // enquanto o saldo cobre a próxima; fatura com cobrança em andamento no gateway (Pix/cartão) não se mexe, para
+  // não pagar duas vezes.
+  const emAberto = s.faturasCustodia
+    .filter((f) => f.userEmail === email && (f.status === 'pendente' || f.status === 'atrasada') && !f.paymentIntentId)
+    .sort((x, y) => x.dataEmissao - y.dataEmissao)
+  for (const f of emAberto) {
+    if (user.balance < f.valorCents) break
+    if (pagarFaturaComSaldoNoEstado(s, email, f.id, agora).ok) resultado.faturasLiquidadasComSaldo++
   }
 
   // 2. Atualização de status das faturas deste usuário e conferência de inadimplência

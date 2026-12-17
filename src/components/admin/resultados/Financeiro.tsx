@@ -91,7 +91,7 @@ export function Financeiro({
         <Indicador
           rotulo="Saldo dos clientes"
           valor={dinheiro(saldoClientes.total)}
-          detalhe={`Dinheiro dos clientes que o Real Olímpico guarda (não é receita). Disponível ${dinheiro(saldoClientes.disponivel)} · em reserva ${dinheiro(saldoClientes.emReserva)} · ${numero(saldoClientes.contas)} conta(s)${saldoClientes.fora.contas ? ` · fora: contas da empresa (Áurea e CEO) ${dinheiro(saldoClientes.fora.disponivel)}` : ''}`}
+          detalhe={`Dinheiro dos clientes que o Real Olímpico guarda (não é receita). Disponível ${dinheiro(saldoClientes.disponivel)} · em reserva ${dinheiro(saldoClientes.emReserva)} · ${numero(saldoClientes.contas)} conta(s)`}
           tom="ouro"
         />
         <Indicador rotulo="Receita bruta" valor={dinheiro(dre.totais.receitaBruta)} detalhe={`${dre.periodo.rotulo} · o que o Real Olímpico ganhou: comissões + custódia paga + tarifas`} />
@@ -106,6 +106,11 @@ export function Financeiro({
           rotulo="Custódia faturada"
           valor={dinheiro(resumo.custodiaFaturada.valor)}
           detalhe={`${numero(resumo.custodiaFaturada.faturas)} fatura(s) emitida(s) · ${dinheiro(resumo.custodiaFaturada.pago)} já paga(s)`}
+        />
+        <Indicador
+          rotulo="Frete grátis (custo da Áurea)"
+          valor={dinheiro(dados.fretePatrocinado.custoCents)}
+          detalhe={`${numero(dados.fretePatrocinado.envios)} primeiro(s) envio(s) até 31/12 · preço puro do contrato, pago pela Áurea na fatura dos Correios`}
         />
         <Indicador
           rotulo="Saques pagos"
@@ -192,17 +197,6 @@ export function Financeiro({
                   <td><b>Saldo dos clientes (disponível + em reserva)</b></td>
                   <td className="adm-num"><b>{dinheiro(saldoClientes.total)}</b></td>
                 </tr>
-                {saldoClientes.fora.contas ? (
-                  <tr>
-                    <td>
-                      Contas da própria empresa — Áurea e CEO (fora do saldo dos clientes)
-                      <div className="adm-fraco">
-                        O dinheiro delas é da empresa, não de terceiros. Somando as {numero(saldoClientes.contas + saldoClientes.fora.contas)} contas, os saldos dão {dinheiro(saldoClientes.disponivel + saldoClientes.fora.disponivel)} — a soma da coluna Saldo na exportação “Contas”.
-                      </div>
-                    </td>
-                    <td className="adm-num">{dinheiro(saldoClientes.fora.disponivel)}</td>
-                  </tr>
-                ) : null}
               </tbody>
             </table>
           </TabelaRolavel>

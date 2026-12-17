@@ -36,13 +36,11 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
   const dados = await carregarListaDeUsuarios(filtro)
   const inadimplentes = dados.linhas.filter((l) => l.inadimplente).length
   const semCadastro = dados.linhas.filter((l) => !l.comCadastro).length
-  // O saldo vem da mesma função do Financeiro (domain/admin/financeiro.ts, `resumoDeSaldos`): somar `l.saldo` aqui
-  // incluía a conta da Áurea e dava R$ 540,00 a mais que o cartão "Saldo dos clientes" de lá. As contas da empresa
-  // (Áurea e CEO) ficam de fora e o cartão diz quanto elas somam.
+  // O saldo vem da mesma função do Financeiro (domain/admin/financeiro.ts, `resumoDeSaldos`), que soma TODAS as contas — a da
+  // Áurea e a do CEO também. Sem observação de "contas de fora": é um número só (Rogério, 15/12/2026).
   const { saldos } = dados
-  const escopo = dados.linhas.length === dados.total ? 'contas de clientes' : 'contas de clientes na lista'
+  const escopo = dados.linhas.length === dados.total ? 'contas' : 'contas na lista'
   const reserva = saldos.emReserva > 0 ? ` · disponível ${dinheiro(saldos.disponivel)} + em reserva ${dinheiro(saldos.emReserva)}` : ''
-  const deFora = saldos.fora.contas > 0 ? ` · fora: contas da empresa (Áurea e CEO), ${dinheiro(saldos.fora.disponivel)}` : ''
 
   return (
     <>
@@ -61,7 +59,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
           href={inadimplentes && !filtro.inadimplente ? '/admin/usuarios?inadimplente=1' : undefined}
         />
         <Indicador rotulo="Cadastro incompleto" valor={numero(semCadastro)} tom={semCadastro ? 'atencao' : 'ok'} detalhe="na lista abaixo" href={semCadastro && filtro.cadastro !== 'sem' ? '/admin/usuarios?cadastro=sem' : undefined} />
-        <Indicador rotulo="Saldo dos clientes" valor={dinheiro(saldos.total)} tom="ouro" detalhe={`${numero(saldos.contas)} ${escopo}${reserva}${deFora}`} />
+        <Indicador rotulo="Saldo dos clientes" valor={dinheiro(saldos.total)} tom="ouro" detalhe={`${numero(saldos.contas)} ${escopo}${reserva}`} />
       </div>
 
       <Secao id="usuarios-lista" titulo="Contas" descricao="Clique no nome para abrir a ficha completa: cadastro, financeiro, acervo, mercado, logística, atividade e notas.">

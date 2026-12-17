@@ -213,7 +213,8 @@ export function derivarLancamentos(ctx: ContextoDerivacao): Derivado {
   const enviosAntes = new Map((antes.envios ?? []).map((e) => [e.protocolo, e]))
   for (const e of depois.envios ?? []) {
     const frete = e.frete
-    if (!frete) continue
+    // Frete grátis do 1º envio (17/12/2026): valor zero não move saldo e não gera lançamento — o mesmo critério do extrato.
+    if (!frete || frete.valorCents <= 0) continue
     const statusAntes = enviosAntes.get(e.protocolo)?.frete?.status
     if (frete.status === 'pago' && statusAntes !== 'pago') {
       const quando = frete.pagoEm || agora

@@ -12,7 +12,7 @@
  * conferem que o frete segue o mesmo de antes; o bloco do fim é o do mês.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { getSessionEmailMock, mutateStateMock, getStateMock } = vi.hoisted(() => ({
   getSessionEmailMock: vi.fn(),
@@ -115,6 +115,18 @@ const MES = 400
 
 let state: AppState
 
+/**
+ * O FRETE GRÁTIS DO 1º ENVIO VALE ATÉ 31/12/2026 (src/domain/frete-gratis.ts). Os testes de cima provam o frete COBRADO, e
+ * um relógio de dezembro faria todo envio de teste ganhar o benefício: eles dependeriam da data em que rodam. Por isso o
+ * relógio nasce depois da promoção; o bloco "frete grátis" do fim o põe de volta em dezembro, de propósito.
+ */
+const DEPOIS_DA_PROMOCAO = new Date('2027-01-20T15:00:00Z')
+const DURANTE_A_PROMOCAO = new Date('2026-12-17T15:00:00Z')
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 function envioNovo(parciais: Partial<Envio> = {}): Envio {
   return {
     protocolo: PROTOCOLO,
@@ -136,6 +148,8 @@ function envioNovo(parciais: Partial<Envio> = {}): Envio {
 const envio = (): Envio => state.envios.find((e) => e.protocolo === PROTOCOLO)!
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(DEPOIS_DA_PROMOCAO)
   state = seedState()
   state.users[EMAIL].balance = 10_000
   state.users[EMAIL].cadastro = {
@@ -537,6 +551,192 @@ describe('acréscimo do frete — o cliente paga o contrato + R$ 4,00 e o contra
 /* ------------------------------------------------------------------ *
  * O 1º mês de custódia no pagamento do envio (frente B, D4)           *
  * ------------------------------------------------------------------ */
+
+describe('frete grátis no 1º envio, até 31/12/2026 (Gabriel, 17/12/2026)', () => {
+  beforeEach(() => {
+    vi.setSystemTime(DURANTE_A_PROMOCAO)
+    // Com o acréscimo ligado, o teste prova a parte que importa: a Áurea paga o contrato PURO, sem os R$ 4,00.
+    tabela.acrescimoDoFreteCents = 400
+    // O envio de teste foi criado pelo beforeEach de cima, antes de o relógio ir a dezembro.
+    envio().createdAt = Date.now()
+  })
+
+  it('COTAÇÃO: o cliente vê frete zero, o 1º mês segue cobrado, e o custo da Áurea é o preço do contrato, sem o acréscimo', async () => {
+    const r = await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+
+    expect(r).toMatchObject({ ok: true, data: { valorCents: 0, freteGratis: true, primeiroMesCents: MES, totalCents: MES, acrescimoCents: 0 } })
+    expect(envio().frete).toMatchObject({
+      valorCents: 0,
+      valorContratoCents: 2_114,
+      acrescimoCents: 0,
+      patrocinio: { custoCents: 2_114, regra: 'primeiro_envio_ate_2026_12_31' },
+    })
+  })
+
+  it('PAGAMENTO POR SALDO: debita só o 1º mês, emite a etiqueta e NÃO lança frete no livro-razão', async () => {
+    await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    const antes = structuredClone(state)
+
+    const r = await pagarFreteComSaldo(PROTOCOLO)
+
+    expect(r.ok).toBe(true)
+    expect(r.message).toMatch(/Frete grátis/)
+    expect(r.message).not.toMatch(/R\$\s*0,00/)
+    expect(state.users[EMAIL].balance).toBe(10_000 - MES)
+    expect(envio().frete).toMatchObject({ status: 'pago', forma: 'saldo', valorCents: 0 })
+    expect(envio().prePostagem).toMatchObject({ id: 'PRI1', codigoObjeto: 'AP123456789BR' })
+    expect(correios.criarPrePostagem).toHaveBeenCalledTimes(1)
+
+    const d = derivarLancamentos({ antes, depois: state, ops: planejarDiff(antes, state), semeadura: false, agora: Date.now(), hashAnterior: 'h' })
+    expect(d.ajustes).toEqual([])
+    // Só a custódia do 1º mês: frete de R$ 0,00 não é lançamento.
+    expect(d.lancamentos.map((l) => l.tipo)).toEqual(['custodia'])
+  })
+
+  it('o extrato do cliente não ganha linha de frete de R$ 0,00', async () => {
+    await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    await pagarFreteComSaldo(PROTOCOLO)
+    const { userStatement } = await import('@/domain/statement')
+    expect(userStatement(state, EMAIL).some((l) => l.kind === 'Frete do envio')).toBe(false)
+  })
+
+  it('ÚNICO: com o 1º envio pago, o segundo protocolo do mesmo cliente paga o frete inteiro', async () => {
+    await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    await pagarFreteComSaldo(PROTOCOLO)
+
+    state.envios.push(envioNovo({ protocolo: 'RO-ENV-7002' }))
+    const r = await cotarFreteDoEnvio('RO-ENV-7002', 'PAC')
+
+    expect(r).toMatchObject({ ok: true, data: { valorCents: 2_514, freteGratis: false, acrescimoCents: 400 } })
+    expect(state.envios.find((e) => e.protocolo === 'RO-ENV-7002')?.frete?.patrocinio).toBeUndefined()
+  })
+
+  it('DOIS PROTOCOLOS ABERTOS: só um ganha, e quem paga primeiro fica com o benefício', async () => {
+    state.envios.push(envioNovo({ protocolo: 'RO-ENV-7002' }))
+    const a = await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    expect(a.data?.freteGratis).toBe(true)
+    // O segundo protocolo cota enquanto o primeiro ainda não pagou: também aparece grátis na cotação…
+    const b = await cotarFreteDoEnvio('RO-ENV-7002', 'PAC')
+    expect(b.data?.freteGratis).toBe(true)
+
+    // …mas, no pagamento, o servidor confere de novo: o primeiro que paga leva, o outro precisa cotar de novo.
+    expect((await pagarFreteComSaldo('RO-ENV-7002')).ok).toBe(true)
+    const segundo = await pagarFreteComSaldo(PROTOCOLO)
+    expect(segundo.ok).toBe(false)
+    expect(state.users[EMAIL].balance).toBe(10_000 - MES)
+    const recotado = await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    expect(recotado.data).toMatchObject({ valorCents: 2_514, freteGratis: false })
+  })
+
+  it('QUEM JÁ ENVIOU MOEDA NÃO GANHA: envio anterior postado, ou adiante de "Protocolo gerado", tira o direito', async () => {
+    state.envios.push(envioNovo({ protocolo: 'RO-ENV-6000', dataPostagem: Date.now() - 86_400_000, etapaAtual: 'Postado' as Envio['etapaAtual'] }))
+    const r = await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    expect(r).toMatchObject({ ok: true, data: { valorCents: 2_514, freteGratis: false } })
+  })
+
+  it('CADASTRO FEITO PELA EQUIPE não é envio do cliente: o direito continua', async () => {
+    state.envios.push(envioNovo({ protocolo: 'RO-ENV-6001', origem: 'cadastro_sem_envio', etapaAtual: 'Recibo emitido' as Envio['etapaAtual'] }))
+    const r = await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    expect(r.data?.freteGratis).toBe(true)
+  })
+
+  it('DEPOIS DE 31/12 NÃO HÁ MAIS: a cotação vem com o preço cheio', async () => {
+    vi.setSystemTime(new Date('2027-01-01T03:00:00Z')) // 00:00 de 01/01/2027 em Brasília
+    envio().createdAt = Date.now()
+    const r = await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    expect(r).toMatchObject({ ok: true, data: { valorCents: 2_514, freteGratis: false } })
+  })
+
+  it('NO ÚLTIMO SEGUNDO DE 31/12 AINDA VALE', async () => {
+    vi.setSystemTime(new Date('2027-01-01T02:59:59Z')) // 23:59:59 de 31/12/2026 em Brasília
+    envio().createdAt = Date.now()
+    const r = await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    expect(r.data?.freteGratis).toBe(true)
+  })
+
+  it('COTADO EM DEZEMBRO E PAGO EM JANEIRO: o pagamento recusa o grátis, a cotação é refeita pelo valor cheio', async () => {
+    await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    vi.setSystemTime(new Date('2027-01-02T12:00:00Z'))
+    envio().createdAt = Date.now()
+
+    const r = await pagarFreteComSaldo(PROTOCOLO)
+
+    // Nada foi cobrado: o servidor refez a cotação com o preço cheio e pediu ao cliente que confira o valor novo.
+    expect(r.ok).toBe(false)
+    expect(r.error).toMatch(/25,14/)
+    expect(state.users[EMAIL].balance).toBe(10_000)
+    expect(envio().frete).toMatchObject({ status: 'cotado', valorCents: 2_514 })
+    expect(envio().frete?.patrocinio).toBeUndefined()
+    expect(envio().prePostagem).toBeFalsy()
+  })
+
+  it('PIX: a cobrança leva só o 1º mês; e sem nada a pagar (mês já pago) não se abre Pix nem cartão', async () => {
+    await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    const pix = await iniciarPixFrete(PROTOCOLO)
+    expect(pix.ok).toBe(true)
+    expect(correios.criarIntencao.mock.calls[0][0]).toMatchObject({ tipoOperacao: 'frete_envio', valor: MES, metadata: { protocolo: PROTOCOLO, primeiroMesCents: MES } })
+  })
+
+  it('TOTAL ZERO (1º mês já pago, frete grátis): a etiqueta sai pelo saldo, que debita zero; Pix e cartão são recusados', async () => {
+    state.planosCustodia = [
+      {
+        id: 'PLC-000001', userEmail: EMAIL, protocoloEnvio: PROTOCOLO, modalidade: 'mensal', quantidadeContratada: 2, moedaIds: [],
+        valorPorMoedaCents: 200, valorTotalCents: MES, parcelasMax: 1, inicioCompetencia: '2026-12', pagoAteCompetencia: '2026-12',
+        status: 'vigente', formaPagamento: 'saldo', paymentIntentRef: null, assinaturaId: null, estornadoCents: 0,
+        criadoEm: Date.now(), atualizadoEm: Date.now(),
+      },
+    ]
+    state.faturasCustodia = [
+      {
+        id: 'FAT-2026-12-ROGERIO-1', userEmail: EMAIL, competencia: '2026-12', quantidadeMoedas: 2, moedaIds: [], valorCents: MES, status: 'paga',
+        dataEmissao: Date.now(), dataVencimento: Date.now() + 864_000_000, dataPagamento: Date.now(), formaPagamento: 'saldo',
+        paymentIntentId: null, planoId: 'PLC-000001', origem: 'contratacao',
+      },
+    ]
+    state.users[EMAIL].balance = 10_000 - MES
+
+    const cot = await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    expect(cot.data).toMatchObject({ freteGratis: true, totalCents: 0, primeiroMesJaPago: true })
+
+    expect((await iniciarPixFrete(PROTOCOLO)).ok).toBe(false)
+    expect((await iniciarCartaoFrete(PROTOCOLO)).ok).toBe(false)
+    expect(correios.criarIntencao).not.toHaveBeenCalled()
+
+    const r = await pagarFreteComSaldo(PROTOCOLO)
+    expect(r.ok).toBe(true)
+    expect(state.users[EMAIL].balance).toBe(10_000 - MES)
+    expect(envio().frete?.status).toBe('pago')
+    expect(envio().prePostagem).toMatchObject({ id: 'PRI1' })
+  })
+
+  it('ENVIO VENCIDO SEM POSTAR: o frete grátis cai sem estornar dinheiro nenhum, e o benefício volta para o cliente', async () => {
+    await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    await pagarFreteComSaldo(PROTOCOLO)
+    envio().createdAt = CRIADO_ANTES_DO_CORTE_E_VENCIDO
+    correios.consultarPrePostagem.mockResolvedValue({ id: 'PRI1', codigoObjeto: 'AP123456789BR', statusAtual: 2, descricao: 'Pré-postado' })
+    const saldoAntes = state.users[EMAIL].balance
+
+    const r = await desconsiderarEnviosVencidos()
+
+    expect(r.desconsiderados).toEqual([PROTOCOLO])
+    expect(r.fretesEstornadosCents).toBe(0)
+    expect(state.users[EMAIL].balance).toBe(saldoAntes)
+    expect(envio().desconsideradoEm).toBeTruthy()
+    expect(envio().motivoDesconsideracao).not.toMatch(/frete pago voltou/)
+    // A moeda nunca saiu de casa: um envio novo do mesmo cliente volta a ter frete grátis.
+    state.envios.push(envioNovo({ protocolo: 'RO-ENV-7003' }))
+    const nova = await cotarFreteDoEnvio('RO-ENV-7003', 'PAC')
+    expect(nova.data?.freteGratis).toBe(true)
+  })
+
+  it('o Financeiro soma o custo da Áurea só dos fretes patrocinados que valeram', async () => {
+    const { resumoDoFretePatrocinado } = await import('@/domain/frete-gratis')
+    await cotarFreteDoEnvio(PROTOCOLO, 'PAC')
+    expect(resumoDoFretePatrocinado(state.envios)).toEqual({ envios: 0, custoCents: 0 }) // cotado ainda não vale
+    await pagarFreteComSaldo(PROTOCOLO)
+    expect(resumoDoFretePatrocinado(state.envios)).toEqual({ envios: 1, custoCents: 2_114 })
+  })
+})
 
 describe('o 1º mês de custódia vai no mesmo pagamento do envio', () => {
   it('a cotação já traz o mês e o total que o SERVIDOR calculou', async () => {

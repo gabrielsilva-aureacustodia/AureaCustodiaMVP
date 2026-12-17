@@ -47,6 +47,7 @@ import {
   rastreioValido,
 } from '@/domain/rastreio'
 import { desconsiderarEnvio, isEnvioDesconsiderado, prePostagemAtiva } from '@/domain/envios'
+import { direitoAoFreteGratis, freteComPatrocinio } from '@/domain/frete-gratis'
 import { getSessionEmail } from '@/server/session'
 import { mutateState, getState } from '@/server/state'
 import {
@@ -514,6 +515,8 @@ export async function cotarFreteEnvio(
 
 const MODALIDADE_FRETE_INVALIDA = 'Modalidade de envio inválida. Escolha PAC ou SEDEX.'
 
+const SEM_COBRANCA_NO_GATEWAY = 'Não há nada a pagar neste envio: gere a etiqueta grátis, sem Pix nem cartão.'
+
 const SEM_ENDERECO_PARA_FRETE = 'Complete o cadastro com o seu endereço para calcular o frete.'
 
 /** O que a tela recebe de uma cotação sobre o protocolo. */
@@ -533,6 +536,11 @@ export interface CotacaoFreteDoEnvio {
   primeiroMesJaPago: boolean
   /** O que o cliente paga de uma vez: frete + 1º mês. */
   totalCents: Cents
+  /**
+   * `true` quando o frete é grátis neste envio (primeiro envio do cliente, até 31/12/2026 — src/domain/frete-gratis.ts):
+   * `valorCents` vem zerado e quem paga os Correios é a Áurea. Quem decide é o servidor, nunca a tela.
+   */
+  freteGratis: boolean
 }
 
 /** Envio da sessão — `null` se não existe ou é de outra conta (o protocolo alheio é "não encontrado"). */
@@ -589,33 +597,40 @@ export async function cotarFreteDoEnvio(
       return { ok: false, error: err instanceof Error ? err.message : 'Os Correios não responderam. Tente de novo.' }
     }
 
+    // FRETE GRÁTIS NO 1º ENVIO (17/12/2026): o direito é decidido AQUI, com o estado de agora, e o frete gravado já vai
+    // com o preço zerado — tudo o que vem depois (saldo, Pix, cartão, ledger) lê esse mesmo valor. Estimativa local
+    // (sem contrato) nunca é patrocinada: não há Correios para a Áurea pagar.
+    let freteCotado = cot.frete
     if (cot.origem === 'correios') {
       const { result } = await mutateState((state) => {
         const envio = state.envios.find((e) => e.protocolo === protocolo && e.userEmail === session)
-        if (!envio) return PROTOCOLO_NAO_ENCONTRADO
+        if (!envio) return { erro: PROTOCOLO_NAO_ENCONTRADO }
         const r = recusaDoEnvioParaFrete(envio)
-        if (r) return r
-        envio.frete = cot.frete
+        if (r) return { erro: r }
+        const agora = Date.now()
+        freteCotado = freteComPatrocinio(cot.frete, direitoAoFreteGratis(state, session, protocolo, agora), agora)
+        envio.frete = freteCotado
         envio.modalidadeEnvio = modalidade
-        return null
+        return { erro: null }
       })
-      if (result) return { ok: false, error: result }
+      if (result.erro) return { ok: false, error: result.erro }
     }
 
     // O 1º mês vai junto: a tela mostra as duas linhas e o total que o SERVIDOR calculou (D4).
-    const mes = await totalDoPagamentoDoEnvio(session, protocolo, cot.frete.valorCents)
+    const mes = await totalDoPagamentoDoEnvio(session, protocolo, freteCotado.valorCents)
     return {
       ok: true,
       data: {
         modalidade,
-        valorCents: cot.frete.valorCents,
-        acrescimoCents: cot.frete.acrescimoCents ?? 0,
-        prazoDiasUteis: cot.frete.prazoDiasUteis,
-        cotadoEm: cot.frete.cotadoEm,
+        valorCents: freteCotado.valorCents,
+        acrescimoCents: freteCotado.acrescimoCents ?? 0,
+        prazoDiasUteis: freteCotado.prazoDiasUteis,
+        cotadoEm: freteCotado.cotadoEm,
         origem: cot.origem,
         primeiroMesCents: mes.primeiroMesCents,
         primeiroMesJaPago: primeiroMesDoEnvio(achado.state, protocolo)?.fatura?.status === 'paga',
         totalCents: mes.totalCents,
+        freteGratis: Boolean(freteCotado.patrocinio),
       },
     }
   } catch {
@@ -641,7 +656,11 @@ async function freteParaCobrar(
 
   const frete = achado.envio.frete
   if (!frete || frete.status !== 'cotado') return { ok: false, error: 'Calcule o frete antes de pagar.' }
-  if (!cotacaoVencida(frete)) return { ok: true, frete }
+  // O frete grátis tem prazo (31/12) e vale um por cliente: se o direito de agora é diferente do que a cotação gravou
+  // (acabou o prazo, outro envio ocupou o benefício, ou ele voltou), a cotação é refeita e o cliente vê o valor novo.
+  const direitoAgora = direitoAoFreteGratis(achado.state, session, protocolo, Date.now())
+  const direitoMudou = Boolean(frete.patrocinio) !== direitoAgora.elegivel
+  if (!cotacaoVencida(frete) && !direitoMudou) return { ok: true, frete }
 
   const cep = achado.dono?.cadastro?.endereco?.cep
   if (!cep) return { ok: false, error: SEM_ENDERECO_PARA_FRETE }
@@ -653,23 +672,29 @@ async function freteParaCobrar(
   }
   if (nova.origem !== 'correios') return { ok: false, error: SEM_CONTRATO_CORREIOS }
 
+  let freteNovo = nova.frete
   const { result } = await mutateState((state) => {
     const envio = state.envios.find((e) => e.protocolo === protocolo && e.userEmail === session)
     if (!envio) return PROTOCOLO_NAO_ENCONTRADO
     const r = recusaDoEnvioParaFrete(envio)
     if (r) return r
-    envio.frete = nova.frete
+    const agora = Date.now()
+    freteNovo = freteComPatrocinio(nova.frete, direitoAoFreteGratis(state, session, protocolo, agora), agora)
+    envio.frete = freteNovo
     return null
   })
   if (result) return { ok: false, error: result }
 
-  if (nova.frete.valorCents !== frete.valorCents) {
+  if (freteNovo.valorCents !== frete.valorCents) {
     return {
       ok: false,
-      error: `A cotação tinha mais de 24 horas e os Correios recalcularam o frete: agora ${brl(nova.frete.valorCents)}. Confira o valor novo e pague de novo.`,
+      error:
+        freteNovo.valorCents === 0
+          ? 'O seu primeiro envio tem frete grátis: confira o valor novo e continue.'
+          : `O valor do frete mudou: agora ${brl(freteNovo.valorCents)}. Confira o valor novo e pague de novo.`,
     }
   }
-  return { ok: true, frete: nova.frete }
+  return { ok: true, frete: freteNovo }
 }
 
 /** Texto do resultado da emissão, para a mensagem do pagamento. */
@@ -718,6 +743,11 @@ export async function pagarFreteComSaldo(
       if (!frete || frete.status !== 'cotado' || frete.valorCents !== pronto.frete.valorCents) {
         return { ok: false, error: 'O frete mudou desde que você abriu a tela. Confira o valor e pague de novo.' } as const
       }
+      // Frete grátis: o direito é conferido DE NOVO dentro da transação. Dois protocolos abertos ao mesmo tempo não
+      // podem ganhar duas etiquetas grátis, e a promoção acaba às 23:59 de 31/12 mesmo para quem cotou antes.
+      if (frete.patrocinio && !direitoAoFreteGratis(state, session, protocolo, Date.now()).elegivel) {
+        return { ok: false, error: 'O frete grátis não vale mais para este envio. Calcule o frete de novo.' } as const
+      }
       // O 1º mês de custódia vai no mesmo pagamento: lido da tabela vigente, nunca número fixo. Conferido
       // ANTES de criar qualquer coisa, para recusa por saldo não deixar plano nem fatura para trás.
       const mesCents = primeiroMesAPagar(state, envio, { ...taxas })
@@ -742,18 +772,22 @@ export async function pagarFreteComSaldo(
         const { fatura } = garantirPrimeiroMesDoEnvio(state, envio, { ...taxas }, agora)
         quitarFatura(state, fatura, 'saldo', agora)
       }
-      return { ok: true, valor: frete.valorCents, mes: mesCents } as const
+      return { ok: true, valor: frete.valorCents, mes: mesCents, gratis: Boolean(frete.patrocinio) } as const
     })
 
     if (!result.ok) return { ok: false, error: result.error }
 
     const emissao = await emitirPrePostagemDoEnvio(protocolo)
+    const abertura = result.gratis
+      ? result.mes > 0
+        ? `Frete grátis no seu primeiro envio. 1º mês de custódia de ${brl(result.mes)} pago com saldo.`
+        : 'Frete grátis no seu primeiro envio.'
+      : result.mes > 0
+        ? `Frete de ${brl(result.valor)} e 1º mês de custódia de ${brl(result.mes)} pagos com saldo.`
+        : `Frete de ${brl(result.valor)} pago com saldo.`
     return {
       ok: true,
-      message:
-        result.mes > 0
-          ? `Frete de ${brl(result.valor)} e 1º mês de custódia de ${brl(result.mes)} pagos com saldo. ${avisoDaEmissao(emissao)}`
-          : `Frete de ${brl(result.valor)} pago com saldo. ${avisoDaEmissao(emissao)}`,
+      message: `${abertura} ${avisoDaEmissao(emissao)}`,
       data: { codigoRastreio: emissao.ok ? emissao.prePostagem.codigoObjeto : null },
     }
   } catch {
@@ -806,6 +840,9 @@ export async function iniciarPixFrete(
     if (!pronto.ok) return { ok: false, error: pronto.error }
     const { frete } = pronto
     const { primeiroMesCents, totalCents } = await totalDoPagamentoDoEnvio(session, protocolo, frete.valorCents)
+    // Frete grátis sem mês a pagar: não há o que cobrar no gateway (cobrança de R$ 0,00 não existe). A etiqueta sai
+    // pelo pagamento com saldo, que debita zero.
+    if (totalCents === 0) return { ok: false, error: SEM_COBRANCA_NO_GATEWAY }
 
     const externalReference = `FRT-${randomUUID()}`
     const agora = Date.now()
@@ -858,6 +895,7 @@ export async function iniciarCartaoFrete(
     if (!pronto.ok) return { ok: false, error: pronto.error }
     const { frete } = pronto
     const { primeiroMesCents, totalCents } = await totalDoPagamentoDoEnvio(session, protocolo, frete.valorCents)
+    if (totalCents === 0) return { ok: false, error: SEM_COBRANCA_NO_GATEWAY }
 
     const externalReference = `FRT-${randomUUID()}`
     const agora = Date.now()

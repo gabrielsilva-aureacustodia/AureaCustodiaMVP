@@ -286,7 +286,9 @@ export function userStatement(state: AppState, email: UserEmail, agora: Timestam
        * saiu de lugar nenhum. Frete `estornado` já foi pago antes (o ledger só estorna a transição de pago),
        * e por isso gera as DUAS linhas: a saída e a volta.
        */
-      const frete = e.frete
+      // Frete grátis do 1º envio (17/12/2026) custa zero ao cliente: não há saída nem volta de dinheiro, e uma linha de
+      // R$ 0,00 só confundiria o extrato. O custo da Áurea aparece no Admin (Financeiro), não aqui.
+      const frete = e.frete && e.frete.valorCents > 0 ? e.frete : null
       if (frete && (frete.status === 'pago' || frete.status === 'estornado')) {
         const pagoEm = frete.pagoEm ?? e.createdAt
         rows.push({

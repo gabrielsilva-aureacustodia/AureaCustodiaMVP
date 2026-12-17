@@ -3,7 +3,7 @@
 - **Data:** 2026-12-11 · **Agente:** claude-code · **Projeto/branch:** `main` (pasta completa), tudo só no working tree, sem commit.
 
 ## 1. Estado em uma tela
-`resumoDeSaldos` (`src/domain/admin/financeiro.ts`) é a única conta do "Saldo dos clientes": Financeiro, lista de Usuários e Indicadores a chamam. Ela deixa as contas da empresa — a da Áurea e a do CEO — de fora (`excluir: ehContaDaEmpresa`, em `isencao.ts`; o Gabriel mandou tirar a do CEO em 11/12/2026, no mesmo dia), soma a reserva (oferta pré-paga, saque a caminho) e devolve `fora` com o que excluiu. `saldo-unico.test.ts` quebra se uma tela voltar a somar `balance` por conta própria.
+`resumoDeSaldos` (`src/domain/admin/financeiro.ts`) é a única conta do "Saldo dos clientes": Financeiro, lista de Usuários e Indicadores a chamam. **[SUPERADO em 17/12/2026: a Áurea e o CEO voltaram para dentro da soma — ver 2026-12-17--claude-code--saldo-unico-isencao-e-frete-gratis.md]** Ela deixava as contas da empresa — a da Áurea e a do CEO — de fora (`excluir: ehContaDaEmpresa`, em `isencao.ts`; o Gabriel mandou tirar a do CEO em 11/12/2026, no mesmo dia), soma a reserva (oferta pré-paga, saque a caminho) e devolve `fora` com o que excluiu. `saldo-unico.test.ts` quebra se uma tela voltar a somar `balance` por conta própria.
 
 ## 2. Decisões e o porquê
 - O susto (R$ 2.089,30 × R$ 2.629,30; 221 × 222 contas) era a conta da Áurea (R$ 540,00): só o Financeiro a excluía. Os saldos em si estavam certos: toda conta bate com a soma do seu livro-razão.

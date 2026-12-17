@@ -234,6 +234,19 @@ cold start.
   `postada`/`entregue`; "Recebido pela custódia" continua manual. Credenciais nas cinco variáveis
   `CORREIOS_*` (o token de 24 h nasce no servidor); sem elas, frete vira estimativa local e a tela diz isso.
   Mapa em `src/lib/shipping/README.md`; atalhos no RA-59.
+- **Frete grátis no 1º envio, só até 31/12/2026** (Gabriel, 17/12/2026; `src/domain/frete-gratis.ts`): quem nunca enviou moeda não paga o
+  frete dos Correios no primeiro envio, e a Áurea arca com o preço **puro do contrato** (sem os R$ 4,00), que os Correios faturam a ela — não há
+  pagamento por Mercado Pago, a pré-postagem nasce no contrato. O servidor decide e confere de novo dentro do pagamento; um benefício por cliente
+  por vez; envio que expira sem postar devolve o direito. `Envio.frete.valorCents` fica zero e o custo vai em `frete.patrocinio.custoCents`
+  (jsonb, sem migration): sem lançamento no ledger, sem linha no extrato, cartão "Frete grátis (custo da Áurea)" no Financeiro. O 1º mês de custódia
+  continua cobrado. Total zero (mês já pago) = botão "Gerar etiqueta grátis" pelo saldo; Pix e cartão recusam. Os testes de frete fixam o relógio
+  DEPOIS da promoção — o grátis tem testes próprios. Classificação contábil: pergunta nº 37 em `docs/fiscal-contabil/LACUNAS_E_PERGUNTAS.md`.
+- **Saldo dos clientes é UM número só, com a Áurea e o CEO dentro** (Rogério, 15/12/2026, desfazendo o que se decidiu em 11/12): `resumoDeSaldos`
+  soma todas as contas; isenção de taxa não é separação no Financeiro (`isencao.ts` explica; não recriar `ehContaDaEmpresa`). **Só a conta da Áurea e a
+  do CEO têm isenções** (taxas, custódia, bloqueio por débito); a equipe e os sócios travam como qualquer cliente (17/12/2026).
+- **O cron diário também quita com o saldo a fatura que JÁ estava em aberto** (17/12/2026, `cobrarConta`): o débito automático só rodava na
+  emissão, e quem recebia o crédito depois (ajuste da equipe, venda) seguia com a fatura pendente e a moeda travada. Da mais antiga à mais nova,
+  só enquanto o saldo cobre, e nunca fatura com cobrança aberta no gateway. A linha do extrato de fatura em aberto diz que nada saiu do saldo.
 - **Toda entrada de dinheiro diz de onde veio** (03/11/2026, migration 049): `Deposit.origem/metodo/refExterna`, gravados num
   lugar só, em `conciliarPagamento`; o extrato mostra "Pagamento da custódia por Pix", "Depósito em conta por Pix" etc. O texto
   "Depósito simulado em conta" não existe mais — os lançamentos antigos do ledger o guardam porque o ledger é append-only.

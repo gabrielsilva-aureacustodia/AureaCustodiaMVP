@@ -948,6 +948,12 @@ export interface FreteEnvio {
   /** Referência da cobrança no gateway (`FRT-…`), quando a forma é Pix ou cartão. */
   paymentIntentRef?: string | null
   estornadoEm?: Timestamp | null
+  /**
+   * Frete grátis do 1º envio (17/12/2026, `src/domain/frete-gratis.ts`): presente quando a Áurea paga os Correios no lugar
+   * do cliente. Com ele, `valorCents` (o que o cliente paga) é zero e `custoCents` é o preço PURO do contrato, sem o
+   * acréscimo — o custo que a equipe confere com a fatura dos Correios.
+   */
+  patrocinio?: { custoCents: Cents; concedidoEm: Timestamp; regra: string } | null
 }
 
 /** O que a plataforma guarda de uma pré-postagem feita na API dos Correios. */
