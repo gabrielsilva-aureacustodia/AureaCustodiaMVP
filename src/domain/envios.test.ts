@@ -14,6 +14,7 @@ import {
   primeiroMesEntraNaDevolucaoAutomatica,
   statusFaseEnvio,
   temPrimeiroMesADevolver,
+  temPrimeiroMesEmAberto,
   temPrimeiroMesPago,
 } from './envios'
 
@@ -465,6 +466,85 @@ describe('Domínio de Envios — o corte D-H5: a devolução AUTOMÁTICA do 1º 
     expect(cancelamentosDeNfse(antes, state)).toEqual([
       expect.objectContaining({ chave: 'custodia:FAT-2026-11-rogerio-1' }),
     ])
+  })
+})
+
+describe('Domínio de Envios — 1º mês EM ABERTO some de qualquer envio que não aconteceu (17/12/2026)', () => {
+  const CORTE = DEVOLUCAO_AUTOMATICA_DO_PRIMEIRO_MES_VALE_PARA_ENVIO_CRIADO_A_PARTIR_DE
+
+  /** O caso da Cristiana: plano aguardando pagamento + fatura de contratação atrasada, nada pago, nenhuma moeda. */
+  function emAberto(createdAt: number, statusFatura: 'pendente' | 'atrasada' = 'atrasada') {
+    const envio = makeEnvio({ createdAt })
+    const state = {
+      users: { [envio.userEmail]: { name: 'Cristiana', balance: 0, coins: [] } },
+      envios: [envio],
+      trades: [],
+      planosCustodia: [
+        {
+          id: 'PLC-000013', userEmail: envio.userEmail, protocoloEnvio: envio.protocolo, modalidade: 'mensal',
+          quantidadeContratada: 1, moedaIds: [], valorPorMoedaCents: 200, valorTotalCents: 200, parcelasMax: 1,
+          inicioCompetencia: '2026-11', pagoAteCompetencia: null, status: 'aguardando_pagamento', formaPagamento: null,
+          paymentIntentRef: null, assinaturaId: 'ASS-1', estornadoCents: 0, criadoEm: 1, atualizadoEm: 1,
+        },
+      ],
+      faturasCustodia: [
+        {
+          id: 'FAT-2026-11-cristiana-1', userEmail: envio.userEmail, competencia: '2026-11', quantidadeMoedas: 1,
+          moedaIds: [], valorCents: 200, status: statusFatura, dataEmissao: 1, dataVencimento: 2, dataPagamento: null,
+          formaPagamento: null, planoId: 'PLC-000013', origem: 'contratacao',
+        },
+      ],
+    } as unknown as AppState
+    return { envio, state }
+  }
+
+  it('o 1º mês em aberto é reconhecido; fatura paga ou envio sem plano, não', () => {
+    const a = emAberto(CORTE - 1)
+    expect(temPrimeiroMesEmAberto(a.state, a.envio)).toBe(true)
+    expect(temPrimeiroMesEmAberto(emAberto(CORTE - 1, 'pendente').state, a.envio)).toBe(true)
+
+    a.state.faturasCustodia![0]!.status = 'paga'
+    a.state.planosCustodia![0]!.status = 'vigente'
+    expect(temPrimeiroMesEmAberto(a.state, a.envio)).toBe(false)
+
+    const semPlano = makeEnvio()
+    expect(temPrimeiroMesEmAberto({ users: {}, envios: [semPlano] } as unknown as AppState, semPlano)).toBe(false)
+  })
+
+  it('envio ANTIGO (antes do corte D-H5): a fatura em aberto é cancelada, o plano também, e nenhum centavo se move', () => {
+    const { envio, state } = emAberto(CORTE - 1)
+    const antes = structuredClone(state)
+
+    const r = desconsiderarEnvio(state, envio, CORTE + PRAZO_DESCARTE_ENVIO_MS)
+
+    expect(r.primeiroMes).toMatchObject({
+      estornadoCents: 0,
+      canceladoCents: 200,
+      faturaIds: ['FAT-2026-11-cristiana-1'],
+      planoIds: ['PLC-000013'],
+      assinaturaIds: ['ASS-1'], // o débito no cartão é cancelado no gateway por quem chama, FORA da transação
+    })
+    expect(state.faturasCustodia![0]!.status).toBe('cancelada')
+    expect(state.planosCustodia![0]!.status).toBe('cancelado')
+    expect(state.users[envio.userEmail].balance).toBe(0)
+    // Fatura em aberto nunca teve nota: nada a cancelar no fiscal.
+    expect(cancelamentosDeNfse(antes, state)).toEqual([])
+    // Nada pago ficou esperando a equipe: o aviso do corte não se aplica.
+    expect(envio.motivoDesconsideracao).toBe('Prazo limite de 3 dias para postagem expirado.')
+  })
+
+  it('envio NOVO: o mesmo resultado, pelo caminho que já existia', () => {
+    const { envio, state } = emAberto(CORTE)
+    const r = desconsiderarEnvio(state, envio, CORTE + PRAZO_DESCARTE_ENVIO_MS)
+    expect(r.primeiroMes).toMatchObject({ estornadoCents: 0, canceladoCents: 200 })
+    expect(state.faturasCustodia![0]!.status).toBe('cancelada')
+  })
+
+  it('é idempotente: a segunda desconsideração não cancela nem soma de novo', () => {
+    const { envio, state } = emAberto(CORTE - 1)
+    desconsiderarEnvio(state, envio, CORTE + PRAZO_DESCARTE_ENVIO_MS)
+    const de2 = desconsiderarEnvio(state, envio, CORTE + PRAZO_DESCARTE_ENVIO_MS + 1)
+    expect(de2.primeiroMes).toMatchObject({ canceladoCents: 0, faturaIds: [], planoIds: [] })
   })
 })
 

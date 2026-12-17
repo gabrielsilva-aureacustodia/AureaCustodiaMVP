@@ -44,6 +44,7 @@ import {
   isEnvioDesconsiderado,
   prePostagemAtiva,
   primeiroMesEntraNaDevolucaoAutomatica,
+  temPrimeiroMesEmAberto,
   temPrimeiroMesPago,
 } from '@/domain/envios'
 import type { Cents, Envio, FreteEnvio, PrePostagemRegistro, Timestamp, User } from '@/domain/types'
@@ -403,12 +404,18 @@ export async function desconsiderarEnviosVencidos(agora: Timestamp = Date.now())
   }
 
   const state = await getState()
-  // O 1º mês só entra como candidato para envio criado a partir do corte D-H5 (`primeiroMesEntraNaDevolucaoAutomatica`):
-  // o envio antigo cujo único dinheiro é o 1º mês continua fora da varredura, como sempre esteve.
+  // O 1º mês PAGO só entra como candidato para envio criado a partir do corte D-H5 (`primeiroMesEntraNaDevolucaoAutomatica`):
+  // o envio antigo cujo único dinheiro é o 1º mês pago continua fora da varredura, como sempre esteve.
+  // O 1º mês EM ABERTO entra de qualquer envio, antigo ou novo (17/12/2026): a fatura que nunca foi paga de um
+  // envio que não aconteceu some depois dos 3 dias — sem isso a Cristiana (RO-ENV-0045, de 16/11, sem moeda) ficou
+  // com a fatura "atrasada" e o selo de inadimplente por um mês.
   const candidatos = state.envios.filter(
     (e) =>
       envioVenceuPrazoDePostagem(e, agora) &&
-      (e.frete?.status === 'pago' || prePostagemAtiva(e) !== null || primeiroMesEntraNaDevolucaoAutomatica(state, e)),
+      (e.frete?.status === 'pago' ||
+        prePostagemAtiva(e) !== null ||
+        primeiroMesEntraNaDevolucaoAutomatica(state, e) ||
+        temPrimeiroMesEmAberto(state, e)),
   )
 
   const liberados = new Set<string>()
@@ -462,13 +469,15 @@ export async function desconsiderarEnviosVencidos(agora: Timestamp = Date.now())
         // Frete grátis do 1º envio (17/12/2026) não tem dinheiro do cliente para voltar: o texto não pode dizer que voltou.
         const comFrete = e.frete?.status === 'pago' && !e.frete.patrocinio
         const comPrimeiroMes = primeiroMesEntraNaDevolucaoAutomatica(s, e) && temPrimeiroMesPago(s, e)
+        const comPrimeiroMesEmAberto = temPrimeiroMesEmAberto(s, e)
         const r = desconsiderarEnvio(
           s,
           e,
           agora,
           'Prazo limite de 3 dias para postagem expirado sem postagem nos Correios.' +
             (comFrete ? ' O frete pago voltou ao saldo.' : '') +
-            (comPrimeiroMes ? ' O 1º mês de custódia pago voltou ao saldo e a nota fiscal dele foi cancelada.' : ''),
+            (comPrimeiroMes ? ' O 1º mês de custódia pago voltou ao saldo e a nota fiscal dele foi cancelada.' : '') +
+            (comPrimeiroMesEmAberto ? ' A fatura do 1º mês de custódia, que não chegou a ser paga, foi cancelada.' : ''),
         )
         feitos.push({
           protocolo: e.protocolo,

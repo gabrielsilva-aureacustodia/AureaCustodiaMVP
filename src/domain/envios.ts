@@ -253,6 +253,47 @@ export function temPrimeiroMesADevolver(state: AppState, envio: Pick<Envio, 'pro
   return faturas.length > 0 || planos.some((p) => p.status !== 'cancelado')
 }
 
+/**
+ * O 1º mês ligado ao envio está EM ABERTO — fatura de contratação pendente ou atrasada, ou plano ainda
+ * `aguardando_pagamento`? Nada foi pago: é o que a regra dos 3 dias cancela de QUALQUER envio, novo ou antigo
+ * (Gabriel, 17/12/2026, depois que a conta da Cristiana — envio RO-ENV-0045 de 16/11, sem moeda nenhuma — apareceu
+ * com a fatura "atrasada" e o selo "Inadimplente"). Fatura paga não entra aqui: dinheiro e nota são outra decisão,
+ * a do corte D-H5 logo abaixo.
+ */
+export function temPrimeiroMesEmAberto(state: AppState, envio: Pick<Envio, 'protocolo'>): boolean {
+  const { planos, faturas } = primeiroMesDoEnvio(state, envio)
+  return (
+    faturas.some((f) => f.status === 'pendente' || f.status === 'atrasada') ||
+    planos.some((p) => p.status === 'aguardando_pagamento')
+  )
+}
+
+/**
+ * Cancela só o que está EM ABERTO do 1º mês de um envio que não aconteceu: a fatura pendente ou atrasada e o plano
+ * que aguardava pagamento. Sem dinheiro a devolver e sem nota (fatura em aberto nunca teve nota). Serve ao envio
+ * ANTIGO, anterior ao corte D-H5, cuja fatura paga continua com a equipe (`devolverPrimeiroMesDoEnvio` cuida do
+ * envio novo, paga e em aberto). Idempotente. Muta `state` — chame dentro do `mutateState`.
+ */
+export function cancelarPrimeiroMesEmAbertoDoEnvio(state: AppState, envio: Envio, agora: Timestamp): ResultadoPrimeiroMes {
+  const { planos, faturas } = primeiroMesDoEnvio(state, envio)
+  const r: ResultadoPrimeiroMes = { ...SEM_PRIMEIRO_MES, faturaIds: [], planoIds: [], assinaturaIds: [] }
+
+  for (const fatura of faturas) {
+    if (fatura.status !== 'pendente' && fatura.status !== 'atrasada') continue
+    fatura.status = 'cancelada'
+    r.canceladoCents += fatura.valorCents
+    r.faturaIds.push(fatura.id)
+  }
+  for (const plano of planos) {
+    if (plano.status !== 'aguardando_pagamento') continue
+    if (plano.assinaturaId) r.assinaturaIds.push(plano.assinaturaId)
+    plano.status = 'cancelado'
+    plano.atualizadoEm = agora
+    r.planoIds.push(plano.id)
+  }
+  return r
+}
+
 /** O 1º mês pago, com dinheiro e nota emitida — é o que justifica varrer um envio sem frete nem etiqueta. */
 export function temPrimeiroMesPago(state: AppState, envio: Pick<Envio, 'protocolo'>): boolean {
   return primeiroMesDoEnvio(state, envio).faturas.some((f) => f.status === 'paga')
@@ -398,11 +439,13 @@ export function desconsiderarEnvio(
   envio.motivoDesconsideracao = motivo
 
   const freteEstornadoCents = estornarFreteDoEnvio(state, envio, agora)
-  // O frete volta para qualquer envio; o 1º mês e a nota só para envio criado a partir do corte (D-H5).
+  // O frete volta para qualquer envio; o 1º mês PAGO e a nota dele só para envio criado a partir do corte (D-H5).
+  // O 1º mês EM ABERTO some de qualquer envio (17/12/2026): sem pagamento não há o que decidir, e a fatura de um
+  // envio que não aconteceu não pode deixar o cliente "inadimplente" nem aparecer como dívida.
   const devolveOPrimeiroMes = primeiroMesEntraNaDevolucaoAutomatica(state, envio)
   const primeiroMes = devolveOPrimeiroMes
     ? devolverPrimeiroMesDoEnvio(state, envio, agora)
-    : { ...SEM_PRIMEIRO_MES, faturaIds: [], planoIds: [], assinaturaIds: [] }
+    : cancelarPrimeiroMesEmAbertoDoEnvio(state, envio, agora)
   // Envio antigo com 1º mês de custódia ligado a ele: o cliente lê o motivo na lista de envios e precisa saber a quem pedir.
   if (!devolveOPrimeiroMes && temPrimeiroMesADevolver(state, envio)) {
     envio.motivoDesconsideracao = `${motivo} ${AVISO_PRIMEIRO_MES_COM_A_EQUIPE}`

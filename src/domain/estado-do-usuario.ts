@@ -24,6 +24,7 @@
  * Função pura — o pseudônimo entra como parâmetro porque quem tem o segredo é `@/server`.
  */
 
+import { custodiaImpedeNegociar } from '@/domain/custodia-da-moeda'
 import { coinStatusDigital, envioDateFor } from '@/domain/selectors'
 import type {
   AppState,
@@ -55,7 +56,14 @@ export function estadoDoUsuario(
 
   const nome = (outro: UserEmail): UserEmail => (outro === email ? outro : pseudonimo(outro))
 
-  const sellOffers: SellOffer[] = state.sellOffers.map((o) => ({ ...o, seller: nome(o.seller) }))
+  // A custódia da moeda de OUTRA pessoa só se confere aqui, sobre o estado completo (17/12/2026). Esta visão não leva as
+  // moedas nem as faturas de terceiros, e quem repetisse a conta no navegador concluiria que TODA moeda alheia está
+  // sem custódia paga: foi assim que o Mercado e as Compras ficaram em "0 anúncios à venda" para todo cliente de 22/11
+  // (B01) até hoje, com 165 ofertas no livro. A oferta que a custódia impede sai da visão; a do próprio cliente fica,
+  // porque ele tem a moeda e as faturas dela e o navegador sabe responder sozinho.
+  const sellOffers: SellOffer[] = state.sellOffers
+    .filter((o) => o.seller === email || !custodiaImpedeNegociar(state, o.coinId))
+    .map((o) => ({ ...o, seller: nome(o.seller) }))
 
   const buyOrders: BuyOrder[] = state.buyOrders.map((b) => {
     if (b.buyer === email) return b

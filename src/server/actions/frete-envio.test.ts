@@ -398,6 +398,95 @@ describe('desconsiderarEnviosVencidos', () => {
     expect(d.lancamentos.map((l) => l.tipo)).toEqual(['estorno'])
   })
 
+  /** O 1º mês do envio: plano + fatura de contratação, no estado `statusFatura` (o caso da Cristiana, RO-ENV-0045). */
+  function comPrimeiroMes(statusFatura: 'atrasada' | 'pendente' | 'paga'): void {
+    state.planosCustodia = [
+      {
+        id: 'PLC-000013',
+        userEmail: EMAIL,
+        protocoloEnvio: PROTOCOLO,
+        modalidade: 'mensal',
+        quantidadeContratada: 1,
+        moedaIds: [],
+        valorPorMoedaCents: 200,
+        valorTotalCents: 200,
+        parcelasMax: 1,
+        inicioCompetencia: '2026-11',
+        pagoAteCompetencia: statusFatura === 'paga' ? '2026-11' : null,
+        status: statusFatura === 'paga' ? 'vigente' : 'aguardando_pagamento',
+        formaPagamento: null,
+        paymentIntentRef: null,
+        assinaturaId: null,
+        estornadoCents: 0,
+        criadoEm: 1,
+        atualizadoEm: 1,
+      },
+    ]
+    state.faturasCustodia = [
+      {
+        id: 'FAT-2026-11-cristiana-1',
+        userEmail: EMAIL,
+        competencia: '2026-11',
+        quantidadeMoedas: 1,
+        moedaIds: [],
+        valorCents: 200,
+        status: statusFatura,
+        dataEmissao: 1,
+        dataVencimento: 2,
+        dataPagamento: statusFatura === 'paga' ? 5 : null,
+        formaPagamento: statusFatura === 'paga' ? 'saldo' : null,
+        planoId: 'PLC-000013',
+        origem: 'contratacao',
+      },
+    ] as unknown as AppState['faturasCustodia']
+  }
+
+  it('17/12/2026 — envio ANTIGO sem frete nem etiqueta, com o 1º mês EM ABERTO: depois dos 3 dias a fatura e o plano somem, sem mexer em saldo', async () => {
+    envio().createdAt = CRIADO_ANTES_DO_CORTE_E_VENCIDO
+    comPrimeiroMes('atrasada')
+    const antes = structuredClone(state)
+
+    const r = await desconsiderarEnviosVencidos()
+
+    expect(r.desconsiderados).toEqual([PROTOCOLO])
+    expect(r.fretesEstornadosCents).toBe(0)
+    expect(r.primeirosMesesEstornadosCents).toBe(0) // nada foi pago, nada volta
+    expect(state.faturasCustodia![0]!.status).toBe('cancelada')
+    expect(state.planosCustodia![0]!.status).toBe('cancelado')
+    expect(state.users[EMAIL].balance).toBe(10_000)
+    expect(envio().desconsideradoEm).toBeTruthy()
+    expect(envio().motivoDesconsideracao).toContain('A fatura do 1º mês de custódia, que não chegou a ser paga, foi cancelada.')
+    // A fatura cancelada era de envio antigo, mas não ficou nenhum 1º mês PAGO esperando a equipe: o aviso não aparece.
+    expect(envio().motivoDesconsideracao).not.toContain('peça o cancelamento à equipe')
+
+    const d = derivarLancamentos({ antes, depois: state, ops: [], semeadura: false, agora: Date.now(), hashAnterior: 'h' })
+    expect(d.ajustes).toEqual([])
+    expect(d.lancamentos).toEqual([])
+
+    // Idempotente: a próxima volta não encontra mais nada.
+    expect((await desconsiderarEnviosVencidos()).desconsiderados).toEqual([])
+  })
+
+  it('envio ANTIGO com o 1º mês PAGO continua fora da varredura: dinheiro e nota são decisão da equipe (D-H5)', async () => {
+    envio().createdAt = CRIADO_ANTES_DO_CORTE_E_VENCIDO
+    comPrimeiroMes('paga')
+
+    const r = await desconsiderarEnviosVencidos()
+
+    expect(r.desconsiderados).toEqual([])
+    expect(state.faturasCustodia![0]!.status).toBe('paga')
+    expect(state.planosCustodia![0]!.status).toBe('vigente')
+    expect(state.users[EMAIL].balance).toBe(10_000)
+  })
+
+  it('envio que ainda está no prazo de 3 dias NÃO perde a fatura em aberto', async () => {
+    comPrimeiroMes('pendente') // createdAt = agora: o prazo mal começou
+    const r = await desconsiderarEnviosVencidos()
+    expect(r.desconsiderados).toEqual([])
+    expect(state.faturasCustodia![0]!.status).toBe('pendente')
+    expect(state.planosCustodia![0]!.status).toBe('aguardando_pagamento')
+  })
+
   it('envio NOVO (a partir do corte D-H5), vencido e não postado: devolve o frete E o 1º mês', async () => {
     await envioPagoComEtiqueta()
     envio().createdAt = DEVOLUCAO_AUTOMATICA_DO_PRIMEIRO_MES_VALE_PARA_ENVIO_CRIADO_A_PARTIR_DE

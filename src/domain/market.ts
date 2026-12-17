@@ -171,12 +171,20 @@ export function availableCoinsForSell(state: AppState, u: User, tipo?: string, c
  *
  * `tipo` omitido devolve os lotes de todos os ativos — a vitrine os agrupa por
  * pasta depois, e ordenar dentro de cada pasta é responsabilidade dela.
+ *
+ * NA VISÃO DO CLIENTE (`state.publico` preenchido, B01) a custódia da moeda de terceiros NÃO se reconfere: o navegador
+ * não recebe as moedas nem as faturas dos outros, e a conta, refeita sobre dado que falta, declara "sem custódia paga"
+ * toda moeda alheia — o Mercado ficou vazio de 22/11 a 17/12/2026 por isso. Quem tirou da visão a oferta que a
+ * custódia impede foi o servidor (`estadoDoUsuario`), sobre o estado completo. A moeda que o navegador TEM (a do
+ * próprio cliente) continua sendo conferida aqui.
  */
 export function lotsFromOffers(state: AppState, tipo?: string): Lot[] {
   const map = new Map<string, Lot>()
+  const moedasVisiveis =
+    state.publico !== undefined ? new Set(Object.values(state.users).flatMap((u) => u.coins.map((c) => c.id))) : null
   state.sellOffers
     .filter((o) => tipo === undefined || o.tipoMoeda === tipo)
-    .filter((o) => !custodiaImpedeNegociar(state, o.coinId))
+    .filter((o) => (moedasVisiveis !== null && !moedasVisiveis.has(o.coinId)) || !custodiaImpedeNegociar(state, o.coinId))
     .forEach((o) => {
       const prioridade = o.prioridadeEm ?? o.createdAt
       const lot = map.get(o.lotId)

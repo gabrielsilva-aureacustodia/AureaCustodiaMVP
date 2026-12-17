@@ -247,6 +247,14 @@ cold start.
 - **O cron diário também quita com o saldo a fatura que JÁ estava em aberto** (17/12/2026, `cobrarConta`): o débito automático só rodava na
   emissão, e quem recebia o crédito depois (ajuste da equipe, venda) seguia com a fatura pendente e a moeda travada. Da mais antiga à mais nova,
   só enquanto o saldo cobre, e nunca fatura com cobrança aberta no gateway. A linha do extrato de fatura em aberto diz que nada saiu do saldo.
+- **Envio que não acontece em 3 dias leva embora a fatura do 1º mês que ficou em aberto — de QUALQUER envio, novo ou antigo** (Gabriel,
+  17/12/2026, depois de a Cristiana aparecer "Inadimplente" por uma fatura atrasada de um envio de 16/11 sem moeda nenhuma): a varredura diária
+  (`desconsiderarEnviosVencidos`) cancela a fatura de contratação pendente/atrasada e o plano que aguardava pagamento, sem mover saldo e sem nota
+  (`cancelarPrimeiroMesEmAbertoDoEnvio`, `src/domain/envios.ts`). O 1º mês **PAGO** de envio criado antes do corte D-H5 (17/11/2026) continua com a
+  equipe: dinheiro e nota são decisão do Gabriel (hoje só o RO-ENV-0017, R$ 2,00).
+- **Mercado na visão do cliente**: quem confere a custódia da moeda de OUTRA pessoa é o servidor, em `estadoDoUsuario`, que corta da visão a oferta
+  que a custódia impede; `lotsFromOffers` não refaz essa conta no navegador para moeda que ele não tem (`state.publico` preenchido). Foi a conta
+  refeita sem dado que esvaziou `/mercado` e `/compras` de 22/11 a 17/12/2026. Teste: `mercado-na-visao-do-cliente.test.ts`.
 - **Toda entrada de dinheiro diz de onde veio** (03/11/2026, migration 049): `Deposit.origem/metodo/refExterna`, gravados num
   lugar só, em `conciliarPagamento`; o extrato mostra "Pagamento da custódia por Pix", "Depósito em conta por Pix" etc. O texto
   "Depósito simulado em conta" não existe mais — os lançamentos antigos do ledger o guardam porque o ledger é append-only.

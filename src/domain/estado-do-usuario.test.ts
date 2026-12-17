@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 
 import { estadoDoUsuario } from '@/domain/estado-do-usuario'
 import { seedState } from '@/domain/seed'
+import { custodiaEmDia } from '@/domain/testing/fixtures'
 import type { AppState, Cadastro, UserEmail } from '@/domain/types'
 
 const A: UserEmail = 'rogeriopena@testeaurea.com.br'
@@ -48,6 +49,8 @@ function estadoComDoisUsuarios(): AppState {
   s.users[B].cadastro = cadastro('B')
   s.users[B].pass = 'SENHA-SENTINELA-B'
   s.users[A].pass = 'SENHA-SENTINELA-A'
+  // A custódia de todas as moedas em dia: o mercado só mostra a oferta de moeda negociável (17/12/2026).
+  custodiaEmDia(s)
   const coinB = s.users[B].coins[0]
   s.sellOffers.push({
     id: 'OF-B',
