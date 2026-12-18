@@ -80,6 +80,13 @@
   height:100%;
   object-fit:contain;
 }
+/* Cartão de moeda SEM halo circular, friso nem inclinação 3D (17/12, pedido do Gabriel). O recorte ¾ já tem a
+   transparência; o halo e o friso eram círculos que não acompanhavam a moeda, e a inclinação com perspectiva
+   deformava a foto. A moeda fica chapada, só com o leve movimento do cartão no hover (rotação 2D). */
+.moeda-bloco-foto .moeda-realista{perspective:none;border-radius:0}
+.moeda-bloco-foto .moeda-realista::before,
+.moeda-bloco-foto .moeda-realista::after{display:none}
+.moeda-bloco-foto .moeda-realista-img{border-radius:0;transform:none}
 .moeda-bloco:hover .moeda-bloco-foto .moeda-realista{
   transform:scale(1.08) translateY(-4px) rotate(2.5deg);
 }
@@ -147,10 +154,12 @@
 .inicio-acoes-saldo .btn{min-height:44px}
 .inicio-link-saldo{display:inline-flex;align-items:center;min-height:44px;color:var(--ro-primaria-texto);text-decoration:underline;text-underline-offset:3px}
 
-/* Vitrine da faixa (plano v4 §3.2; Brandbook §8.2): a moeda real em ¾ à direita do botão primário, com o spot e a
-   sombra de contato de .ro-vitrine-luz. A imagem vem do catálogo (ImagemDaMarca), com AVIF e WebP. */
-.inicio-vitrine{flex:0 0 200px;display:flex;justify-content:center;align-items:flex-end}
-.inicio-vitrine .ro-imagem,.inicio-vitrine img{display:block;width:200px;height:auto}
+/* Vitrine da faixa (plano v4 §3.2): a moeda real em ¾ à direita do botão primário. Sem caixa e sem fundo: o arquivo
+   é quadrado e transparente, então a altura manda e a largura segue a proporção — nunca esticada. A sombra vem do
+   próprio recorte (drop-shadow segue o alfa), não de uma caixa. */
+.inicio-vitrine{flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:none}
+.inicio-vitrine .ro-imagem{display:block;height:180px;width:auto}
+.inicio-vitrine .ro-imagem img{display:block;height:100%;width:auto;max-width:none;filter:drop-shadow(0 12px 14px rgb(0 0 0 / .38))}
 
 /* Data e hora da última negociação (HomeStats), em linha própria e menor que o preço (plano v4 §3.6). */
 .ultima-data{display:block;margin-top:3px;font-size:12px;font-weight:400;color:var(--text-muted)}

@@ -63,7 +63,7 @@ export function BlocosDeMoedas(): ReactNode {
         return (
           <section key={b.tipo} className="moeda-bloco">
             <div className="moeda-bloco-foto">
-              <MoedaRealista src={b.foto} alt={b.titulo} size={168} interativa />
+              <MoedaRealista src={b.foto} alt={b.titulo} size={168} />
             </div>
             <div className="moeda-bloco-tx">
               <h3>{b.titulo}</h3>
