@@ -48,7 +48,7 @@
    existe. `--pwa-aviso-altura` é medida em AvisoDeInstalacao.tsx; 150px é só o palpite até a primeira medida.
    `transform` e não `bottom`: não briga com as regras `body:has(.tutorial-link)` do atendimento.css. */
 body:has(.pwa-aviso):not(:has(.atd-folha,.tour-camada,.dicas-camada)) .atd-fab,
-body:has(.pwa-aviso):not(:has(.atd-folha,.tour-camada,.dicas-camada)) .tutorial-link{
+body:has(.pwa-aviso):not(:has(.atd-folha,.tour-camada,.dicas-camada)) .tutorial-link:not(.tutorial-link-cabecalho){
   transform:translateY(calc(-1 * (var(--pwa-aviso-altura,150px) + 12px)));
 }
 /* Folha de atendimento, tour e dicas pedem a tela inteira: o aviso se retira enquanto eles existem. */

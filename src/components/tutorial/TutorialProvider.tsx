@@ -190,7 +190,12 @@ export function TutorialProvider({ children }: { children: ReactNode }): ReactNo
     () => (exemploAtivo ? faturaDeExemplo(session, taxas) : null),
     [exemploAtivo, session, taxas],
   )
-  const valor = useMemo<TutorialCtx>(() => ({ exemplo }), [exemplo])
+  // Mesmo critério do botão flutuante abaixo: a barra do topo (celular) e o botão no canto nunca divergem.
+  const botaoVisivel = montado && !passo && !dicas && !!pagina
+  const valor = useMemo<TutorialCtx>(
+    () => ({ exemplo, botaoVisivel, abrirDaPagina }),
+    [exemplo, botaoVisivel, abrirDaPagina],
+  )
 
   /* ---------- desenho do passo do tour ---------- */
   let numeroNaEtapa = 1

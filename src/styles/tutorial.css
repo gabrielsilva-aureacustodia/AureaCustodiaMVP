@@ -27,6 +27,17 @@
   .tutorial-link-texto{display:none}
   .tutorial-link svg{width:22px;height:22px}
 }
+/* Celular (até 560 px): a pílula sai do canto e o botão vai para a barra do topo, ao lado do sino (decisão do Gabriel,
+   17/12/2026). Ela cobria o texto dos cartões ao rolar. Acima de 560 px o botão do topo some e o do canto continua. */
+.tutorial-link-cabecalho{display:none}
+@media (max-width:560px){
+  .tutorial-link:not(.tutorial-link-cabecalho){display:none}
+  .topbar .tutorial-link.tutorial-link-cabecalho{
+    display:inline-flex;position:static;right:auto;bottom:auto;z-index:auto;transform:none;
+    width:44px;height:44px;min-height:44px;padding:0;margin:0;flex:0 0 auto;justify-content:center;gap:0;
+    border-radius:50%;box-shadow:none;
+  }
+}
 .tutorial-link:hover{background:var(--gold);color:var(--on-gold)}
 .tutorial-link svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0}
 
