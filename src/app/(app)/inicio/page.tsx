@@ -47,11 +47,9 @@ export default function InicioPage(): ReactNode {
         <HomeBlocks />
       </section>
 
-      {/* Filete com a estrela: separa as ações do mercado. As duas hastes são
-          ::before/::after de .title-rule — só o ★ é conteúdo. */}
-      <div className="title-rule" aria-hidden="true">
-        <span>★</span>
-      </div>
+      {/* Filete de duas linhas (.ro-filete, o aro da moeda, Brandbook §9.11) separa as ações do mercado.
+          A estrela saiu no plano v4 (17/12/2026): ornamento sem função, e o ouro fica para o botão primário. */}
+      <div className="ro-filete inicio-filete" aria-hidden="true" />
 
       <section className="inicio-secao" aria-labelledby="inicio-mercado">
         <h2 id="inicio-mercado" className="secao-titulo">

@@ -12,10 +12,10 @@
  * flor de cunho. Sem oferta nem negociação o cartão diz isso em vez de inventar
  * um número ou mostrar zero.
  *
- * As fotos são de public/moedas/: a da Direitos Humanos é domínio público
- * (Wikimedia Commons) e a da Bandeira é a imagem oficial do Banco Central
- * (bcb.gov.br, Meios de Pagamento > Moedas Comemorativas), recortada em círculo.
- * É fotografia do objeto como foi cunhado, não arte própria.
+ * A face da moeda é a FOTO REAL (Brandbook §8.1): o recorte ¾ de public/visuais/moedas/ (ativos
+ * aprovados na Frente 2, §13.4.3), feito dos pixels de public/moedas/. A da Direitos Humanos é domínio
+ * público (Wikimedia Commons) e a da Bandeira é a imagem oficial do Banco Central (bcb.gov.br, Meios de
+ * Pagamento > Moedas Comemorativas). Nada aqui é moeda desenhada ou gerada.
  *
  * Tiragem e ficha técnica saem de COIN_TYPES para não duplicar número.
  */
@@ -41,14 +41,14 @@ const BLOCOS: Bloco[] = [
     titulo: 'Moeda dos Direitos Humanos',
     historia:
       'Emitida pelo Banco Central em dezembro de 1998 para os 50 anos da Declaração Universal dos Direitos Humanos. Traz um globo e uma figura humana estilizada e tem a menor tiragem entre as moedas de R$ 1.',
-    foto: '/moedas/moeda-direitos-humanos-1998.png',
+    foto: '/visuais/moedas/moedas-direitos-humanos-tres-quartos-transparente-640.webp',
   },
   {
     tipo: 'Entrega da Bandeira Olímpica',
     titulo: 'Moeda da Entrega da Bandeira',
     historia:
       'Lançada em 2012, marca a passagem da bandeira olímpica de Londres para o Rio de Janeiro, na cerimônia de encerramento dos Jogos. Foi a primeira da série comemorativa que levou aos Jogos Rio 2016.',
-    foto: '/moedas/moeda-entrega-da-bandeira-2012.png',
+    foto: '/visuais/moedas/moedas-bandeira-tres-quartos-transparente-640.webp',
   },
 ]
 
@@ -63,7 +63,7 @@ export function BlocosDeMoedas(): ReactNode {
         return (
           <section key={b.tipo} className="moeda-bloco">
             <div className="moeda-bloco-foto">
-              <MoedaRealista src={b.foto} alt={b.titulo} size={160} interativa />
+              <MoedaRealista src={b.foto} alt={b.titulo} size={168} interativa />
             </div>
             <div className="moeda-bloco-tx">
               <h3>{b.titulo}</h3>

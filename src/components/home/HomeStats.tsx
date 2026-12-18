@@ -51,6 +51,12 @@ export function HomeStats(): ReactNode {
   // mentirosa a partir da segunda moeda no mercado.
   const ultimaNegociacao = lt ? fmtTrade(lt) + ' · ' + lt.tipoMoeda : '—'
 
+  // Data e hora da negociação (plano v4 §3.6), no fuso de Brasília como o resto do painel. O formato é fixo
+  // e não depende do navegador, para o servidor e o cliente escreverem a mesma linha na hidratação.
+  const quandoUltimaNegociacao = lt
+    ? new Date(lt.date).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
+    : ''
+
   return (
     <div className="stats stats-top">
       <div className="stat">
@@ -103,6 +109,7 @@ export function HomeStats(): ReactNode {
           */}
           <div key={ultimaNegociacao} className="val small pulse">
             {ultimaNegociacao}
+            {lt && <span className="ultima-data">{quandoUltimaNegociacao}</span>}
           </div>
         </div>
       </div>

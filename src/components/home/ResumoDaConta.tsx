@@ -25,6 +25,7 @@ import type { ReactNode } from 'react'
 
 import { brl } from '@/domain/money'
 import { AvisoDebitoCustodia } from '@/components/custody/AvisoDebitoCustodia'
+import { ImagemDaMarca } from '@/brand/componentes/ImagemDaMarca'
 import { useApp } from '@/components/providers/AppProvider'
 
 /** "R$ 54.000,00" → ["R$ 54.000", ",00"]: os centavos vão menores no `.ro-valor`. */
@@ -77,6 +78,12 @@ export function ResumoDaConta(): ReactNode {
               Ver o mercado agora
             </Link>
           )}
+          {/* Vitrine da faixa (plano v4 §3.2; Brandbook §8.2 e §9.10.1): a moeda real em ¾, sem texto dentro da imagem.
+              Decorativa: o nome da moeda já está nos cartões logo abaixo, por isso alt vazio. Some abaixo de 560 px
+              (responsive.css), para o botão primário ficar na primeira dobra do celular. */}
+          <div className="inicio-vitrine ro-vitrine-luz" aria-hidden="true">
+            <ImagemDaMarca id="moedaDireitosHumanosTresQuartos" sizes="200px" alt="" />
+          </div>
         </div>
 
         <dl className="inicio-numeros">

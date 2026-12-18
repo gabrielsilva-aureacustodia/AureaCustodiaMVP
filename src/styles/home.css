@@ -147,6 +147,17 @@
 .inicio-acoes-saldo .btn{min-height:44px}
 .inicio-link-saldo{display:inline-flex;align-items:center;min-height:44px;color:var(--ro-primaria-texto);text-decoration:underline;text-underline-offset:3px}
 
+/* Vitrine da faixa (plano v4 §3.2; Brandbook §8.2): a moeda real em ¾ à direita do botão primário, com o spot e a
+   sombra de contato de .ro-vitrine-luz. A imagem vem do catálogo (ImagemDaMarca), com AVIF e WebP. */
+.inicio-vitrine{flex:0 0 200px;display:flex;justify-content:center;align-items:flex-end}
+.inicio-vitrine .ro-imagem,.inicio-vitrine img{display:block;width:200px;height:auto}
+
+/* Data e hora da última negociação (HomeStats), em linha própria e menor que o preço (plano v4 §3.6). */
+.ultima-data{display:block;margin-top:3px;font-size:12px;font-weight:400;color:var(--text-muted)}
+
+/* O filete que separa as ações do mercado: só a margem da seção. O desenho é o .ro-filete do Brandbook (§9.11). */
+.inicio-filete{margin:28px 0 0}
+
 /* No celular os botões flutuantes (atendimento e tutorial) ficam por cima do rodapé da página. A última seção ganha
    respiro embaixo para o último cartão de moeda rolar até uma altura livre, sem ficar escondido atrás do botão. */
 @media (max-width:900px){

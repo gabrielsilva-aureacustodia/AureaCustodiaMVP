@@ -39,8 +39,15 @@ describe('BlocosDeMoedas', () => {
     // sem oferta de compra de nenhum tipo: o destaque diz isso
     expect(html).toContain('Sem ofertas de compra no momento')
 
-    for (const f of html.match(/\/moedas\/[a-z0-9-]+\.png/g) ?? []) {
-      expect(existsSync(`public${f}`)).toBe(true)
+    // As fotos dos cartões são os recortes ¾ aprovados (Brandbook §8.1 e §13.4.3): um por moeda, e o arquivo tem que existir.
+    // O next/image entrega o caminho codificado (%2Fvisuais%2Fmoedas%2F...), então aceito a barra e o %2F.
+    const nomes = new Set([...html.matchAll(/(?:\/|%2F)visuais(?:\/|%2F)moedas(?:\/|%2F)([a-z0-9-]+\.webp)/gi)].map((m) => m[1]))
+    expect([...nomes].sort()).toEqual([
+      'moedas-bandeira-tres-quartos-transparente-640.webp',
+      'moedas-direitos-humanos-tres-quartos-transparente-640.webp',
+    ])
+    for (const nome of nomes) {
+      expect(existsSync(`public/visuais/moedas/${nome}`)).toBe(true)
     }
   })
 
