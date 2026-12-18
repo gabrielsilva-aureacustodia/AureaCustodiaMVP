@@ -98,12 +98,12 @@ Tudo o que o Gabriel e o Rogério pediram em 17/12 está no ar. As rodadas segui
 
 <div class="item"><div class="n">8</div><div>
 <h3>Extrato com o ajuste da equipe na data dele <i>(3ª rodada)</i></h3>
-<p>Carlos Afonso: R$ 10,00 de 07/11 e R$ 20,00 de 12/12 saíam numa linha só de R$ 30,00 em 07/11. Agora cada ajuste da equipe tem a própria linha e data, no cliente (sem o motivo) e no Admin (com o motivo).</p></div>
+<p>Carlos Afonso: R$ 10,00 de 07/11 e R$ 20,00 de 12/12 saíam numa linha só de R$ 30,00 em 07/11. Agora cada ajuste da equipe tem a própria linha e data, com o motivo, no cliente e no Admin (decisão do Gabriel).</p></div>
 <div class="sit cor">Corrigido · no ar</div></div>
 
 <div class="item"><div class="n">9</div><div>
 <h3>MD, relatórios, Central de Organização e produção</h3>
-<p>MD de execução, este relatório, cópias na Central e índices atualizados. Três commits de código no ar (<code>b3374bc</code>, <code>d614090</code>, <code>aa900d1</code>), nenhuma migration.</p></div>
+<p>MD de execução, este relatório, cópias na Central e índices atualizados. Quatro commits de código no ar, nenhuma migration.</p></div>
 <div class="sit ok">Feito</div></div>
 
 <h2 class="quebra">Conferido ao vivo, no navegador logado e no banco (somente leitura)</h2>
@@ -115,7 +115,7 @@ Tudo o que o Gabriel e o Rogério pediram em 17/12 está no ar. As rodadas segui
 <tr><td><b>Banco · as 4 contas</b></td><td>5 faturas pagas pelo saldo às 19:56; saldos R$ 2,00, R$ 2,00, R$ 10,00 e R$ 10,00; débito de cada uma no livro-razão; nenhuma fatura aberta com saldo que cubra</td><td class="ok">Certo</td></tr>
 <tr><td><b>Admin · ficha da Cristiana</b></td><td>Sem o selo "Inadimplente"; "Faturas em aberto R$ 0,00 · 0 fatura(s)"; fatura e plano cancelados, saldo R$ 0,00, nenhum lançamento novo</td><td class="cor">Corrigido</td></tr>
 <tr><td><b>Admin · ficha do Carlos Afonso</b></td><td>07/11 ajuste +R$ 10,00 e custódia −R$ 10,00 (saldo R$ 0,00); 12/12 ajuste +R$ 20,00 (R$ 20,00); 17/12 custódia −R$ 10,00 (R$ 10,00). Motivo de cada ajuste à vista</td><td class="cor">Corrigido</td></tr>
-<tr><td><b>Cliente · extrato (mesma montagem do servidor, na produção)</b></td><td>As mesmas 5 linhas, ajustes como "Ajuste de saldo feito pela equipe", sem motivo, saldo corrente certo. Nas 225 contas, a última linha fecha com o saldo</td><td class="cor">Corrigido</td></tr>
+<tr><td><b>Cliente · extrato (mesma montagem do servidor, na produção)</b></td><td>As mesmas 5 linhas, ajustes na data certa e saldo corrente certo; o motivo entrou no commit seguinte (<code>ecc6719</code>). Nas 225 contas, a última linha fecha com o saldo</td><td class="cor">Corrigido</td></tr>
 <tr><td><b>Cliente · Mercado</b></td><td>Antes "0 anúncios"; agora 17 lotes, vendedores como pseudônimo (#8B49, #D689…), igual aos 17 lotes do banco</td><td class="cor">Corrigido</td></tr>
 <tr><td><b>Cliente · Compras, Envios, Notas, Extrato</b></td><td>Carregam; Direitos Humanos "1 anúncio à venda"; Envios anuncia "Frete grátis no seu primeiro envio"</td><td class="ok">Certo</td></tr>
 <tr><td><b>Verificações do código</b></td><td>Typecheck e lint limpos; 223 arquivos e 2.636 testes passando; build ok; deploys READY sem erro de runtime</td><td class="ok">Certo</td></tr>
@@ -132,7 +132,7 @@ Tudo o que o Gabriel e o Rogério pediram em 17/12 está no ar. As rodadas segui
 
 <div class="achado"><h3>Extrato junta os ajustes numa linha, com a data errada <span class="sit cor">Corrigido</span></h3>
 <p><b class="k">Causa</b> O extrato punha a diferença da conta numa linha só, dois segundos antes do primeiro movimento, porque a data real dos ajustes só existe no livro-razão, que a tela do cliente não recebia. Parecia que havia saldo na fatura de dezembro e nada foi descontado; o saldo, porém, já estava certo.</p>
-<p class="f"><b class="k">Correção (OK do Gabriel: "Cliente e Admin"; campo novo em <code>types.ts</code>)</b> O servidor lê os ajustes da equipe no livro-razão e os entrega com a visão do cliente (só data, valor e texto). Os 7 ajustes que o sistema lançou sozinho em outubro não são datados: foram gravados no dia em que alguém notou, e datá-los mostrava conta com saldo negativo. Sem migration e sem trocar a chave de estado.</p></div>
+<p class="f"><b class="k">Correção (OK do Gabriel: "Cliente e Admin"; campo novo em <code>types.ts</code>)</b> O servidor lê os ajustes da equipe no livro-razão e os entrega com a visão do cliente (data, valor e o texto com o motivo). Os 7 ajustes que o sistema lançou sozinho em outubro não são datados: foram gravados no dia em que alguém notou, e datá-los mostrava conta com saldo negativo. Sem migration e sem trocar a chave de estado.</p></div>
 
 <div class="achado"><h3>"Custódia paga R$ 1.264,00" × DRE "R$ 998,00" <span class="sit ok">Sem ação</span></h3>
 <p>O quadro de saldo soma os débitos brutos; a DRE só as faturas pagas. A diferença de R$ 266,00 são devoluções lançadas como ajuste (R$ 234,00 da cobrança indevida de 01/10, mais R$ 32,00). Fecha; só não é óbvio.</p></div>
@@ -148,14 +148,14 @@ Tudo o que o Gabriel e o Rogério pediram em 17/12 está no ar. As rodadas segui
 
 <h2>Pendências abertas</h2>
 <ul>
-<li><b>Decisão do Gabriel:</b> o cliente lê o ajuste sem o motivo, por causa da regra de anonimato; se quiser que veja o motivo, é uma linha. E o <code>RO-ENV-0017</code> (R$ 2,00 pagos em 20/10, envio nunca postado, sem nota): é o único 1º mês <b>pago</b> de envio parado, anterior ao corte D-H5; devolver e decidir a nota é dele, e a equipe cancela à mão em Logística.</li>
+<li><b>Decisão do Gabriel:</b> o cliente lê o motivo do ajuste (decidido); o motivo é texto livre, então a equipe precisa seguir o aviso do formulário. E o <code>RO-ENV-0017</code> (R$ 2,00 pagos em 20/10, envio nunca postado, sem nota): é o único 1º mês <b>pago</b> de envio parado, anterior ao corte D-H5; devolver e decidir a nota é dele, e a equipe cancela à mão em Logística.</li>
 <li>Contador: pergunta nº 37 (classificar o frete patrocinado) e nº 21 (acréscimo de R$ 4,00). Nada fiscal foi codificado para nenhum dos dois.</li>
 <li>12 notas fiscais recusadas por "cliente sem cadastro completo" (pendência antiga). Pastas de trabalho das 5 frentes de novembro seguem em disco; só limpo com o OK do Gabriel.</li>
 <li>Se algum sócio tiver custódia vencida, a moeda dele agora trava. Reverter é um arquivo.</li>
 </ul>
 
 <div class="nota"><b>Como voltar atrás</b>
-Vercel → Deployments → deploy anterior → ⋯ → Promote to Production. Só o extrato: <code>27a020a</code>; Mercado e regra dos 3 dias: <code>62f8c19</code>; tudo de hoje: <code>4d791ab</code>. Sem migration e sem chave de estado. Os dados não voltam com o deploy: as 5 faturas pagas se desfazem por estorno (devolve o saldo e cancela a nota); a fatura cancelada da Cristiana não tinha dinheiro nem nota.</div>
+Vercel → Deployments → deploy anterior → ⋯ → Promote to Production. Só o motivo no extrato: <code>4bdb5c5</code>; o extrato inteiro: <code>27a020a</code> (leva junto o polimento do Início, de outra sessão); Mercado e regra dos 3 dias: <code>62f8c19</code>; tudo de hoje: <code>4d791ab</code>. Sem migration e sem chave de estado. Os dados não voltam com o deploy: as 5 faturas pagas se desfazem por estorno (devolve o saldo e cancela a nota); a fatura cancelada da Cristiana não tinha dinheiro nem nota.</div>
 
 <footer class="rodape"><span>Real Olímpico é operado pela AUREA CUSTODIA LTDA · CNPJ 68.071.452/0001-06</span><span>Relatório de execução · 17/12/2026</span></footer>
 </body></html>
