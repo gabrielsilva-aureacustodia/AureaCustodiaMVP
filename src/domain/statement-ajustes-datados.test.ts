@@ -52,8 +52,8 @@ function contaDoCarlos(): AppState {
 }
 
 const AJUSTES: AjusteDeSaldo[] = [
-  { date: T_07_11, impacto: 1_000, descricao: 'Ajuste de saldo feito pela equipe' },
-  { date: T_12_12, impacto: 2_000, descricao: 'Ajuste de saldo feito pela equipe' },
+  { date: T_07_11, impacto: 1_000, descricao: 'Ajuste manual de saldo autorizado pela equipe — depositado em conta' },
+  { date: T_12_12, impacto: 2_000, descricao: 'Ajuste manual de saldo autorizado pela equipe — depositado em conta' },
 ]
 
 describe('extrato com os ajustes na data do livro-razão', () => {
@@ -108,9 +108,9 @@ describe('extrato com os ajustes na data do livro-razão', () => {
 
     expect(linhas.map((l) => [l.kind, l.descricao, l.impacto, l.saldoApos])).toEqual([
       ['Ajuste de saldo', DESCRICAO_DO_SALDO_ANTERIOR_E_OUTROS, 5_000, 5_000],
-      ['Ajuste de saldo', 'Ajuste de saldo feito pela equipe', 1_000, 6_000],
+      ['Ajuste de saldo', 'Ajuste manual de saldo autorizado pela equipe — depositado em conta', 1_000, 6_000],
       ['Taxa de custódia', expect.any(String), -1_000, 5_000],
-      ['Ajuste de saldo', 'Ajuste de saldo feito pela equipe', 2_000, 7_000],
+      ['Ajuste de saldo', 'Ajuste manual de saldo autorizado pela equipe — depositado em conta', 2_000, 7_000],
       ['Taxa de custódia', expect.any(String), -1_000, 6_000],
     ])
     expect(Math.min(...linhas.map((l) => l.saldoApos))).toBeGreaterThanOrEqual(0)
@@ -138,7 +138,7 @@ describe('extrato com os ajustes na data do livro-razão', () => {
   it('ajuste com sinal negativo (a equipe tirou saldo) também entra, com o sinal certo', () => {
     const s = estado({ [EU]: usuario('Eu', 800, []) })
     s.deposits.push({ userEmail: EU, valor: 1_000, date: T_07_11 })
-    const linhas = userStatement(s, EU, Date.now(), [{ date: T_12_12, impacto: -200, descricao: 'Ajuste de saldo feito pela equipe' }])
+    const linhas = userStatement(s, EU, Date.now(), [{ date: T_12_12, impacto: -200, descricao: 'Ajuste manual de saldo autorizado pela equipe — depositado em conta' }])
     expect(linhas.map((l) => [l.kind, l.impacto, l.saldoApos])).toEqual([
       ['Depósito', 1_000, 1_000],
       ['Ajuste de saldo', -200, 800],
