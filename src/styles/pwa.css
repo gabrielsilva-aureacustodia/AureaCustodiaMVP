@@ -44,6 +44,25 @@
 .pwa-aviso-acoes .btn{width:auto;flex:1 1 auto;min-height:44px;padding:0 14px;white-space:nowrap}
 .pwa-aviso-acoes .btn-ghost{flex:0 0 auto;padding:0 10px}
 
+/* Compacto no celular (17/12/2026, pedido do Gabriel): uma barra no rodapé, título à esquerda e os dois botões de 44 px
+   à direita. O texto de apoio sai; o aviso ocupava ~137 px e cobria os cartões. Fica DEPOIS das regras base acima, que
+   sobrescreveriam estas se viessem antes (mesma especificidade). */
+@media (max-width:560px){
+  .pwa-aviso{
+    left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--ro-raio-md);
+  }
+  .pwa-aviso-corpo{flex:1 1 auto;min-width:0}
+  .pwa-aviso-texto{display:none}
+  .pwa-aviso-titulo{font-size:14px;line-height:1.25}
+  .pwa-aviso-acoes{margin-top:0;gap:6px;flex:0 0 auto}
+  .pwa-aviso-acoes .btn{flex:0 0 auto;min-height:44px;padding:0 12px;font-size:14px}
+  .pwa-aviso-acoes .btn-ghost{padding:0 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pwa-aviso{animation:none}
+}
+
 /* Os botões flutuantes da área do cliente (Atendimento e "Ver tutorial") sobem para ficar acima do cartão enquanto ele
    existe. `--pwa-aviso-altura` é medida em AvisoDeInstalacao.tsx; 150px é só o palpite até a primeira medida.
    `transform` e não `bottom`: não briga com as regras `body:has(.tutorial-link)` do atendimento.css. */
