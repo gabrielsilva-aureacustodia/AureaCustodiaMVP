@@ -285,7 +285,10 @@ export function Topbar(): ReactNode {
             <div>
               <div className="uname">{me.name}</div>
               {/* "Saldo" escrito (25/10/2026): o número dourado sozinho não dizia o que era. */}
-              <div className="ubal">
+              {/* Em /inicio o saldo já aparece na faixa de abertura; repetir no cabeçalho era o "saldo duplicado"
+                  da análise de 17/12. Nessa rota a classe `ubal-na-inicio` esconde só este bloco (home.css); as
+                  outras telas logadas continuam com o saldo no cabeçalho. */}
+              <div className={pathname === '/inicio' ? 'ubal ubal-na-inicio' : 'ubal'}>
                 <span className="ubal-lbl">Saldo</span> {brl(me.balance)}
               </div>
               {reserva.emReserva > 0 && (

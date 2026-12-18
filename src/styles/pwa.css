@@ -28,6 +28,12 @@
   animation:pwa-sobe var(--ro-dur-lenta) var(--ro-curva-saida) both;
 }
 .pwa-aviso-corpo{display:flex;align-items:center;gap:12px}
+/* No celular o aviso ocupava quase um terço da tela e cobria "Última negociação" (análise de 17/12): o emblema
+   sai, e o cartão fica com o texto e os dois botões. */
+@media (max-width:560px){
+  .pwa-aviso{padding:12px}
+  .pwa-aviso-emblema{display:none}
+}
 .pwa-aviso-emblema{flex:none;width:44px;height:44px;border-radius:50%}
 .pwa-aviso-titulo{margin:0;font:var(--ro-peso-semi) var(--ro-tipo-corpo) var(--ff-display);color:var(--ro-texto)}
 .pwa-aviso-texto{margin:2px 0 0;font-size:var(--ro-tipo-legenda);line-height:1.4;color:var(--ro-texto-suave)}

@@ -32,7 +32,8 @@ describe('BlocosDeMoedas', () => {
     expect(html).toContain('Tiragem 600.000')
     expect(html).toContain('Tiragem 2.016.000')
     // a média de mercado de Direitos Humanos vem da única oferta de venda; a Bandeira não tem negociação
-    expect(html).toContain('Mediana dos anúncios à venda')
+    // Rótulo novo (17/12): "mediana" sozinha é jargão; o brandbook §11 pede "valor estimado".
+    expect(html).toContain('Valor estimado (mediana de 24 h)')
     expect(html).toContain(brl(45000))
     expect(html).toContain('Sem negociações ainda')
     // sem oferta de compra de nenhum tipo: o destaque diz isso

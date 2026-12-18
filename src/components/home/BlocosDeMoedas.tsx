@@ -78,7 +78,7 @@ export function BlocosDeMoedas(): ReactNode {
               </div>
               <dl className="moeda-bloco-refs">
                 <div>
-                  <dt>Mediana dos anúncios à venda</dt>
+                  <dt>Valor estimado (mediana de 24 h)</dt>
                   <dd>{d.mediaDeMercado === null ? 'Sem negociações ainda' : brl(d.mediaDeMercado)}</dd>
                 </div>
                 {d.referenciaExterna ? (

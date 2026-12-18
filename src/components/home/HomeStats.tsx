@@ -60,7 +60,9 @@ export function HomeStats(): ReactNode {
           </svg>
         </div>
         <div>
-          <div className="lbl">Moedas em custódia</div>
+          {/* Total da PLATAFORMA (de todos os clientes). O rótulo diz isso, para não ser lido como "minhas moedas",
+              que é o número da faixa de abertura (ResumoDaConta). */}
+          <div className="lbl">Moedas guardadas no Real Olímpico</div>
           <div className="val">{totalCoins}</div>
         </div>
       </div>
@@ -85,13 +87,8 @@ export function HomeStats(): ReactNode {
           </svg>
         </div>
         <div>
-          <div className="lbl">
-            Última negociação{' '}
-            <span className="sync-dot">
-              <i />
-              10s
-            </span>
-          </div>
+          {/* "10s" saiu (17/12): era o intervalo de atualização do painel, e não diz nada ao cliente. */}
+          <div className="lbl">Última negociação</div>
           {/*
             A classe .pulse é uma animação de 0.5s que roda UMA vez, na entrada
             do elemento no DOM. No monolito ela reaparecia a cada volta da

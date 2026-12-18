@@ -137,3 +137,18 @@
 }
 .inicio-secao .blocks > :nth-child(2),.inicio-secao .stats > :nth-child(2),.inicio-secao .moeda-blocos > :nth-child(2){animation-delay:50ms}
 .inicio-secao .blocks > :nth-child(3),.inicio-secao .stats > :nth-child(3){animation-delay:100ms}
+
+/* Saldo fora do cabeçalho na tela de abertura (17/12): a faixa já mostra o número. */
+.ubal-na-inicio{display:none}
+
+/* Atalhos do saldo na faixa: "Sacar" é o botão de contorno (o dourado é "Ver o mercado agora"); "Ver extrato" é
+   um link. Os dois com 44 px de altura, o alvo mínimo de toque. */
+.inicio-acoes-saldo{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:14px}
+.inicio-acoes-saldo .btn{min-height:44px}
+.inicio-link-saldo{display:inline-flex;align-items:center;min-height:44px;color:var(--ro-primaria-texto);text-decoration:underline;text-underline-offset:3px}
+
+/* No celular os botões flutuantes (atendimento e tutorial) ficam por cima do rodapé da página. A última seção ganha
+   respiro embaixo para o último cartão de moeda rolar até uma altura livre, sem ficar escondido atrás do botão. */
+@media (max-width:900px){
+  .inicio-secao:last-of-type{padding-bottom:96px}
+}

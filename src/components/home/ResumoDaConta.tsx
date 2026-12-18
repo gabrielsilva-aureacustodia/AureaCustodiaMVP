@@ -57,6 +57,16 @@ export function ResumoDaConta(): ReactNode {
               {inteiro}
               <small>{centavos}</small>
             </p>
+            {/* Atalhos do saldo (17/12, mockups A–E e D): sacar e ver o extrato saem daqui, sem ir pelo menu.
+                Sacar leva a Minha conta, onde fica o pedido de saque (aprovado pela equipe). */}
+            <div className="inicio-acoes-saldo">
+              <Link href="/conta" className="btn btn-outline">
+                Sacar
+              </Link>
+              <Link href="/conta/extrato" className="inicio-link-saldo">
+                Ver extrato
+              </Link>
+            </div>
           </div>
           {guardadas === 0 ? (
             <Link href="/envios" className="btn btn-gold btn-lg auto inicio-cta">
@@ -71,7 +81,7 @@ export function ResumoDaConta(): ReactNode {
 
         <dl className="inicio-numeros">
           <div>
-            <dt>Moedas em custódia</dt>
+            <dt>Moedas na sua custódia</dt>
             <dd>{guardadas}</dd>
           </div>
           <div>

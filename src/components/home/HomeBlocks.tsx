@@ -50,7 +50,7 @@ const BLOCOS: Bloco[] = [
     tipo: 'link',
     href: '/compras',
     titulo: 'Comprar moeda',
-    texto: 'Veja ofertas de venda e de compra, ou publique a sua.',
+    texto: 'Veja as ofertas de venda e de compra, ou anuncie a sua oferta.',
     icone: (
       <>
         <path d="M3 3h2l2 13h11l2-9H6" />
@@ -63,7 +63,7 @@ const BLOCOS: Bloco[] = [
     tipo: 'link',
     href: '/vender', // go('sell')
     titulo: 'Vender moeda',
-    texto: 'Anuncie uma ou várias moedas, ou venda direto para uma oferta de compra.',
+    texto: 'Anuncie suas moedas ou venda direto para uma oferta de compra.',
     icone: (
       <>
         <path d="M20 12l-8 8-9-9V4h7z" />
@@ -75,7 +75,8 @@ const BLOCOS: Bloco[] = [
     tipo: 'link',
     href: '/envios', // go('send')
     titulo: 'Enviar moeda para custódia',
-    texto: 'Envie suas moedas para custódia com total segurança.',
+    // Sem promessa de segurança: a tela mostra o recibo, que é a prova (Brandbook §1.3, "confiança se mostra").
+    texto: 'Envie suas moedas para o cofre. Você recebe o recibo de custódia.',
     icone: (
       <>
         <rect x="4" y="5" width="16" height="15" rx="2" />
@@ -88,7 +89,7 @@ const BLOCOS: Bloco[] = [
     tipo: 'link',
     href: '/recibos', // go('nfts')
     titulo: 'Meus recibos',
-    texto: 'Acesse e gerencie seus recibos digitais de forma fácil.',
+    texto: 'Veja os recibos das suas moedas, com o código para conferir.',
     icone: (
       <>
         <path d="M6 3h9l4 4v14H6z" />
@@ -100,7 +101,7 @@ const BLOCOS: Bloco[] = [
     tipo: 'action',
     id: 'deposito',
     titulo: 'Depositar em conta',
-    texto: 'Adicione saldo à sua conta por Pix ou cartão para negociar na plataforma.',
+    texto: 'Adicione saldo por Pix ou cartão para comprar e vender.',
     icone: (
       <>
         <rect x="3" y="7" width="18" height="13" rx="2" />
