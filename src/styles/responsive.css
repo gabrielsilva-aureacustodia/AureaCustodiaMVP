@@ -160,6 +160,10 @@
   .inicio-secao .block-arrow{display:none}
   .inicio-secao .block-tx h3{font-size:15px;margin-bottom:3px}
   .inicio-secao .block-tx p{font-size:12px;line-height:1.35}
+  /* Botão de atendimento no canto (44 px, x 315–359 em 375 px): o texto da coluna da direita e dos cartões de moeda
+     reserva 40 px à direita, para a rolagem nunca levar uma linha por baixo dele (17/12/2026). */
+  .inicio-secao .blocks > :nth-child(even) .block-tx,
+  .moeda-bloco-tx{padding-right:40px}
   .inicio-conta-cab{align-items:stretch;flex-direction:column}
   .inicio-cta{width:100%}
   /* Abaixo de 560 px a vitrine some: a faixa já ocupa a primeira dobra, e o botão primário precisa ficar nela (plano v4 §5). */
