@@ -69,7 +69,8 @@ function AjustarSaldo({ email, nome, saldo }: { email: string; nome: string; sal
       <div className="adm-detalhes-corpo">
         <p className="adm-fraco">
           Saldo atual: {dinheiro(saldo)}. O ajuste entra no livro-razão como lançamento de ajuste, e o motivo fica na trilha de
-          auditoria.
+          auditoria. <strong>O cliente lê este motivo no extrato dele</strong>: escreva só o que pode ser lido pela própria pessoa, sem
+          nome de outro cliente.
         </p>
         <form
           className="adm-form"

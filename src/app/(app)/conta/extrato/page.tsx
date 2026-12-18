@@ -23,7 +23,6 @@ import type { ReactNode } from 'react'
 import { brl } from '@/domain/money'
 import {
   DESCRICAO_DO_AJUSTE,
-  DESCRICAO_DO_AJUSTE_DA_EQUIPE_PARA_O_CLIENTE,
   DESCRICAO_DO_SALDO_ANTERIOR_E_OUTROS,
   resumoDaConta,
   statementTotals,
@@ -86,7 +85,9 @@ export default function ExtratoPage(): ReactNode {
   const filtrosVisiveis = FILTROS.filter((f) => FILTROS_FIXOS.has(f.chave) || linhas.some((l) => l.kind === f.chave))
   // Três jeitos de o ajuste aparecer (17/12/2026): o da equipe na data em que o livro-razão o lançou, o resto (saldo anterior e
   // ajustes do sistema) numa linha só no começo, ou — sem o livro-razão à mão — a linha única de antes com tudo junto.
-  const temAjusteDatado = linhas.some((l) => l.descricao === DESCRICAO_DO_AJUSTE_DA_EQUIPE_PARA_O_CLIENTE)
+  const temAjusteDatado = linhas.some(
+    (l) => l.kind === 'Ajuste de saldo' && l.descricao !== DESCRICAO_DO_AJUSTE && l.descricao !== DESCRICAO_DO_SALDO_ANTERIOR_E_OUTROS,
+  )
   const temRestoJuntado = linhas.some((l) => l.descricao === DESCRICAO_DO_SALDO_ANTERIOR_E_OUTROS)
   const temAjusteJuntado = linhas.some((l) => l.descricao === DESCRICAO_DO_AJUSTE)
   const visiveis = (filtro === 'Tudo' ? linhas : linhas.filter((l) => l.kind === filtro))
@@ -340,8 +341,8 @@ export default function ExtratoPage(): ReactNode {
               <circle cx="12" cy="12" r="9" />
               <path d="M12 8v5M12 16.5v.5" />
             </svg>
-            As linhas de <strong>Ajuste de saldo feito pela equipe</strong> são correções registradas na sua conta,
-            cada uma na data em que foi lançada. Se tiver dúvida sobre algum ajuste, fale com o atendimento.
+            As linhas de <strong>Ajuste de saldo</strong> são correções feitas pela equipe na sua conta, cada uma na
+            data em que foi lançada e com o motivo que a equipe registrou. Se tiver dúvida sobre algum ajuste, fale com o atendimento.
           </div>
         )}
 

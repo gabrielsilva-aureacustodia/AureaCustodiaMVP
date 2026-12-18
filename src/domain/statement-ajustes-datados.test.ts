@@ -12,7 +12,6 @@ import { estadoDoUsuario } from '@/domain/estado-do-usuario'
 import {
   ajustesDoLivro,
   DESCRICAO_DO_AJUSTE,
-  DESCRICAO_DO_AJUSTE_DA_EQUIPE_PARA_O_CLIENTE,
   DESCRICAO_DO_SALDO_ANTERIOR_E_OUTROS,
   statementTotals,
   userStatement,
@@ -172,21 +171,22 @@ describe('ajustesDoLivro — do lançamento do livro-razão para a linha do extr
 
   it('guarda só o ajuste que a EQUIPE fez, com o sinal aplicado e em ordem de data', () => {
     // O ajuste do sistema (a variação de 07/11 acima) fica de fora: foi gravado no dia em que alguém notou, não no dia do dinheiro.
-    const saida = ajustesDoLivro(lancamentos, false)
+    const saida = ajustesDoLivro(lancamentos)
     expect(saida.map((a) => [a.date, a.impacto])).toEqual([
       [T_20_11, -300],
       [T_12_12, 2_000],
     ])
   })
 
-  it('para a equipe leva o texto inteiro, com o motivo', () => {
-    const saida = ajustesDoLivro(lancamentos, false)
-    expect(saida[1].descricao).toContain('depositado por Rogério')
+  it('o texto é o do livro, com o motivo que a equipe escreveu: o cliente e o Admin leem o mesmo (Gabriel, 17/12/2026)', () => {
+    const saida = ajustesDoLivro(lancamentos)
+    expect(saida[1].descricao).toBe('Ajuste manual de saldo autorizado pela equipe — depositado por Rogério')
+    expect(saida[0].descricao).toBe('Ajuste manual de saldo autorizado pela equipe — correção')
   })
 
-  it('para o cliente leva uma frase fixa: o motivo escrito pela equipe pode citar outra pessoa', () => {
-    const saida = ajustesDoLivro(lancamentos, true)
-    expect(saida.map((a) => a.descricao)).toEqual([DESCRICAO_DO_AJUSTE_DA_EQUIPE_PARA_O_CLIENTE, DESCRICAO_DO_AJUSTE_DA_EQUIPE_PARA_O_CLIENTE])
-    expect(JSON.stringify(saida)).not.toContain('Rogério')
+  it('o motivo chega ao extrato do cliente pela visão', () => {
+    const doLivro = ajustesDoLivro(lancamentos)
+    const visao = estadoDoUsuario(contaDoCarlos(), EU, (e) => `anon-${e}`, doLivro)
+    expect(JSON.stringify(visao.ajustesDoLivro)).toContain('depositado por Rogério')
   })
 })

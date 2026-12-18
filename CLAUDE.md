@@ -258,9 +258,10 @@ cold start.
 - **O extrato mostra o ajuste da equipe NA DATA DELE** (Gabriel, 17/12/2026, depois de o extrato do Carlos Afonso juntar R$ 10,00 de 07/11 e R$ 20,00 de 12/12
   numa linha de R$ 30,00 datada de 07/11, o que parecia "havia saldo na fatura de dezembro e nada foi descontado"): `userStatement` recebe os lançamentos
   `ajuste` que o PAINEL gravou (`ajustesDoLivro`, `src/domain/statement.ts`), cada um vira uma linha na data do livro-razão, e o resto (saldo anterior e os sete
-  ajustes que o SISTEMA lançou sozinho em outubro, gravados no dia em que alguém notou e não no dia do dinheiro) fica numa linha só no começo. O cliente lê "Ajuste de
-  saldo feito pela equipe" **sem o motivo**, que pode citar outra pessoa; o Admin e o relatório de extratos levam o texto inteiro. O livro-razão chega ao navegador só
-  como data, valor e texto, em `AppState.ajustesDoLivro` (visão do cliente, lido por `src/server/extrato-ajustes.ts`); se os ajustes passarem da diferença, nada se
+  ajustes que o SISTEMA lançou sozinho em outubro, gravados no dia em que alguém notou e não no dia do dinheiro) fica numa linha só no começo. O cliente lê o texto do
+  livro-razão **com o motivo** que a equipe escreveu (Gabriel, 17/12/2026, depois de ter aprovado sem; o motivo é texto livre, então o formulário "Ajustar saldo" do
+  painel avisa que o cliente o lê e pede para não citar outro cliente; os 41 motivos já gravados foram conferidos: só citam o Rogério e o Mercado Livre/Pago); o
+  Admin e o relatório de extratos leem o mesmo texto. O livro-razão chega ao navegador só como data, valor e texto, em `AppState.ajustesDoLivro` (visão do cliente, lido por `src/server/extrato-ajustes.ts`); se os ajustes passarem da diferença, nada se
   chuta e vale a linha única de antes. Teste: `statement-ajustes-datados.test.ts`.
 - **Toda entrada de dinheiro diz de onde veio** (03/11/2026, migration 049): `Deposit.origem/metodo/refExterna`, gravados num
   lugar só, em `conciliarPagamento`; o extrato mostra "Pagamento da custódia por Pix", "Depósito em conta por Pix" etc. O texto

@@ -997,8 +997,8 @@ export interface AppState {
 }
 
 /**
- * Um ajuste de saldo como o extrato o mostra: a data real do lançamento no livro-razão, o efeito com sinal e o texto
- * que o leitor deve ver (o do cliente não leva o motivo que a equipe escreveu, que pode citar outra pessoa).
+ * Um ajuste de saldo como o extrato o mostra: a data real do lançamento no livro-razão, o efeito com sinal e o texto do
+ * livro, com o motivo que a equipe escreveu (o cliente o vê, por decisão do Gabriel de 17/12/2026).
  */
 export interface AjusteDeSaldo {
   date: Timestamp

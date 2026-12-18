@@ -372,7 +372,7 @@ function relatorioExtratos(fontes: Fontes, periodo: Periodo | null): Relatorio {
   const linhas: Array<Record<string, Celula>> = []
   for (const [email, u] of Object.entries(fontes.state.users)) {
     // Com o livro-razão na mão, o ajuste entra na data em que foi lançado, não numa linha só do primeiro movimento.
-    const ajustes = ajustesDoLivro(fontes.ledger.filter((l) => l.userEmail === email), false)
+    const ajustes = ajustesDoLivro(fontes.ledger.filter((l) => l.userEmail === email))
     const rows = userStatement(fontes.state, email, Date.now(), ajustes).filter(
       (l) => !periodo || (l.date >= periodo.inicio && l.date < periodo.fim),
     )

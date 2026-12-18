@@ -34,7 +34,7 @@
  * no dia em que o dinheiro mexeu, e datá-los mostrava a conta no negativo antes de ela ter o saldo. Eles ficam, com o
  * saldo anterior, no resto que vai na linha de antes — e se o resto desse negativo (o estado já explica mais do que o
  * livro), nada se chuta e volta a linha única inteira. O livro-razão em si continua sem chegar ao navegador: só a data,
- * o valor e o texto.
+ * o valor e o texto — e o texto leva o motivo que a equipe escreveu (Gabriel, 17/12/2026: o cliente vê o motivo).
  *
  * POR QUE NÃO LER O LIVRO-RAZÃO DIRETO: ele vive só no servidor (Postgres) e a descrição dele leva o NOME da
  * contraparte ("Compra de 1 moeda de Fulano"), o que a decisão dos sócios de 10/09/2026 proíbe — um cliente nunca
@@ -155,9 +155,6 @@ export const DESCRICAO_DO_SALDO_ANTERIOR_E_OUTROS = 'Saldo anterior e outros aju
 /** O prefixo que o painel grava no livro-razão quando a equipe ajusta um saldo de propósito (antes do motivo). */
 const PREFIXO_DO_AJUSTE_DA_EQUIPE = 'Ajuste manual de saldo autorizado pela equipe'
 
-/** O texto que o CLIENTE lê: o motivo que a equipe escreve pode citar outra pessoa, e isso nunca sai da equipe. */
-export const DESCRICAO_DO_AJUSTE_DA_EQUIPE_PARA_O_CLIENTE = 'Ajuste de saldo feito pela equipe'
-
 /** O pedaço do livro-razão de que o extrato precisa (assim `statement.ts` não importa o servidor). */
 export interface LancamentoParaOAjuste {
   tipo: string
@@ -170,17 +167,18 @@ export interface LancamentoParaOAjuste {
 /**
  * Os ajustes que a EQUIPE fez numa conta, prontos para o extrato (17/12/2026), em ordem de data.
  *
- * Só entram os lançamentos `ajuste` que o painel gravou (prefixo da equipe): são fatos com hora certa. `paraOCliente: true`
- * troca o texto do livro por uma frase fixa; `false` (equipe) deixa o texto inteiro, motivo incluído. Quem chama passa só as
- * linhas da conta certa — esta função não confere e-mail.
+ * Só entram os lançamentos `ajuste` que o painel gravou (prefixo da equipe): são fatos com hora certa. O texto é o do livro,
+ * com o motivo que a equipe escreveu, e é o MESMO para o cliente e para o Admin (Gabriel, 17/12/2026: o cliente deve ver o
+ * motivo; quem escreve o motivo sabe disso, e o formulário do painel avisa). Quem chama passa só as linhas da conta certa —
+ * esta função não confere e-mail.
  */
-export function ajustesDoLivro(lancamentos: readonly LancamentoParaOAjuste[], paraOCliente: boolean): AjusteDeSaldo[] {
+export function ajustesDoLivro(lancamentos: readonly LancamentoParaOAjuste[]): AjusteDeSaldo[] {
   return lancamentos
     .filter((l) => l.tipo === 'ajuste' && l.descricao.startsWith(PREFIXO_DO_AJUSTE_DA_EQUIPE) && l.valor * l.sinal !== 0)
     .map((l) => ({
       date: l.createdAt,
       impacto: l.valor * l.sinal,
-      descricao: paraOCliente ? DESCRICAO_DO_AJUSTE_DA_EQUIPE_PARA_O_CLIENTE : l.descricao,
+      descricao: l.descricao,
     }))
     .sort((a, b) => a.date - b.date)
 }

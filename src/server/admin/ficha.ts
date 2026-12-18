@@ -327,9 +327,9 @@ async function conteudoDaAba(aba: AbaFicha, state: AppState, email: string, reti
       }
     }
     case 'financeiro': {
-      // Os ajustes de saldo com a data do livro-razão e o texto inteiro (motivo incluído): a equipe vê o que o cliente não vê.
+      // Os ajustes de saldo com a data do livro-razão e o motivo: as mesmas linhas que o cliente lê no extrato dele.
       const ajustesDoLedger = await opcional((tx) => listarLancamentos(tx, { userEmail: email, tipo: 'ajuste' }))
-      const extrato = userStatement(state, email, Date.now(), ajustesDoLedger ? ajustesDoLivro(ajustesDoLedger, false) : undefined)
+      const extrato = userStatement(state, email, Date.now(), ajustesDoLedger ? ajustesDoLivro(ajustesDoLedger) : undefined)
       const planos = ((state as AppState & { planosCustodia?: Array<PlanoNaFicha & { userEmail: string }> }).planosCustodia ?? null)
       const [ledger, recebimentos] = await Promise.all([
         opcional((tx) => listarLancamentos(tx, { userEmail: email, limite: LIMITE_LEDGER })),
